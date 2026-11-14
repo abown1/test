@@ -21,9 +21,24 @@ var keys := {}
 var import_box: TextEdit
 var status_label: Label
 var char_lines: Array = []
+var bld_tex := {}
+const MARKS := [
+	{"id": "qinghe", "n": "青禾村", "x": 10.0, "y": 42.0, "kind": "village"},
+	{"id": "liuxi", "n": "柳溪村", "x": 58.0, "y": 40.0, "kind": "village"},
+	{"id": "heifeng", "n": "黑風寨", "x": 56.0, "y": 18.0, "kind": "camp"},
+	{"id": "ruin", "n": "上古遺跡", "x": 48.0, "y": 18.0, "kind": "ruin"},
+	{"id": "lake", "n": "鏡湖", "x": 36.0, "y": 8.0, "kind": "lake"},
+	{"id": "gate", "n": "仙凡之門", "x": 62.0, "y": 26.0, "kind": "gate"},
+]
 
 func _ready() -> void:
 	font = load("res://fonts/DroidSubset.ttf")
+	for ty in ["hall", "altar", "house", "wudao", "lianwu", "library", "alchemy", "forge", "shitang", "cangku", "renwutang", "gongfage", "biwutai", "kuangchang", "waishitang", "zhifatang", "xianyuan", "juling", "lingtian", "lingshou", "huzhen", "zongcang"]:
+		var path := "res://assets/bld/%s.webp" % ty
+		if ResourceLoader.exists(path):
+			bld_tex[ty] = load(path)
+	if not bld_tex.has("biwutai") and bld_tex.has("wudao"):
+		bld_tex["biwutai"] = bld_tex["wudao"]
 	ui = CanvasLayer.new()
 	add_child(ui)
 	root_ui = Control.new()
@@ -90,63 +105,175 @@ func _draw() -> void:
 	if p.is_empty():
 		return
 	cam = Vector2(float(p.x), float(p.y)) * TILE - view * 0.5 + Vector2(0, 40)
-	draw_rect(Rect2(Vector2.ZERO, view), Color("1c2416"))
-	for y in XWData.MAP_H:
-		for x in XWData.MAP_W:
-			var c := Color("3f6a3a")
-			if x >= 64:
-				c = Color("5a4632")
-			elif (x + y) % 2 == 0:
-				c = Color("46743f")
-			if x < 8 or y < 6 or x > 72 or y > 46:
-				c = c.darkened(0.25)
-			var rp := Vector2(x, y) * TILE - cam
-			if rp.x < -TILE or rp.y < -TILE or rp.x > view.x or rp.y > view.y:
-				continue
-			draw_rect(Rect2(rp, Vector2(TILE - 1, TILE - 1)), c)
-	_mark(Vector2(48, 18), "遺跡", Color("c8b080"))
-	_mark(Vector2(22, 30), "石碑", Color("d8d0c0"))
-	_mark(Vector2(60, 26), "石碑", Color("d8d0c0"))
-	_mark(Vector2(62, 26), "仙凡之門", Color("e0c080"))
-	if sim.in_trial:
-		_mark(Vector2(74, 30), "撤離陣", Color("9fd0ff"))
+	_draw_ground(view)
+	_draw_lake()
+	_draw_mountains()
 	for n in sim.nodes:
 		if int(n.amount) <= 0:
 			continue
-		var col := Color("2d6a32")
-		match str(n.type):
-			"rock":
-				col = Color("9aa4ad")
-			"iron":
-				col = Color("c4845a")
-			"herb":
-				col = Color("7dcea0")
-			"berry":
-				col = Color("d46a6a")
-			"vein":
-				col = Color("7fd4e8")
-			"fiber":
-				col = Color("d5e28a")
-		_dot(Vector2(float(n.x), float(n.y)), 7, col)
+		_draw_node(n)
+	for m in MARKS:
+		_draw_mark(m)
+	_draw_stele(Vector2(22, 30))
+	_draw_stele(Vector2(60, 26))
+	if sim.in_trial:
+		_draw_pad(Vector2(74, 30))
 	for b in sim.buildings:
-		var col2 := Color("8a6230") if bool(b.built) else Color("5c4630")
-		_box(Vector2(float(b.x), float(b.y)), col2)
-		var nm := str(XWData.BUILD.get(str(b.type), {}).get("name", "建築"))
-		draw_string(font, _world(Vector2(float(b.x), float(b.y))) + Vector2(-20, -16), nm, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("ffe6b0"))
+		_draw_building(b)
 	for e in sim.enemies:
 		if float(e.hp) <= 0:
 			continue
-		_dot(Vector2(float(e.x), float(e.y)), 8, Color("c4453a"))
-		draw_string(font, _world(Vector2(float(e.x), float(e.y))) + Vector2(-18, -14), str(XWData.ENEMY[str(e.type)].n), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("ffd0c8"))
+		_draw_creature(e)
 	for u in sim.units:
 		if bool(u.get("dead")):
 			continue
-		var colu := Color("f0d090") if str(u.kind) == "player" else Color("d0e4ff")
-		_dot(Vector2(float(u.x), float(u.y)), 9, colu)
-		var tag := str(u.name)
-		if str(u.kind) != "player":
-			tag += " " + XWData.order_name(str(u.get("order", "dai")))
-		draw_string(font, _world(Vector2(float(u.x), float(u.y))) + Vector2(-24, -16), tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("fff8e8"))
+		_draw_person(u)
+	_draw_minimap(view)
+
+func _draw_ground(view: Vector2) -> void:
+	draw_rect(Rect2(Vector2.ZERO, view), Color("4a7438"))
+	var dirt := _world(Vector2(20, 24))
+	draw_circle(dirt, 90, Color("5c6a3a"))
+	draw_circle(dirt + Vector2(70, 30), 50, Color("6a5a3c"))
+
+func _draw_lake() -> void:
+	var center := _world(Vector2(36, 8)) + Vector2(TILE, TILE)
+	draw_circle(center, 78, Color("2f6d86"))
+	draw_circle(center + Vector2(-16, -8), 28, Color("4a90a8"))
+	draw_string(font, center + Vector2(-16, -70), "鏡湖", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("e8f6ff"))
+
+func _draw_mountains() -> void:
+	for i in 8:
+		var base := _world(Vector2(6.0 + float(i) * 8.0, 2.5))
+		var peak := base + Vector2(18, -46)
+		draw_colored_polygon(PackedVector2Array([base, base + Vector2(40, 0), peak]), Color("6e756c"))
+		draw_colored_polygon(PackedVector2Array([peak + Vector2(-8, 10), peak + Vector2(8, 10), peak]), Color("d5ddd4"))
+
+func _draw_node(n: Dictionary) -> void:
+	var p := _world(Vector2(float(n.x), float(n.y))) + Vector2(TILE * 0.5, TILE * 0.72)
+	match str(n.type):
+		"tree":
+			draw_rect(Rect2(p + Vector2(-3, -6), Vector2(6, 16)), Color("6b4428"))
+			draw_circle(p + Vector2(0, -16), 14, Color("1f6b32"))
+			draw_circle(p + Vector2(-8, -10), 9, Color("2e8a42"))
+			draw_circle(p + Vector2(8, -12), 8, Color("174f26"))
+		"rock":
+			draw_colored_polygon(PackedVector2Array([p + Vector2(-12, 4), p + Vector2(0, -12), p + Vector2(14, 2), p + Vector2(6, 8)]), Color("9aa3aa"))
+		"iron":
+			draw_colored_polygon(PackedVector2Array([p + Vector2(-10, 6), p + Vector2(-2, -10), p + Vector2(12, 0), p + Vector2(4, 8)]), Color("b56a42"))
+		"herb":
+			draw_circle(p + Vector2(-4, 0), 5, Color("3eaf6a"))
+			draw_circle(p + Vector2(5, -2), 4, Color("7dcea0"))
+		"berry":
+			draw_circle(p, 6, Color("2f7a38"))
+			draw_circle(p + Vector2(-3, -2), 2.5, Color("d64545"))
+			draw_circle(p + Vector2(3, 1), 2.5, Color("e07070"))
+		"fiber":
+			draw_line(p + Vector2(-4, 6), p + Vector2(-2, -8), Color("d5e28a"), 2)
+			draw_line(p, p + Vector2(1, -10), Color("e7f2a4"), 2)
+			draw_line(p + Vector2(4, 6), p + Vector2(3, -7), Color("c6d67a"), 2)
+		"vein":
+			draw_circle(p, 7, Color("7fd4e8"))
+			draw_circle(p, 3, Color("e8fbff"))
+		_:
+			draw_circle(p, 5, Color("cccccc"))
+
+func _draw_building(b: Dictionary) -> void:
+	var ty := str(b.get("type", ""))
+	var foot := _world(Vector2(float(b.x), float(b.y))) + Vector2(TILE * 0.2, TILE * 0.2)
+	var tex: Texture2D = bld_tex.get(ty, null)
+	var w := 108.0 if bool(b.get("built")) else 78.0
+	if tex:
+		var h := w * float(tex.get_height()) / float(maxi(1, tex.get_width()))
+		var rect := Rect2(foot + Vector2(-w * 0.35, -h * 0.82), Vector2(w, h))
+		if not bool(b.get("built")):
+			draw_texture_rect(tex, rect, false, Color(1, 1, 1, 0.55))
+		else:
+			draw_texture_rect(tex, rect, false)
+	else:
+		_draw_fallback_house(foot, bool(b.get("built")))
+	var nm := str(XWData.BUILD.get(ty, {}).get("name", "建築"))
+	draw_string(font, foot + Vector2(-18, -w * 0.7), nm, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("fff1c8"))
+
+func _draw_fallback_house(foot: Vector2, built: bool) -> void:
+	var wall := Color("8d5a32") if built else Color("5c4630")
+	draw_rect(Rect2(foot + Vector2(-16, -20), Vector2(36, 26)), wall)
+	draw_colored_polygon(PackedVector2Array([foot + Vector2(-20, -18), foot + Vector2(2, -36), foot + Vector2(24, -18)]), Color("7a3030"))
+
+func _draw_person(u: Dictionary) -> void:
+	var p := _world(Vector2(float(u.x), float(u.y))) + Vector2(TILE * 0.5, TILE * 0.55)
+	var robe := Color("d7b072") if str(u.kind) == "player" else Color("6d8cc4")
+	draw_circle(p + Vector2(0, 8), 8, Color(0, 0, 0, 0.28))
+	draw_colored_polygon(PackedVector2Array([p + Vector2(-9, 8), p + Vector2(9, 8), p + Vector2(5, -8), p + Vector2(-5, -8)]), robe)
+	draw_circle(p + Vector2(0, -12), 6, Color("f0c9a0"))
+	draw_colored_polygon(PackedVector2Array([p + Vector2(-6, -12), p + Vector2(6, -12), p + Vector2(0, -20)]), Color("2a241c"))
+	var tag := str(u.name)
+	if str(u.kind) != "player":
+		tag += " " + XWData.order_name(str(u.get("order", "dai")))
+	draw_string(font, p + Vector2(-22, -26), tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("fff8e8"))
+
+func _draw_creature(e: Dictionary) -> void:
+	var p := _world(Vector2(float(e.x), float(e.y))) + Vector2(TILE * 0.5, TILE * 0.55)
+	var ty := str(e.type)
+	draw_circle(p + Vector2(0, 6), 7, Color(0, 0, 0, 0.25))
+	if ty == "wolf" or ty == "boar":
+		var body := Color("6e624f") if ty == "wolf" else Color("7a5344")
+		draw_colored_polygon(PackedVector2Array([p + Vector2(-12, 4), p + Vector2(10, 2), p + Vector2(8, -6), p + Vector2(-8, -6)]), body)
+		draw_circle(p + Vector2(10, -4), 5, body)
+		draw_colored_polygon(PackedVector2Array([p + Vector2(8, -8), p + Vector2(11, -14), p + Vector2(14, -7)]), Color("3a3228"))
+		if ty == "boar":
+			draw_line(p + Vector2(12, -2), p + Vector2(18, -6), Color("e8e0d0"), 2)
+	else:
+		_draw_person({"x": e.x, "y": e.y, "kind": "bandit", "name": str(XWData.ENEMY[ty].n), "order": ""})
+		return
+	draw_string(font, p + Vector2(-16, -20), str(XWData.ENEMY[ty].n), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("ffd0c8"))
+
+func _draw_mark(m: Dictionary) -> void:
+	var p := _world(Vector2(float(m.x), float(m.y)))
+	var kind := str(m.kind)
+	if kind == "village":
+		if bld_tex.has("house"):
+			draw_texture_rect(bld_tex["house"], Rect2(p + Vector2(-20, -70), Vector2(70, 68)), false)
+			draw_texture_rect(bld_tex["house"], Rect2(p + Vector2(28, -58), Vector2(54, 52)), false)
+		else:
+			_draw_fallback_house(p, true)
+	elif kind == "camp":
+		draw_colored_polygon(PackedVector2Array([p + Vector2(0, -28), p + Vector2(34, 8), p + Vector2(-6, 8)]), Color("6a3030"))
+		draw_rect(Rect2(p + Vector2(12, 8), Vector2(4, 16)), Color("5a4030"))
+	elif kind == "ruin":
+		draw_rect(Rect2(p + Vector2(-8, -24), Vector2(10, 28)), Color("9a907c"))
+		draw_rect(Rect2(p + Vector2(8, -14), Vector2(8, 18)), Color("7d7564"))
+	elif kind == "gate":
+		draw_rect(Rect2(p + Vector2(-6, -36), Vector2(8, 40)), Color("d8c48a"))
+		draw_rect(Rect2(p + Vector2(22, -36), Vector2(8, 40)), Color("d8c48a"))
+		draw_rect(Rect2(p + Vector2(-6, -42), Vector2(36, 8)), Color("f0e0a8"))
+	if kind != "lake":
+		draw_string(font, p + Vector2(-10, -74), str(m.n), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("fff6d0"))
+
+func _draw_stele(cell: Vector2) -> void:
+	var p := _world(cell) + Vector2(8, 4)
+	draw_rect(Rect2(p, Vector2(14, 22)), Color("d9d3c4"))
+	draw_rect(Rect2(p + Vector2(-4, 20), Vector2(22, 5)), Color("8d8778"))
+	draw_string(font, p + Vector2(-6, -4), "石碑", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("fff8e8"))
+
+func _draw_pad(cell: Vector2) -> void:
+	var p := _world(cell)
+	draw_circle(p + Vector2(14, 14), 16, Color("7eb6d8"))
+	draw_string(font, p + Vector2(-8, -6), "撤離陣", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("e8f6ff"))
+
+func _draw_minimap(view: Vector2) -> void:
+	var origin := Vector2(view.x - 188, 58)
+	var scale := 2.0
+	draw_rect(Rect2(origin - Vector2(4, 4), Vector2(XWData.MAP_W * scale + 8, XWData.MAP_H * scale + 8)), Color("1a140ee8"))
+	draw_rect(Rect2(origin, Vector2(XWData.MAP_W * scale, XWData.MAP_H * scale)), Color("3d6834"))
+	draw_rect(Rect2(origin + Vector2(0, 0), Vector2(XWData.MAP_W * scale, 5 * scale)), Color("5c6358"))
+	draw_circle(origin + Vector2(36 * scale, 8 * scale), 8, Color("2f6d86"))
+	for b in sim.buildings:
+		draw_rect(Rect2(origin + Vector2(float(b.x), float(b.y)) * scale, Vector2(3, 3)), Color("e0b060"))
+	var p := sim.player()
+	if not p.is_empty():
+		draw_circle(origin + Vector2(float(p.x), float(p.y)) * scale, 3, Color("fff1c4"))
+	draw_string(font, origin + Vector2(4, -2), "小地圖", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("fff6d0"))
 
 func _make_theme(f: Font) -> Theme:
 	var th := Theme.new()
@@ -284,7 +411,7 @@ func _build_hud() -> void:
 	bottom.add_child(log_label)
 	var row := HBoxContainer.new()
 	bottom.add_child(row)
-	for pair in [["人物", _open_char], ["弟子", _open_disciples], ["建造", _open_build], ["行囊", _open_bag], ["突破", _open_break], ["說明", _open_help]]:
+	for pair in [["人物", _open_char], ["弟子", _open_disciples], ["建造", _open_build], ["行囊", _open_bag], ["突破", _open_break], ["大地圖", _open_world], ["說明", _open_help]]:
 		var b := Button.new()
 		b.text = pair[0]
 		var cb: Callable = pair[1]
@@ -528,6 +655,30 @@ func _open_break() -> void:
 		)
 	)
 
+func _mark_text(m: Dictionary) -> String:
+	match str(m.kind):
+		"village":
+			return "村子。村民和村衛怎麼成長，規格還有幾項沒定，這裡先標出位置，用住房的圖當村屋。點村子不會另開一套和人物欄重複的數字。"
+		"camp":
+			return "黑風寨。附近有山賊。追擊和守衛的規則跟宗門裡一樣。"
+		"ruin":
+			return "上古遺跡。走到旁邊按「探遺跡」，可以拿到武學秘籍、功法和 30 靈石。這份獎勵照舊版。"
+		"lake":
+			return "鏡湖。這一帶是水域，不是色塊佔位。"
+		"gate":
+			return "仙凡之門。宗師才進得去。裡面的撤離陣要確認才出去。"
+		_:
+			return str(m.n)
+
+func _open_world() -> void:
+	_open_panel("大地圖", func(body: VBoxContainer) -> void:
+		body.add_child(_lab("右上角是小地圖。這裡是武徒到煉氣會走到的地方，名字照現有地圖。"))
+		for m in MARKS:
+			var item: Dictionary = m
+			body.add_child(_lab("%s　（%s）" % [str(item.n), str(item.kind)]))
+		body.add_child(_lab("宗門山谷在地圖中間。青禾村、柳溪村是村子。黑風寨是山寨。鏡湖、上古遺跡、仙凡之門都在這張圖上。1000×1000 和山勢的完整大地圖這次還沒做。"))
+	)
+
 func _open_help() -> void:
 	_open_panel("說明", func(body: VBoxContainer) -> void:
 		var text := """這扇窗可以拖標題列移動，拖最下面改大小，字級拉桿會把字放大。關掉不會把別的窗一起關掉。
@@ -690,6 +841,18 @@ func _select_at(world: Vector2) -> void:
 			best = d3
 			selected_kind = "enemy"
 			selected_id = int(e.id)
+	for m in MARKS:
+		var d0 := world.distance_to(Vector2(float(m.x), float(m.y)))
+		if d0 < best:
+			best = d0
+			selected_kind = "mark"
+			selected_id = MARKS.find(m)
+	if selected_kind == "mark":
+		var mk: Dictionary = MARKS[selected_id]
+		_open_panel(str(mk.n), func(body: VBoxContainer) -> void:
+			body.add_child(_lab(_mark_text(mk)))
+		)
+		return
 	if selected_kind == "building":
 		_open_building(selected_id)
 	elif selected_kind == "unit":

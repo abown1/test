@@ -116777,6 +116777,277 @@ setTimeout(()=>{try{window.XW=window.XW||{};XW.dun={DUN:DUN,store:dunStore,kinds
   try{setTimeout(()=>{wrapDrag();wrapXev();wrapGB();},0);setTimeout(()=>{wrapDrag();wrapXev();wrapGB();},400);}catch(e){}
 })();
 
+
+// ================== 2026-12-07 ZBFX：至寶（zbt01～30）主動／被動效果接入戰鬥（第一版）==================
+// 範圍：只做戰鬥相關效果；採藥、煉丹、雙修、宗門警報、好感度等非戰鬥效果尚未接入（見 ZBFX_NONCOMBAT）。
+// 安裝：每個函式只包一次（ZBFX._inst）；別的模組之後再包在外層沒關係，本檔的包裝仍在鏈中。不可重包，否則效果會疊兩次。
+// 讀取：單位 u.eq 任一格（z1～z5 為主）上的至寶，用 mapZbRegTidOf 取 tid。
+// 主動：冷卻以遊戲秒計（S.time），存在 u.zbcd[tid]；弟子自動施放，玩家預設自動（S.flags.zbAuto=false 可關），也可點畫面上的至寶鈕。
+// 傷害倍率＝u.atk × 表上百分比；「真實傷害」＝本次 100% 破防；「破甲」＝目標防禦打折。
+// 標【推測】的數值／規則是表上沒寫清楚、由程式先填的值，待使用者確認（集中在 ZBFX_TUNE）。
+// 聯機：只在主機／單機跑（v49Client() 為真時不施放、不結算被動）。
+var ZBFX_TUNE={
+  on:true,
+  castRange:7,          // 【推測】自動施放：最近敵人在 7 格內才放攻擊型至寶
+  allyR:15,             // 【推測】「全隊／全友軍」＝15 格內的我方單位
+  mapR:25,              // 【推測】「全圖」＝25 格內（避免打到地圖另一端的怪）
+  battleReset:20,       // 【推測】「每場戰鬥」：12 格內 20 秒沒有敵人就算戰鬥結束（重置餘燼重燃、噬戰積威）
+  armBreakT:6,armBreakP:0.3, // 【推測】未寫數值的破甲：6 秒、防禦打七折
+  burnT:5,burnPct:0.2,  // 【推測】赤羽焚霞灼燒：5 秒、每秒 20%
+  fireSeaPct:0.3,       // 【推測】火鳥俯擊火海：每秒 30%
+  poisonT:6,            // 【推測】紫霧瀰漫：480% 分 6 秒
+  lingStunT:1,lingSlowT:3, // 【推測】雙曜交剪麻痺 1 秒、遲緩 3 秒
+  revealT:8,            // 【推測】八角照影降防持續 8 秒
+  boneHit:0.3,boneR:6,  // 【推測】骨將：5 尊各每秒 30% 攻擊打 6 格內最近的敵人
+  shieldCritPct:0.15,shieldCritCd:10, // 【推測】「受暴擊」＝單次傷害 ≥ 氣血上限 15%；護盾內置冷卻 10 秒
+  blinkCd:3,            // 【推測】漣影遁身內置冷卻 3 秒
+  auraR:8,              // 【推測】清音催戰、鐘聲預警的「周圍友軍」＝8 格
+  deathR:6,             // 【推測】亡息反哺的「周圍」＝6 格
+  slayStackT:5,         // 【推測】煞氣疊鋒 5 秒沒普攻就清空
+  lowCritBase:15        // 【推測】絕境狂心：沒有其他暴擊來源時，以 15% 為基礎再翻倍
+};
+var ZBFX_NONCOMBAT={zbt01:'催熟靈藥、採藥產量、丹藥成功率',zbt10:'普攻範圍 +2、招募與好感度',zbt11:'煉丹成丹率',zbt18:'煉藥免消耗、煉丹時間、炸爐率',zbt19:'突破成功率',zbt21:'雙修收益、自然恢復',zbt24:'宗門免疫暗殺偷竊、探測隱藏副本',zbt25:'靈根適應性',zbt28:'宗門警報提前',zbt30:'遠程命中與射程',zbt16:'修煉經驗',zbt15:'火靈體修煉速度',zbt07:'靈氣恢復'};
+var ZBFX={fields:[],delayed:[],lastCast:{},trueHit:0,inZb:0,_inst:{}};
+function zbfxOn(){try{if(!ZBFX_TUNE.on)return false;if(typeof v49Client==='function'&&v49Client())return false;return typeof S!=='undefined'&&!!S;}catch(e){return false;}}
+function zbfxTids(u){
+  if(!u||!u.eq)return [];
+  if(u._zbT&&u._zbT.t===S.time)return u._zbT.l;
+  const l=[];
+  try{for(const k in u.eq){const it=u.eq[k];if(!it)continue;const tid=typeof mapZbRegTidOf==='function'?mapZbRegTidOf(it):null;if(tid&&/^zbt\d+/.test(tid)&&l.indexOf(tid)<0)l.push(tid);}}catch(e){}
+  try{Object.defineProperty(u,'_zbT',{value:{t:S.time,l:l},writable:true,configurable:true,enumerable:false});}catch(e){u._zbT={t:S.time,l:l};}
+  return l;
+}
+function zbfxHas(u,tid){return zbfxTids(u).indexOf(tid)>=0;}
+function zbfxAlly(u){return !!(u&&(u.kind==='player'||u.kind==='disciple')&&!u.dead&&!u.inside);}
+function zbfxHostile(e){return !!(e&&!e.dead&&!e._sent&&!(e.type==='militia'&&!e.camp&&!e.raid));}
+function zbfxEnemiesIn(x,y,r){const o=[];for(const e of (S.enemies||[]))if(zbfxHostile(e)&&dist(x,y,e.x,e.y)<=r+(e.r||0))o.push(e);return o;}
+function zbfxAllies(x,y,r){return (S.units||[]).filter(u=>zbfxAlly(u)&&dist(x,y,u.x,u.y)<=r);}
+function zbfxIsBoss(e){try{const D=ENEMY[e.type];if(D&&D.boss)return true;if(e.boss)return true;if(S.dg&&S.dg.boss!=null&&e.id===S.dg.boss)return true;}catch(x){}return false;}
+// 【推測】邪道／鬼物：EVIL 表、妖修 e.yao、或名稱含鬼魔邪屍冥魂煞（不含「妖」，否則妖狼等一般妖獸都算邪道）
+function zbfxIsEvil(e){try{if(!e)return false;if(typeof EVIL!=='undefined'&&EVIL[e.type])return true;if(e.yao)return true;const D=ENEMY[e.type];return /[鬼魔邪屍冥魂煞]/.test((D&&D.n||'')+(e.name||''));}catch(x){return false;}}
+function zbfxIsElemental(e){try{const D=ENEMY[e.type];return !!(D&&D.el!=null&&D.el>=0);}catch(x){return false;}}
+function zbfxName(tid){try{const z=mapZbByTid(tid);return z?z.n:tid;}catch(e){return tid;}}
+function zbfxStun(e,t,u){if(!e||e.dead)return;if(typeof xnStun==='function')xnStun(e,t,u);else e.stun=Math.max(e.stun||0,t);}
+function zbfxHeal(u,amt){if(!u||u.dead||!(amt>0))return 0;const h0=u.hp;u.hp=Math.min(u.maxhp,u.hp+amt);const d=u.hp-h0;if(d>=1)floater(u.x,u.y-0.3,'+'+Math.round(d),'#80ff90');return d;}
+function zbfxQi(u,pct){try{if(u&&u.qiMax>0&&u.qi!=null)u.qi=Math.min(u.qiMax,u.qi+u.qiMax*pct);}catch(e){}}
+// 至寶技能打一下：o.true 真實傷害；o.fire 火系（炎息相合 +30%）；o.mul 額外倍率
+function zbfxHit(u,e,pct,o){
+  if(!e||e.dead||!u)return 0;o=o||{};
+  let amt=(u.atk||0)*pct*(o.mul||1);
+  if(o.fire&&zbfxHas(u,'zbt15'))amt*=1.3;
+  if(o.evilMul&&zbfxIsEvil(e))amt*=o.evilMul;
+  if(o.crit)amt*=1.5;
+  const h0=e.hp;ZBFX.inZb++;if(o.true)ZBFX.trueHit++;
+  try{dmgEnemy(u,e,amt,o.col||'#ffd86a');}finally{ZBFX.inZb--;if(o.true)ZBFX.trueHit--;}
+  const dealt=Math.max(0,h0-Math.max(0,e.dead?0:e.hp));
+  if(o.leech&&dealt>0)zbfxHeal(u,dealt*o.leech);
+  return dealt;
+}
+function zbfxArmBreak(e,t,p){if(!e||e.dead)return;e.zbArmT=S.time+t;e.zbArmP=Math.max(e.zbArmT>S.time&&e.zbArmP||0,p);}
+function zbfxField(f){f.t0=S.time;f.acc=0;ZBFX.fields.push(f);}
+function zbfxKnock(e,fx0,fy0,d){
+  const dx=e.x-fx0,dy=e.y-fy0,l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l;
+  for(let s=0;s<d;s+=0.25){const nx=e.x+ux*0.25,ny=e.y+uy*0.25;try{if(typeof blockedT==='function'&&blockedT(Math.floor(nx),Math.floor(ny)))break;}catch(x){}e.x=nx;e.y=ny;}
+}
+function zbfxLine(u,e,len,w){const dx=e.x-u.x,dy=e.y-u.y,l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l;const o=[];
+  for(const t of (S.enemies||[])){if(!zbfxHostile(t))continue;const px=t.x-u.x,py=t.y-u.y,a=px*ux+py*uy;if(a<-0.3||a>len)continue;if(Math.abs(px*uy-py*ux)<=w+(t.r||0))o.push(t);}
+  try{fx('sweep',u.x+ux*len/2,u.y+uy*len/2,'#ffe9a0');}catch(x){}return o;}
+// ---------- 主動 ----------
+// 每件：need(u,e) 回傳是否該放（自動施放用）；cast(u,e) 執行。e＝最近敵人（可能為 null）
+const ZBFX_ACT={
+  zbt01:{need:(u)=>zbfxAllies(u.x,u.y,ZBFX_TUNE.allyR).some(a=>a.hp<a.maxhp*0.5),cast:(u)=>{for(const a of zbfxAllies(u.x,u.y,ZBFX_TUNE.allyR)){zbfxHeal(a,a.maxhp*0.5);zbfxQi(a,0.5);fx('ring',a.x,a.y,'#9fffb0');}return true;}},
+  zbt02:{tgt:1,cast:(u,e)=>{fx('ring',e.x,e.y,'#c8a060');for(const t of zbfxEnemiesIn(e.x,e.y,6)){zbfxHit(u,t,7.5);zbfxStun(t,4,u);}return true;}},
+  zbt03:{tgt:1,cast:(u,e)=>{const l=zbfxEnemiesIn(u.x,u.y,3);if(!l.length)return false;fx('sweep',u.x,u.y,'#e0f0ff');for(const t of l){zbfxArmBreak(t,ZBFX_TUNE.armBreakT,ZBFX_TUNE.armBreakP);zbfxHit(u,t,4.5);}return true;}},
+  zbt04:{tgt:1,cast:(u,e)=>{fx('ring',e.x,e.y,'#8040a0');for(const t of zbfxEnemiesIn(e.x,e.y,2.5))zbfxHit(u,t,5.5,{leech:0.35,col:'#c080ff'});return true;}},
+  zbt05:{tgt:1,cast:(u,e)=>{fx('ring',e.x,e.y,'#a0e0ff');for(const t of zbfxEnemiesIn(e.x,e.y,3))zbfxStun(t,3.5,u);return true;}},
+  zbt06:{tgt:1,cast:(u,e)=>{const l=zbfxEnemiesIn(u.x,u.y,6).filter(t=>!zbfxIsBoss(t));if(!l.length)return false;for(const t of l){zbfxStun(t,5,u);fx('ring',t.x,t.y,'#704030');}
+    ZBFX.delayed.push({at:S.time+5,fn:()=>{for(const t of l)if(!t.dead)zbfxHit(u,t,9,{col:'#ff9060'});}});return true;}},
+  zbt07:{tgt:1,cast:(u,e)=>{const l=zbfxEnemiesIn(u.x,u.y,ZBFX_TUNE.mapR);for(const t of l){zbfxStun(t,5,u);zbfxHit(u,t,12,{true:1,col:'#e0c0ff'});}fx('ring',u.x,u.y,'#e0c0ff');return true;}},
+  zbt08:{tgt:1,cast:(u,e)=>{for(const t of zbfxLine(u,e,9,0.8))zbfxHit(u,t,8.5,{true:1,col:'#fff080'});return true;}},
+  zbt09:{tgt:1,cast:(u,e)=>{zbfxField({u,x:e.x,y:e.y,r:5,dur:10,tick:1,fn:(f,t)=>zbfxHit(u,t,2,{col:'#c0e0ff'}),col:'#c0e0ff'});return true;}},
+  zbt10:{tgt:1,cast:(u,e)=>{for(const t of zbfxLine(u,e,10,0.7))zbfxHit(u,t,5,{col:'#ffd040'});return true;}},
+  zbt11:{tgt:1,cast:(u,e)=>{zbfxField({u,follow:1,r:3,dur:6,tick:1,fn:(f,t)=>zbfxHit(u,t,0.7,{fire:1,col:'#ff8040'}),col:'#ff6030'});return true;}},
+  zbt12:{need:(u)=>zbfxAllies(u.x,u.y,ZBFX_TUNE.allyR).some(a=>a.hp<a.maxhp*0.6),cast:(u)=>{for(const a of zbfxAllies(u.x,u.y,ZBFX_TUNE.allyR)){a.stun=0;a.slowT=0;if(a.psn)a.psn=0;if(a.psnT)a.psnT=0;a.shield=Math.max(a.shield||0,Math.round(a.maxhp*0.6));a.shieldT=Math.max(a.shieldT||0,10);fx('ring',a.x,a.y,'#a0fff0');}return true;}},
+  zbt13:{tgt:1,cast:(u,e)=>{const l=zbfxEnemiesIn(u.x,u.y,3.5);if(!l.length)return false;fx('ring',u.x,u.y,'#ff5030');for(const t of l){zbfxHit(u,t,6.5,{fire:1,col:'#ff6040'});zbfxArmBreak(t,ZBFX_TUNE.burnT,ZBFX_TUNE.armBreakP);
+      zbfxField({u,tgtE:t,dur:ZBFX_TUNE.burnT,tick:1,fn:(f,x)=>zbfxHit(u,x,ZBFX_TUNE.burnPct,{fire:1,col:'#ff8050'})});}return true;}},
+  zbt14:{tgt:1,cast:(u,e)=>{const l=zbfxEnemiesIn(u.x,u.y,2.5);if(!l.length)return false;fx('ring',u.x,u.y,'#ffe080');for(const t of l){zbfxHit(u,t,4.8,{evilMul:1.8,col:'#fff0a0'});if(zbfxIsEvil(t))zbfxStun(t,3,u);}return true;}},
+  zbt15:{tgt:1,cast:(u,e)=>{const x=e.x,y=e.y;fx('ring',x,y,'#ff7030');for(const t of zbfxEnemiesIn(x,y,2.5))zbfxHit(u,t,3.8,{fire:1,col:'#ff8040'});
+      zbfxField({u,x,y,r:2.5,dur:5,tick:1,fn:(f,t)=>zbfxHit(u,t,ZBFX_TUNE.fireSeaPct,{fire:1,col:'#ff9050'}),col:'#ff5020'});return true;}},
+  zbt16:{tgt:1,cast:(u,e)=>{const l=zbfxEnemiesIn(u.x,u.y,4);if(!l.length)return false;for(const t of l){t.zbConfT=S.time+3.5;floater(t.x,t.y-0.4,'混亂','#e0a0ff');}fx('ring',u.x,u.y,'#e0a0ff');return true;}},
+  zbt17:{tgt:1,range:2.5,cast:(u,e)=>{zbfxHit(u,e,4,{leech:0.25,col:'#ff4060'});return true;}},
+  zbt18:{tgt:1,cast:(u,e)=>{const l=zbfxEnemiesIn(u.x,u.y,3);if(!l.length)return false;fx('ring',u.x,u.y,'#ff8030');for(const t of l)zbfxHit(u,t,4.5,{fire:1,col:'#ff9040'});return true;}},
+  zbt19:{need:(u)=>zbfxAllies(u.x,u.y,ZBFX_TUNE.allyR).some(a=>a.hp<a.maxhp*0.6),cast:(u)=>{zbfxField({u,follow:1,ally:1,r:ZBFX_TUNE.allyR,dur:10,tick:1,fn:(f,a)=>{zbfxHeal(a,a.maxhp*0.08);zbfxQi(a,0.08);},col:'#80ffb0'});return true;}},
+  zbt20:{tgt:1,cast:(u,e)=>{fx('ring',e.x,e.y,'#ffe040');zbfxHit(u,e,3.8,{evilMul:2.5,col:'#fff060'});return true;}},
+  zbt21:{tgt:1,need:(u,e)=>{if(!e||zbfxIsBoss(e))return false;const a=u.hp/u.maxhp,b=e.hp/e.maxhp;return a<0.5&&b-a>0.15;},cast:(u,e)=>{
+      const a=u.hp/u.maxhp,b=e.hp/e.maxhp,d=Math.min(0.6,b-a);if(!(d>0))return false;u.hp=Math.min(u.maxhp,u.maxhp*(a+d));e.hp=Math.max(1,e.maxhp*(b-d));floater(u.x,u.y-0.4,'兩儀換命','#f0f0f0');fx('ring',e.x,e.y,'#202020');return true;}},
+  zbt22:{tgt:1,cast:(u,e)=>{for(const t of zbfxEnemiesIn(e.x,e.y,2.5)){zbfxArmBreak(t,ZBFX_TUNE.armBreakT,ZBFX_TUNE.armBreakP);zbfxHit(u,t,6,{col:'#b080ff'});if(!t.dead){t.zbNoHealT=S.time+6;t.zbNoHealHp=t.hp;}}return true;}},
+  zbt23:{tgt:1,cast:(u,e)=>{zbfxHit(u,e,4.5,{true:1,col:'#c0a0ff'});if(!e.dead){e.zbSealT=S.time+5;floater(e.x,e.y-0.4,'封技','#c0a0ff');}return true;}},
+  zbt24:{tgt:1,cast:(u,e)=>{const l=zbfxEnemiesIn(u.x,u.y,10);for(const t of l){t.zbRevealT=S.time+ZBFX_TUNE.revealT;if(t.hide)t.hide=0;if(t.invis)t.invis=0;zbfxArmBreak(t,ZBFX_TUNE.revealT,0.3);}fx('ring',u.x,u.y,'#e0e0a0');return l.length>0;}},
+  zbt25:{tgt:1,cast:(u,e)=>{const cols=['#ffe080','#80ff80','#60a0ff','#ff6040','#c09060'];for(let i=0;i<5;i++)ZBFX.delayed.push({at:S.time+i*0.15,fn:()=>{const t=(e&&!e.dead)?e:nearestEnemy(u.x,u.y,8);if(t)zbfxHit(u,t,0.84,{fire:i===3,col:cols[i]});}});return true;}},
+  zbt26:{tgt:1,cast:(u,e)=>{for(const t of zbfxEnemiesIn(e.x,e.y,2.5)){zbfxHit(u,t,4.8,{col:'#f0e0a0'});zbfxStun(t,ZBFX_TUNE.lingStunT,u);t.slowT=Math.max(t.slowT||0,ZBFX_TUNE.lingSlowT);}return true;}},
+  zbt27:{tgt:1,cast:(u,e)=>{const x=e.x,y=e.y;for(const t of zbfxEnemiesIn(x,y,3.5))zbfxArmBreak(t,ZBFX_TUNE.poisonT,0.3);
+      zbfxField({u,x,y,r:3.5,dur:ZBFX_TUNE.poisonT,tick:1,fn:(f,t)=>{zbfxArmBreak(t,1.2,0.3);zbfxHit(u,t,4.8/ZBFX_TUNE.poisonT,{col:'#c060ff'});},col:'#9040c0'});return true;}},
+  zbt28:{tgt:1,cast:(u,e)=>{const l=zbfxEnemiesIn(u.x,u.y,3);if(!l.length)return false;fx('ring',u.x,u.y,'#80c0a0');for(const t of l){zbfxKnock(t,u.x,u.y,2);zbfxStun(t,3,u);}return true;}},
+  zbt29:{tgt:1,cast:(u,e)=>{if(u.hp<=u.maxhp*0.15)return false;u.hp-=u.maxhp*0.1;floater(u.x,u.y-0.4,'血引骨將','#ff6060');
+      const k=zbfxHas(u,'zbt06')?1.4:1;
+      zbfxField({u,follow:1,dur:25,tick:1,fn:()=>{const t=nearestEnemy(u.x,u.y,ZBFX_TUNE.boneR);if(t){zbfxHit(u,t,ZBFX_TUNE.boneHit*5*k,{col:'#e0d0c0'});}},single:1});return true;}},
+  zbt30:{tgt:1,cast:(u,e)=>{for(const t of zbfxLine(u,e,9,0.5))zbfxHit(u,t,3.5,{crit:1,col:'#e0f8ff'});return true;}}
+};
+function zbfxCd(u,tid){const z=mapZbByTid(tid);let c=(z&&z.act&&+z.act.cd)||30;if(zbfxHas(u,'zbt07'))c*=0.7;return c;}
+function zbfxReady(u,tid){return !(u.zbcd&&u.zbcd[tid]>0);}
+function zbfxCast(u,tid,manual){
+  const A=ZBFX_ACT[tid];if(!A||!u||u.dead||u.inside)return false;
+  if(S.interior){if(manual)toast('室內不能祭出至寶');return false;}
+  if(!zbfxReady(u,tid)){if(manual)toast(zbfxName(tid)+' 冷卻中 '+Math.ceil(u.zbcd[tid])+' 秒');return false;}
+  let e=null;
+  if(A.tgt){e=nearestEnemy(u.x,u.y,A.range||ZBFX_TUNE.castRange);if(!e){if(manual)toast('附近沒有敵人');return false;}}
+  if(A.need&&!manual&&!A.need(u,e))return false;
+  let ok=false;try{ok=A.cast(u,e);}catch(err){console.error('[zbfx]',tid,err);ok=false;}
+  if(!ok){if(manual)toast(zbfxName(tid)+'：範圍內沒有目標');return false;}
+  u.zbcd=u.zbcd||{};u.zbcd[tid]=zbfxCd(u,tid);
+  const z=mapZbByTid(tid);floater(u.x,u.y-0.7,(z&&z.act?z.act.n:'至寶'),'#ffe27a');u.anim=0.3;if(e)try{faceTo(u,e.x,e.y);}catch(x){}
+  return true;
+}
+// ---------- 被動 ----------
+function zbfxBattleTick(u,dt){
+  const near=nearestEnemy(u.x,u.y,12);
+  if(near){u.zbOutT=0;return;}
+  u.zbOutT=(u.zbOutT||0)+dt;
+  if(u.zbOutT>=ZBFX_TUNE.battleReset){if(u.zbRev)u.zbRev=0;if(u.zbKill)u.zbKill=0;}
+}
+function zbfxAuraHas(u,tid,r){for(const a of (S.units||[]))if(zbfxAlly(a)&&zbfxHas(a,tid)&&dist(a.x,a.y,u.x,u.y)<=r)return true;return false;}
+function zbfxOutMul(u,e){
+  let m=1;const T=zbfxTids(u);if(!T.length)return 1;
+  if(T.indexOf('zbt04')>=0&&u.zbKill)m*=1+Math.min(0.45,u.zbKill*0.003);
+  if(T.indexOf('zbt08')>=0&&e&&(e.realm|0)<(u.realm|0))m*=1.6;
+  if(T.indexOf('zbt17')>=0&&u.zbSlay&&S.time-(u.zbSlayT||0)<ZBFX_TUNE.slayStackT)m*=1+0.025*u.zbSlay;
+  if(T.indexOf('zbt26')>=0&&typeof isNight==='function'&&!isNight())m*=1.2;
+  return m;
+}
+function zbfxCrit(u){const T=zbfxTids(u);let c=0,cd=0;if(T.indexOf('zbt09')>=0){c+=30;cd+=80;}
+  if(T.indexOf('zbt22')>=0&&u.hp<u.maxhp*0.4)c=Math.max(c,ZBFX_TUNE.lowCritBase)*2;return {c,cd};}
+function zbfxInstall(){
+  if(typeof dmgEnemy==='function'&&!ZBFX._inst.dmgEnemy){const _de=dmgEnemy;dmgEnemy=function(src,e,amt,col){
+    if(!zbfxOn()||!src||!src.kind||!e||e.dead||!(amt>0))return _de.apply(this,arguments);
+    const T=zbfxTids(src);if(!T.length)return _de.apply(this,arguments);
+    amt*=zbfxOutMul(src,e);
+    const C=zbfxCrit(src);if(C.c>0&&Math.random()*100<C.c){amt*=1.5+C.cd/100;floater(e.x,e.y-0.5,'至寶暴擊','#ffe27a');}
+    const h0=e.hp,inZb=ZBFX.inZb>0;
+    const r=_de.call(this,src,e,amt,col);
+    const dealt=Math.max(0,h0-(e.dead?0:e.hp));
+    if(dealt>0&&T.indexOf('zbt06')>=0)zbfxHeal(src,dealt*0.2);
+    if(!inZb&&!ZBFX._proc){
+      if(T.indexOf('zbt17')>=0){if(S.time-(src.zbSlayT||0)>=ZBFX_TUNE.slayStackT)src.zbSlay=0;src.zbSlay=Math.min(10,(src.zbSlay||0)+1);src.zbSlayT=S.time;}
+      if(T.indexOf('zbt20')>=0&&!e.dead&&Math.random()<0.2){ZBFX._proc=1;try{zbfxHit(src,e,1.2,{col:'#fff060'});floater(e.x,e.y-0.6,'連環金雷','#fff060');}finally{ZBFX._proc=0;}}
+    }
+    if(e.dead&&h0>0){if(T.indexOf('zbt04')>=0)src.zbKill=Math.min(150,(src.zbKill||0)+1);zbfxOnDeath(e);}
+    return r;};dmgEnemy._zbfx=1;ZBFX._inst.dmgEnemy=1;try{window.dmgEnemy=dmgEnemy;}catch(x){}}
+  if(typeof dmgUnit==='function'&&!ZBFX._inst.dmgUnit){const _du=dmgUnit;dmgUnit=function(src,u,amt){
+    if(!zbfxOn()||!u||u.dead||!(u.kind==='player'||u.kind==='disciple')||!(amt>0))return _du.apply(this,arguments);
+    const T=zbfxTids(u);const aura28=zbfxAuraHas(u,'zbt28',ZBFX_TUNE.auraR);
+    if(!T.length&&!aura28)return _du.apply(this,arguments);
+    if(u.zbInvT>S.time)return;
+    if(T.indexOf('zbt03')>=0&&Math.random()<0.25){floater(u.x,u.y-0.3,'鱗甲避鋒','#c0e8ff');return;}
+    if(T.indexOf('zbt05')>=0&&S.time>=(u.zbBlinkT||0)&&Math.random()<0.2){u.zbBlinkT=S.time+ZBFX_TUNE.blinkCd;u.zbInvT=S.time+1.5;
+      if(src&&src.x!=null)zbfxKnock(u,src.x,src.y,4);fx('ring',u.x,u.y,'#a0e0ff');floater(u.x,u.y-0.3,'漣影遁身','#a0e0ff');return;}
+    if(T.indexOf('zbt02')>=0)amt*=0.7;
+    if(T.indexOf('zbt14')>=0&&src&&zbfxIsEvil(src))amt*=0.6;
+    if(T.indexOf('zbt19')>=0&&src&&zbfxIsElemental(src))amt*=0.7;
+    if(T.indexOf('zbt26')>=0&&typeof isNight==='function'&&isNight())amt/=1.2;
+    if(aura28)amt*=0.85;
+    if(T.indexOf('zbt03')>=0&&amt>=u.maxhp*ZBFX_TUNE.shieldCritPct&&S.time>=(u.zbShT||0)){u.zbShT=S.time+ZBFX_TUNE.shieldCritCd;u.shield=Math.max(u.shield||0,Math.round(u.maxhp*0.2));u.shieldT=Math.max(u.shieldT||0,8);floater(u.x,u.y-0.5,'鱗甲護盾','#9fe0ff');}
+    if(T.indexOf('zbt13')>=0&&!u.zbRev&&amt>=u.hp+(u.shield||0)){u.zbRev=1;u.hp=Math.max(u.hp,u.maxhp*0.5);fx('ring',u.x,u.y,'#ff7040');floater(u.x,u.y-0.5,'餘燼重燃','#ff9060');return;}
+    return _du.call(this,src,u,amt);};dmgUnit._zbfx=1;ZBFX._inst.dmgUnit=1;try{window.dmgUnit=dmgUnit;}catch(x){}}
+  if(typeof combatPenOf==='function'&&!ZBFX._inst.combatPenOf){const _cp=combatPenOf;combatPenOf=function(src,dst){
+    let p=_cp.apply(this,arguments);
+    try{if(ZBFX.trueHit>0)return 1;if(dst&&dst.zbArmT>S.time)p+=dst.zbArmP||0;if(src&&src.kind&&zbfxHas(src,'zbt09'))p+=0.4;}catch(x){}
+    return Math.max(0,Math.min(1,p));};combatPenOf._zbfx=1;ZBFX._inst.combatPenOf=1;}
+  if(typeof meleeHit==='function'&&!ZBFX._inst.meleeHit){const _mh=meleeHit;meleeHit=function(u,e){const r=_mh.apply(this,arguments);
+    try{if(zbfxOn()&&u&&u.cd>0){let f=1;if(zbfxAuraHas(u,'zbt16',ZBFX_TUNE.auraR))f+=0.2;if(zbfxHas(u,'zbt22')&&u.hp<u.maxhp*0.4)f*=2;if(f!==1)u.cd/=f;}}catch(x){}return r;};meleeHit._zbfx=1;ZBFX._inst.meleeHit=1;}
+  if(typeof updateEnemy==='function'&&!ZBFX._inst.updateEnemy){const _ue=updateEnemy;updateEnemy=function(e,dt,ct){
+    if(e&&e.zbConfT>S.time&&!(e.stun>0)&&zbfxOn()){try{
+      let best=null,bd=5;for(const o of S.enemies){if(o===e||o.dead)continue;const d=dist(e.x,e.y,o.x,o.y);if(d<bd){bd=d;best=o;}}
+      e.cd-=dt;if(best){const reach=(e.r||0.3)+(best.r||0.3)+0.45;if(bd>reach){e.dvx=(best.x-e.x)/bd*(e.speed||2);e.dvy=(best.y-e.y)/bd*(e.speed||2);}else{e.dvx=e.dvy=0;if(e.cd<=0){dmgEnemy(e,best,e.atk*(0.8+Math.random()*0.4),'#e0a0ff');e.cd=1.3;e.anim=0.25;}}}
+      else{e.dvx=e.dvy=0;}
+      moveEntity(e,dt);return;}catch(x){}}
+    return _ue.apply(this,arguments);};updateEnemy._zbfx=1;ZBFX._inst.updateEnemy=1;}
+  // 氣血上限 +50%（厚土護身）：照 _pbfHpAdd 寫法，gearApply 後加、stripGear／gearApply 前扣，避免突破時被乘進去
+  if(typeof stripGear==='function'&&!ZBFX._inst.stripGear){const _sg=stripGear;stripGear=function(u){zbfxHpOff(u);return _sg.apply(this,arguments);};stripGear._zbfx=1;ZBFX._inst.stripGear=1;}
+  if(typeof gearApply==='function'&&!ZBFX._inst.gearApply){const _ga=gearApply;gearApply=function(u){zbfxHpOff(u);const r=_ga.apply(this,arguments);zbfxHpOn(u);return r;};gearApply._zbfx=1;ZBFX._inst.gearApply=1;}
+  if(typeof update==='function'&&!ZBFX._inst.update){const _u=update;update=function(dt){const r=_u.apply(this,arguments);try{zbfxTick(dt);}catch(x){if(!ZBFX._err){ZBFX._err=1;console.error('[zbfx] tick',x);}}return r;};update._zbfx=1;ZBFX._inst.update=1;}
+  zbfxPatchDesc();
+}
+function zbfxHpOff(u){if(u&&u._zbHpAdd){u.maxhp=Math.round((u.maxhp||0)-u._zbHpAdd);u._zbHpAdd=0;if(u.hp>u.maxhp)u.hp=u.maxhp;}}
+function zbfxHpOn(u){try{if(!u||!u.eq)return;const T=[];for(const k in u.eq){const it=u.eq[k];const tid=it&&typeof mapZbRegTidOf==='function'?mapZbRegTidOf(it):null;if(tid)T.push(tid);}
+  if(T.indexOf('zbt02')>=0){const add=Math.round((u.maxhp||0)*0.5);u._zbHpAdd=add;u.maxhp+=add;}}catch(x){}}
+function zbfxOnDeath(e){for(const u of (S.units||[])){if(!zbfxAlly(u)||!zbfxHas(u,'zbt29'))continue;if(dist(u.x,u.y,e.x,e.y)<=ZBFX_TUNE.deathR){zbfxHeal(u,u.maxhp*0.05);zbfxQi(u,0.05);}}}
+function zbfxTick(dt){
+  if(!zbfxOn()||!(dt>0))return;
+  const now=S.time;
+  // 延遲效果
+  if(ZBFX.delayed.length){const L=ZBFX.delayed;ZBFX.delayed=[];for(const d of L){if(d.at<=now){try{d.fn();}catch(x){}}else ZBFX.delayed.push(d);}}
+  // 場地／持續效果
+  if(ZBFX.fields.length){const keep=[];for(const f of ZBFX.fields){
+    if(!f.u||f.u.dead){continue;}
+    f.acc+=dt;
+    while(f.acc>=f.tick){f.acc-=f.tick;
+      try{
+        if(f.tgtE){if(!f.tgtE.dead)f.fn(f,f.tgtE);}
+        else if(f.single)f.fn(f);
+        else{const x=f.follow?f.u.x:f.x,y=f.follow?f.u.y:f.y;
+          const L=f.ally?zbfxAllies(x,y,f.r):zbfxEnemiesIn(x,y,f.r);for(const t of L)f.fn(f,t);
+          if(f.col)fx('ring',x,y,f.col);}
+      }catch(x){}}
+    if(now-f.t0<f.dur&&!(f.tgtE&&f.tgtE.dead))keep.push(f);}
+    ZBFX.fields=keep;}
+  // 敵人：無法受療
+  for(const e of (S.enemies||[])){if(e.zbNoHealT>now){if(e.hp>e.zbNoHealHp)e.hp=e.zbNoHealHp;else e.zbNoHealHp=e.hp;}}
+  if(S.interior)return;
+  const auto=!(S.flags&&S.flags.zbAuto===false);
+  for(const u of (S.units||[])){
+    if(!zbfxAlly(u))continue;const T=zbfxTids(u);if(!T.length)continue;
+    if(u.zbcd){for(const t in u.zbcd){if(u.zbcd[t]>0)u.zbcd[t]=Math.max(0,u.zbcd[t]-dt);}}
+    if(T.indexOf('zbt07')>=0&&u.acd){for(const a in u.acd)if(u.acd[a]>0)u.acd[a]=Math.max(0,u.acd[a]-dt*0.43);} // 冷卻 -30%：每秒多走 0.43 秒（1/0.7−1）
+    zbfxBattleTick(u,dt);
+    if(u.kind==='player'&&!auto)continue;
+    if(now<(ZBFX.lastCast[u.id]||0))continue;
+    for(const tid of T){if(!ZBFX_ACT[tid]||!zbfxReady(u,tid))continue;
+      if(zbfxCast(u,tid,false)){ZBFX.lastCast[u.id]=now+0.6;break;}}
+  }
+  if(now-(ZBFX._descT||0)>5){ZBFX._descT=now;zbfxPatchDesc();}
+  zbfxHud();
+}
+// ---------- 至寶鈕（玩家）----------
+function zbfxHud(){
+  const p=typeof player==='function'?player():null;let el=document.getElementById('zbfxBar');
+  const T=p&&!p.dead?zbfxTids(p).filter(t=>ZBFX_ACT[t]):[];
+  if(!T.length){if(el)el.style.display='none';return;}
+  if(!el){el=document.createElement('div');el.id='zbfxBar';
+    el.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 118px);display:flex;gap:6px;z-index:40;pointer-events:auto;font:12px sans-serif;';
+    el.addEventListener('click',ev=>{const b=ev.target.closest('[data-zb]');if(!b)return;ev.stopPropagation();const pl=player();if(b.dataset.zb==='auto'){S.flags=S.flags||{};S.flags.zbAuto=S.flags.zbAuto===false;el._k='';return;}if(pl)zbfxCast(pl,b.dataset.zb,true);});
+    el.addEventListener('pointerdown',ev=>ev.stopPropagation());
+    document.body.appendChild(el);}
+  el.style.display='flex';
+  const auto=!(S.flags&&S.flags.zbAuto===false);
+  const key=T.join(',')+'|'+auto+'|'+T.map(t=>Math.ceil((p.zbcd&&p.zbcd[t])||0)).join(',');
+  if(el._k===key)return;el._k=key;
+  const btn='border:1px solid #c9a24a;border-radius:6px;background:rgba(30,22,12,.82);color:#ffe9b0;padding:4px 7px;min-width:52px;text-align:center;cursor:pointer;line-height:1.25;';
+  el.innerHTML=T.map(t=>{const z=mapZbByTid(t),c=Math.ceil((p.zbcd&&p.zbcd[t])||0);
+    return '<div data-zb="'+t+'" title="'+(z?z.act.n+'：'+z.act.t:'')+'" style="'+btn+(c>0?'opacity:.55;':'')+'"><div>'+(z?z.act.n:t)+'</div><div style="font-size:11px;color:'+(c>0?'#bbb':'#9f9')+'">'+(c>0?c+' 秒':'可用')+'</div></div>';}).join('')
+    +'<div data-zb="auto" title="切換玩家至寶自動施放（弟子一律自動）" style="'+btn+'min-width:34px;"><div>自動</div><div style="font-size:11px;color:'+(auto?'#9f9':'#f99')+'">'+(auto?'開':'關')+'</div></div>';
+}
+// 物品說明：拿掉「（主動與被動效果尚未接入戰鬥）」，改列尚未接入的非戰鬥部分
+function zbfxPatchDesc(){
+  try{if(typeof GEAR==='undefined'||typeof MAP_ZHIBAO==='undefined')return;
+    for(const z of MAP_ZHIBAO){if(!z||z.legacy)continue;const g=GEAR['mzb_'+z.tid];if(!g||!g.desc||g._zbfxDesc)continue;
+      const nc=ZBFX_NONCOMBAT[z.tid];
+      g.desc=g.desc.replace('（主動與被動效果尚未接入戰鬥）','（戰鬥效果已接入'+(nc?'；尚未接入：'+nc:'')+'）');g._zbfxDesc=1;}
+  }catch(e){}
+}
+try{zbfxInstall();}catch(e){console.error('[zbfx] install',e);}
+if(typeof setTimeout==='function'){setTimeout(function(){try{zbfxInstall();}catch(e){}},0);setTimeout(function(){try{zbfxInstall();}catch(e){}},1500);}
+try{window.ZBFX=ZBFX;window.ZBFX_TUNE=ZBFX_TUNE;window.zbfxCast=zbfxCast;window.zbfxTids=zbfxTids;}catch(e){}
+
 })();
 </script>
 </body>

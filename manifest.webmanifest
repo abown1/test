@@ -1,0 +1,46 @@
+{
+  "name": "仙武之體 · 原型 Demo",
+  "short_name": "仙武之體",
+  "description": "修仙宗門經營＋即時戰略原型 v0.7.0：大地圖、修煉境界、村莊與山賊寨、多欄位存檔與靈脈石碑，手機（直向／橫向）與電腦皆可玩，可離線遊玩。",
+  "lang": "zh-Hant",
+  "id": "./",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": [
+    "fullscreen",
+    "standalone"
+  ],
+  "orientation": "any",
+  "background_color": "#0d1a10",
+  "theme_color": "#2a1d12",
+  "categories": [
+    "games"
+  ],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

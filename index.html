@@ -118786,6 +118786,424 @@ const AI120=(function(){
   try{window.XW=window.XW||{};XW.ai120={_setMount:(lx,ly,R)=>{A._mOv=lx==null?null:{x:lx+((MAP_CHUNK&&MAP_CHUNK.originI)|0),y:ly+((MAP_CHUNK&&MAP_CHUNK.originJ)|0),R:R||8};},_mount:()=>{const m=aiMount();return m&&Object.assign(mountLocal(m),{wx:m.x,wy:m.y});},_mSt:()=>mSt(),_mkD:(x,y,r)=>{const d=makeDisciple(x,y,0);d.realm=r|0;S.units.push(d);return d;},_mkW:(x,y)=>{const w=makeWanderer(makeDisciple(x,y,0),x,y);S.wand.push(w);return w;},_dmg:(s,e,a)=>dmgEnemy(s,e,a),_mk:(t,x,y,o)=>{const e=makeEnemy(t,x,y,o);S.enemies.push(e);return e;},_night:()=>night(),st:A.st,off:A.offF,on:A.onF,list:A.list,K:K,all:v=>{A.on=!!v;},_A:A};}catch(e){}
   return A;
 })();
+// ================== RPZ1：遺跡解謎與尋寶（2026-12-08，使用者：遺跡互動、解謎機關、取寶物，打破大地圖空曠感）==================
+// 每塊九板塊地圖 2 處「上古陣跡」（依種子＋世代決定位置，不存位置），三種機關輪流出現：
+//   五行陣（wuxing）：五根陣柱各司一行，依殘碑寫的起點與相生／相剋順序點燈，點錯遭雷擊並熄燈；五燈俱明 → 封印光罩破，寶箱現世。
+//   鎮石墓門（plate）：2～3 塊機關石板要「同時」有人壓住（主角、弟子，或搬來的鎮墓石龜），墓門才開，寶箱出現在門前。
+//   三寶古壇（chest）：三口刻著五行字的寶箱，依碑文推理哪口是真寶；開錯會冒毒霧或跳出守壇石傀，獎勵打折。
+// 區域結構：外圍斷柱＋遺跡地皮（沿用古修遺跡地皮，周圍清掉樹石）、守衛石傀 1～2 隻、線索殘碑、核心機關、寶藏；五行陣與墓門旁有「重置陣盤」。
+// 狀態機：LOCKED → SOLVING → UNLOCKED → CLAIMED；取寶後 TUNE.cooldownSec 秒換位重生。存檔只多 S.flags.rpz。
+// 操作：左鍵／點擊機關（距離不夠主角會自己走過去）。石板不攔點擊，照常可以右鍵／點地叫弟子走上去。
+// 開關：網址 ?rpz=0 關閉；XW.rpz 測試介面。聯機時只有房主能操作。素材：assets/art/ruin/*.webp（平塗，產生器在專案資料夾 ruin-puzzle/art/）。
+const RPZ=(function(){
+  const R={v:1,on:true,err:0,last:'',all:[],at:-1,sig:'',go:null,beams:[],fogs:[],plateT:0,clickN:0};
+  try{if(/[?&]rpz=0/.test(location.search))R.on=false;}catch(e){}
+  const TUNE_RPZ={perBlock:4,startNear:[48,72],half:7,near:6,reach:2.2,cooldownSec:5400,guards:2,minSep:45,relicSep:28,
+    zapFrac:0.08,golemEvery:2,fogSec:6,fogFrac:0.03,holdSec:0.8,
+    lsBase:25,lsRealm:0.6,gfRate:0.45,xiuRate:0.12,wrongMul:0.7,pillarSc:0.92};
+  R.T=TUNE_RPZ;
+  const EL=['jin','mu','shui','huo','tu'],ELN={jin:'金',mu:'木',shui:'水',huo:'火',tu:'土'};
+  const ELC={jin:'#ffd84a',mu:'#5fd05a',shui:'#58b0ff',huo:'#ff6a48',tu:'#e0a060'};
+  const SHENG={jin:'shui',shui:'mu',mu:'huo',huo:'tu',tu:'jin'}; // 金生水、水生木、木生火、火生土、土生金
+  const KE={jin:'mu',mu:'tu',tu:'shui',shui:'huo',huo:'jin'};     // 金剋木、木剋土、土剋水、水剋火、火剋金
+  const KN={wuxing:'五行陣遺跡',plate:'鎮石墓門',chest:'三寶古壇'};
+  // ---- 素材（平塗，1 格＝64px，原點＝腳下地面中心；檔案是 2 倍解析度）----
+  const META={rpz_pillar_jin:[64,120,32,96],rpz_pillar_mu:[64,120,32,96],rpz_pillar_shui:[64,120,32,96],rpz_pillar_huo:[64,120,32,96],rpz_pillar_tu:[64,120,32,96],
+    rpz_broken_0:[128,104,64,72],rpz_broken_1:[128,104,64,72],rpz_broken_2:[128,104,64,72],rpz_plate_off:[64,40,32,22],rpz_plate_on:[64,40,32,22],
+    rpz_tomb_closed:[224,184,112,132],rpz_tomb_open:[224,184,112,132],rpz_chest_closed:[64,72,32,50],rpz_chest_open:[64,80,32,58],rpz_turtle:[96,88,44,58],rpz_disk:[64,52,32,30]};
+  try{if(typeof a171Reg==='function')for(const k in META)a171Reg(k,'assets/art/ruin/'+k+'.webp');}catch(e){}
+  const img=k=>{try{return a171Img(k);}catch(e){return null;}};
+  function spr(k,x,y,sc,alpha,z){const im=img(k),m=META[k];if(!im||!m)return false;sc=sc||1;const p=P(x,y,z||0);
+    if(alpha!=null&&alpha<1){ctx.save();ctx.globalAlpha*=alpha;}
+    ctx.drawImage(im,p.x-m[2]*sc,p.y-m[3]*sc,m[0]*sc,m[1]*sc);
+    if(alpha!=null&&alpha<1)ctx.restore();return true;}
+  // ---- 小工具 ----
+  const H=(a,b,s)=>{try{return mapChunkHash(a|0,b|0,s|0);}catch(e){return 0.5;}};
+  const oI=()=>MAP_CHUNK.originI|0,oJ=()=>MAP_CHUNK.originJ|0;
+  const cli=()=>{try{return typeof v49Client==='function'&&v49Client();}catch(e){return false;}};
+  const say=m=>{try{toast(m);}catch(e){}};
+  const ready=()=>{try{return R.on&&typeof S!=='undefined'&&!!S&&!S.dg&&!S.interior&&mapChunkActive()&&!mapChunkInDungeon();}catch(e){return false;}};
+  function store(){if(!S.flags)S.flags={};const f=S.flags.rpz||(S.flags.rpz={});if(!f.ep)f.ep={};if(!f.use)f.use={};if(!f.r)f.r={};return f;}
+  function stOf(r){const f=store();let s=f.r[r.id];if(!s||s.ep!==r.ep){s=f.r[r.id]={ep:r.ep,s:'L',lit:[],tur:null,bad:[],miss:0,g:0};}return s;}
+  function shuffle(a,seed){a=a.slice();for(let i=a.length-1;i>0;i--){const k=(H(seed,i,977)*(i+1))|0;const t=a[i];a[i]=a[k];a[k]=t;}return a;}
+  // ---- 擺放 ----
+  function planBlock(bx,by){
+    const f=store(),seed=MAP_CHUNK.seed|0,C=mapChunkCfg(),T=TUNE_RPZ;
+    const b=mapChunkBoundsFor(bx,by,C.world,C.grid);if(!b)return [];
+    const sig=seed+'|'+JSON.stringify(f.ep)+'|'+((S.flags&&S.flags.relic&&JSON.stringify(S.flags.relic.ep))||'');
+    const cache=MAP_CHUNK._rpzPlan||(MAP_CHUNK._rpzPlan={});const hit=cache[bx+','+by];if(hit&&hit.sig===sig)return hit.list;
+    try{if(typeof RNET!=='undefined'&&RNET&&RNET.pending)return hit?hit.list:[];}catch(e){} // 路網還沒算好：先不放（避免之後壓到官道又換位置）
+    let cities=[];try{cities=(mapChunkSettleLayout().cities||[]);}catch(e){}
+    let vils=[];try{for(const r of mapChunkSettlementPlans())if(r&&r.wx!=null)vils.push(r);}catch(e){}
+    let mounts=[];try{mounts=mapChunkMounts()||[];}catch(e){}
+    let sect=[];try{sect=mapRelicSectPts();}catch(e){}
+    let rel=[];try{rel=mapRelicPlanBlock(bx,by);}catch(e){}
+    let D=null;try{D=mapChunkWorldDest();}catch(e){}
+    const home=!!(D&&D.x>=b.x0&&D.x<b.x0+b.w&&D.y>=b.y0&&D.y<b.y0+b.h); // 開局所在板塊：第一處放在宗門附近（新手找得到）
+    const out=[],k0=home?0:(H(seed+7,bx*7+by,31)*3)|0,KS=['wuxing','plate','chest'];
+    for(let k=0;k<T.perBlock;k++){
+      const id=bx+','+by+'#'+k,ep=f.ep[id]|0,first=home&&k===0&&ep===0;let pos=null;
+      for(let t=0;t<200&&!pos;t++){
+        let x=Math.round(b.x0+50+H(seed+41*k+ep*733,bx*97+t,by*13+5)*(b.w-100));
+        let y=Math.round(b.y0+50+H(seed+23*k+ep*419,bx*11+3,by*157+t)*(b.h-100));
+        if(first){const a=H(seed+3,t,91)*6.2832,d=T.startNear[0]+H(seed+5,t,93)*(T.startNear[1]-T.startNear[0]);x=Math.round(D.x+Math.cos(a)*d);y=Math.round(D.y+Math.sin(a)*d);}
+        let bad=false;
+        for(const c of cities)if(Math.abs(c.wx-x)<80&&Math.abs(c.wy-y)<80){bad=true;break;}
+        if(!bad)for(const v of vils)if(Math.hypot(v.wx-x,v.wy-y)<(v.big?34:28)){bad=true;break;}
+        if(!bad)for(const m of mounts)if(Math.hypot(m.cx-x,m.cy-y)<(m.r||20)+14){bad=true;break;}
+        if(!bad)for(const s of sect)if(Math.hypot(s[0]-x,s[1]-y)<(first?T.startNear[0]-4:60)){bad=true;break;}
+        if(!bad)for(const q of rel)if(Math.hypot(q.x-x,q.y-y)<T.relicSep){bad=true;break;}
+        if(!bad)for(const o of out)if(Math.hypot(o.x-x,o.y-y)<T.minSep){bad=true;break;}
+        if(bad)continue;
+        try{if(!mapChunkSettleDry(x,y,bx,by,seed,T.half+1))continue;}catch(e){continue;}
+        if(typeof rnetAt==='function'){let road=false;for(let dy=-T.half-1;dy<=T.half+1&&!road;dy++)for(let dx=-T.half-1;dx<=T.half+1;dx++)if(rnetAt(x+dx,y+dy)){road=true;break;}if(road)continue;} // 不壓官道
+        pos={x,y};
+      }
+      if(pos)out.push(build({id,ep,bx,by,x:pos.x,y:pos.y,kind:KS[(k0+k)%3],seed:(seed^(bx*73856093)^(by*19349663)^(k*83492791)^(ep*2654435761))|0}));
+    }
+    cache[bx+','+by]={sig,list:out};
+    return out;
+  }
+  // 依種類產生機關佈局（世界格座標）與謎題
+  function build(r){
+    const x=r.x,y=r.y,sd=r.seed;r.parts=[];r.name=KN[r.kind];
+    const add=(type,dx,dy,o)=>{const p=Object.assign({type,x:x+dx,y:y+dy},o||{});r.parts.push(p);return p;};
+    add('broken',-6,5,{v:0});add('broken',5,-6,{v:1});add('broken',-6,-6,{v:2});add('broken',6,4,{v:1});
+    if(r.kind==='wuxing'){
+      r.rule=H(sd,1,3)<0.5?'sheng':'ke';
+      const start=EL[(H(sd,2,5)*5)|0],nx=r.rule==='sheng'?SHENG:KE;
+      r.seq=[start];while(r.seq.length<5)r.seq.push(nx[r.seq[r.seq.length-1]]);
+      const els=shuffle(EL,sd+11);
+      for(let k=0;k<5;k++){const a=-2.356+k*1.2566;add('pillar',Math.round(Math.cos(a)*3.3),Math.round(Math.sin(a)*3.3),{idx:k,el:els[k]});}
+      add('altar',-1,-1);add('stele',3,3);add('disk',0,5);
+      const hide=((H(sd,4,9)*5)|0);
+      const verb=r.rule==='sheng'?'生':'剋';
+      const cyc=['jin'];while(cyc.length<5)cyc.push(nx[cyc[cyc.length-1]]);
+      r.verse=cyc.map((e,i)=>i===hide||i===(hide+2)%5?'□'+verb+'□':ELN[e]+verb+ELN[nx[e]]).join('，');
+      r.clue='五柱各鎮一行。自「'+ELN[start]+'」柱起，循'+(r.rule==='sheng'?'相生':'相剋')+'之序依次點燈，五燈俱明，玄門自啟。';
+    }else if(r.kind==='plate'){
+      const np=H(sd,1,7)<0.5?2:3;r.np=np;
+      add('tomb',0,-3);
+      add('plate',-2,1,{idx:0});add('plate',2,1,{idx:1});if(np===3)add('plate',0,3,{idx:2});
+      r.turHome=[[-4,3],[4,3]].slice(0,np-1).map(q=>[x+q[0]+0.5,y+q[1]+0.5]);
+      add('stele',2,5);add('disk',-2,5);
+      r.clue='墓門由 '+np+' 塊鎮石共守。'+np+' 處同時受壓，石門方啟。若人手不足，可搬鎮墓石龜代壓。';
+    }else{
+      const els=shuffle(EL,sd+5).slice(0,3),t=(H(sd,3,11)*3)|0;r.els=els;r.truth=t;
+      for(let k=0;k<3;k++)add('chest',-2+2*k,-1,{idx:k,el:els[k]});
+      add('stele',2,3);
+      const tgt=SHENG[els[t]];const fake=els[(t+1+((H(sd,6,2)*2)|0))%3];
+      r.clue='三匣之中僅一真寶。能生「'+ELN[tgt]+'」者，方為正匣；刻「'+ELN[fake]+'」之匣，內藏凶物。';
+      r.verse='金生水，水生木，木生火，火生土，土生金';
+    }
+    r.cx=x+0.5;r.cy=y+0.5;r.ax=x;r.ay=y; // ax,ay＝五行陣石台中心（2×2 的交點）
+    return r;
+  }
+  function list(){
+    const out=[];try{if(!MAP_CHUNK.loaded)return out;
+      MAP_CHUNK.loaded.forEach(function(B,id){const p=String(id).split(',');const bx=+p[0],by=+p[1];if(isNaN(bx)||isNaN(by))return;for(const r of planBlock(bx,by))out.push(r);});}catch(e){R.err++;R.last='list:'+(e&&e.message||e);}
+    return out;
+  }
+  // ---- 佔格（陣柱、碑、陣盤、墓、寶箱擋路；石板、石龜不擋）----
+  function blockTiles(r){const out=[];for(const p of r.parts){
+      if(p.type==='tomb'){for(let dy=-1;dy<=0;dy++)for(let dx=-2;dx<=1;dx++)out.push([p.x+dx,p.y+dy]);}
+      else if(p.type==='altar'){for(let dy=0;dy<2;dy++)for(let dx=0;dx<2;dx++)out.push([p.x+dx,p.y+dy]);}
+      else if(p.type==='pillar'||p.type==='stele'||p.type==='disk'||p.type==='chest'||p.type==='broken')out.push([p.x,p.y]);}
+    return out;}
+  function markBlock(){let n=0;const I0=oI(),J0=oJ();
+    for(const r of R.all)for(const t of blockTiles(r)){const i=t[0]-I0,j=t[1]-J0;if(i>=0&&j>=0&&i<N&&j<N){block[j*N+i]=1;n++;}}
+    return n;}
+  // ---- 點擊對應：世界格 → 機關 ----
+  function partAt(wx,wy){
+    for(const r of R.all){if(Math.abs(wx-r.x)>R.T.half+1||Math.abs(wy-r.y)>R.T.half+1)continue;const s=stOf(r);
+      for(const p of r.parts){
+        if(p.type==='tomb'){if(wx>=p.x-2&&wx<=p.x+1&&wy>=p.y-1&&wy<=p.y)return {r,p};continue;}
+        if(p.type==='altar'){if(wx>=p.x&&wx<=p.x+1&&wy>=p.y&&wy<=p.y+1)return {r,p};continue;}
+        if(p.type==='broken'||p.type==='plate')continue;
+        if(p.x===wx&&p.y===wy)return {r,p};}
+      if(r.kind==='plate'){const tp=turPos(r,s);for(let k=0;k<tp.length;k++){if(s.carry===k)continue;if(Math.floor(tp[k][0])===wx&&Math.floor(tp[k][1])===wy)return {r,p:{type:'turtle',idx:k,x:wx,y:wy}};}
+        if(s.s==='U'||s.s==='C'){const p=r.parts.find(q=>q.type==='tomb');if(wx===p.x&&wy===p.y+2)return {r,p:{type:'prize',x:wx,y:wy}};}}
+    }
+    return null;}
+  function turPos(r,s){if(!s.tur)s.tur=r.turHome.map(q=>[q[0],q[1]]);return s.tur;}
+  function atScreen(mx,my){
+    if(!ready()||!R.all.length)return null;
+    const w=screenToWorld(mx,my);
+    try{if(unitAt(w,S.units,14)||enemyAt(w))return null;}catch(e){}
+    // 依畫面上的圖框判定（高的陣柱、石碑點在身上也算），重疊時取最前面的
+    const I0=oI(),J0=oJ();let best=null,bd=-1e9;
+    const test=(r,p,cx,cy,bw,bh,lift)=>{const q=iso(cx-I0,cy-J0);if(w.x<q.x-bw/2||w.x>q.x+bw/2||w.y<q.y-bh-(lift||0)||w.y>q.y+8-(lift||0))return;const d=cx+cy;if(d>bd){bd=d;best={r,p};}};
+    for(const r of R.all){if(Math.abs(r.cx-I0-unIso(w.x,w.y).x)>R.T.half+8)continue;const s=stOf(r);
+      for(const p of r.parts){const x=p.x+0.5,y=p.y+0.5;
+        if(p.type==='pillar')test(r,p,x,y,34,96);
+        else if(p.type==='stele')test(r,p,x,y,40,74);
+        else if(p.type==='disk')test(r,p,x,y,52,30);
+        else if(p.type==='chest')test(r,p,x,y,48,46);
+        else if(p.type==='altar')test(r,p,p.x+1,p.y+1,104,s.s==='L'||s.s==='S'?60:64);
+        else if(p.type==='tomb')test(r,p,p.x,p.y+0.2,200,140);}
+      if(r.kind==='plate'){const tp=turPos(r,s);for(let k=0;k<tp.length;k++)test(r,{type:'turtle',idx:k,x:Math.floor(tp[k][0]),y:Math.floor(tp[k][1])},tp[k][0],tp[k][1],64,54,s.carry===k?18:0);
+        if(s.s==='U'||s.s==='C'){const t=r.parts.find(q=>q.type==='tomb');test(r,{type:'prize',x:t.x,y:t.y+2},t.x+0.5,t.y+2.5,48,46);}}}
+    return best;}
+  // ---- 動作 ----
+  function pdist(p,wx,wy){return Math.hypot(p.x-(wx-oI()),p.y-(wy-oJ()));}
+  function walkTo(pl,wx,wy){const tx=wx-oI(),ty=wy-oJ();try{setTask(pl,{type:'move',x:tx,y:ty});pl.queue=[];pathTo(pl,tx,ty);}catch(e){}return pl.task;}
+  function click(h){
+    const pl=player();if(!pl||pl.dead)return false;
+    if(cli()){say('聯機時由房主操作遺跡機關。');return true;}
+    if(pl.inside){say('先離開建築。');return true;}
+    const p=h.p,need=(p.type==='prize'||p.type==='turtle'||(p.type==='chest'&&h.r.kind==='chest')||(p.type==='altar'))?R.T.reach:R.T.near;
+    const cx=p.type==='altar'?p.x+1:p.x+0.5,cy=p.type==='altar'?p.y+1:p.type==='tomb'?p.y+1.6:p.y+0.5;
+    if(pdist(pl,cx,cy)>need+(p.type==='altar'?0.8:0)){const tk=walkTo(pl,cx,cy+(p.type==='tomb'?0:p.type==='altar'?1.6:0.9));R.go={id:h.r.id,ep:h.r.ep,p:{type:p.type,idx:p.idx,x:p.x,y:p.y},task:tk,t:S.time||0,need:need,cx,cy};return true;}
+    R.go=null;act(h.r,p);return true;}
+  function act(r,p){
+    const s=stOf(r),pl=player();
+    if(p.type==='stele'){openPanel(r);return;}
+    if(p.type==='disk'){
+      if(s.s==='U'||s.s==='C'){say('機關已解開，不必重置。');return;}
+      if(r.kind==='wuxing'){s.lit=[];s.s='L';}else if(r.kind==='plate'){s.tur=null;s.carry=null;s.s='L';}
+      fxAt(p.x+0.5,p.y+0.5,'#8fe8ff');say('重置陣盤轉動，機關回到初始狀態。');return;}
+    if(r.kind==='wuxing'&&p.type==='pillar'){
+      if(s.s==='U'||s.s==='C'){say('五燈俱明，陣法已解。');return;}
+      if(s.lit.indexOf(p.idx)>=0){say('這根陣柱已經點亮。');return;}
+      beam(pl,p.x+0.5,p.y+0.5,ELC[p.el]);
+      if(r.seq[s.lit.length]===p.el){s.lit.push(p.idx);s.s='S';fxAt(p.x+0.5,p.y+0.5,ELC[p.el]);
+        try{floater(p.x+0.5-oI(),p.y+0.5-oJ(),ELN[p.el]+'燈亮','#fff3c0');}catch(e){}
+        if(s.lit.length>=5)unlock(r,s);}
+      else{s.lit=[];s.s='L';s.miss=(s.miss|0)+1;zap(pl,'陣法反噬！順序錯了，陣柱全數熄滅。');if(s.miss%R.T.golemEvery===0)guard(r,1,'陣中石傀被驚醒了！');}
+      return;}
+    if(r.kind==='wuxing'&&p.type==='altar'){if(s.s==='U')claim(r,s,1);else if(s.s==='C')say('寶物已被取走。');else say('封印光罩擋著石台。先依殘碑的提示點亮五根陣柱。');return;}
+    if(r.kind==='plate'&&p.type==='tomb'){if(s.s==='U')say('墓門已開，寶箱就在門前。');else if(s.s==='C')say('墓中寶物已被取走。');else say('石門紋絲不動。看看旁邊的殘碑。');return;}
+    if(r.kind==='plate'&&p.type==='prize'){if(s.s==='U')claim(r,s,1);else say('寶物已被取走。');return;}
+    if(r.kind==='plate'&&p.type==='turtle'){
+      if(s.s==='U'||s.s==='C'){say('墓門已開，石龜不必再搬。');return;}
+      if(s.carry===p.idx){drop(r,s,pl);return;}
+      if(s.carry!=null)drop(r,s,pl);
+      s.carry=p.idx;say('托起鎮墓石龜。點機關石板把它放上去，或再點石龜放下。');return;}
+    if(r.kind==='chest'&&p.type==='chest'){
+      if(s.s==='C'){say('寶物已被取走。');return;}
+      if(s.bad.indexOf(p.idx)>=0){say('這口寶箱已經打開過，是空的。');return;}
+      if(p.idx===r.truth){claim(r,s,Math.pow(R.T.wrongMul,s.bad.length));return;}
+      s.bad.push(p.idx);s.s='S';fxAt(p.x+0.5,p.y+0.5,'#a060ff');
+      if(s.bad.length===1&&H(r.seed,s.bad.length,17)<0.5||s.bad.length>1&&s.bad.length%2===0)guard(r,2,'寶箱裡跳出守壇石傀！');
+      else{R.fogs.push({x:p.x+0.5,y:p.y+0.5,t:0,dur:R.T.fogSec,tick:0});say('開錯了！寶箱噴出毒霧，快離開。');}
+      return;}
+  }
+  function drop(r,s,pl,onto){
+    const tp=turPos(r,s),k=s.carry;if(k==null)return;
+    let wx,wy;if(onto){wx=onto.x;wy=onto.y;}else{wx=Math.floor(pl.x)+oI();wy=Math.floor(pl.y)+oJ();}
+    tp[k]=[wx+0.5,wy+0.5];s.carry=null;fxAt(wx+0.5,wy+0.5,'#c8c0a8');
+    say(onto?'鎮墓石龜壓上了石板。':'放下鎮墓石龜。');}
+  function zap(u,msg){if(!u)return;try{const a=Math.min((u.maxhp||100)*R.T.zapFrac,Math.max(0,u.hp-1));fx('break',u.x,u.y,'#9fd8ff');if(a>0)dmgUnit(null,u,a);}catch(e){}R.beams.push({x0:u.x,y0:u.y,za:170,x1:u.x,y1:u.y,zb:18,col:'#cfe8ff',t:0,dur:0.4,wx:oI(),wy:oJ()});say(msg);}
+  function beam(u,wx,wy,col){if(!u)return;R.beams.push({x0:u.x,y0:u.y,za:26,x1:wx-oI(),y1:wy-oJ(),zb:70,col,t:0,dur:0.5,wx:oI(),wy:oJ()});}
+  function fxAt(wx,wy,col){try{fx('break',wx-oI(),wy-oJ(),col);}catch(e){}}
+  function zoneRealm(r){try{return Math.max(0,Math.min(10,mapZoneRealmFor(null,{x:r.cx-oI(),y:r.cy-oJ()},{x:r.cx-oI(),y:r.cy-oJ()})|0));}catch(e){return 0;}}
+  function guard(r,n,msg){
+    try{const rl=zoneRealm(r);let made=0;
+      for(let k=0;k<n;k++){const a=H(r.seed,(S.time|0)+k,29)*6.28,lx=r.cx-oI()+Math.cos(a)*3,ly=r.cy-oJ()+Math.sin(a)*3;
+        if(lx<2||ly<2||lx>N-3||ly>N-3)continue;const f=nearestFree(Math.floor(lx),Math.floor(ly),-1);if(!f)continue;
+        const e=makeEnemy('golem',f.i+0.5,f.j+0.5,{realm:rl});if(!e)continue;e._wx=oI()+f.i+0.5;e._wy=oJ()+f.j+0.5;e.home={x:e.x,y:e.y};e._rpz=r.id;e.name=null;
+        S.enemies.push(e);made++;}
+      if(made&&msg)say(msg);}catch(e){R.err++;R.last='guard:'+(e&&e.message||e);}
+  }
+  function unlock(r,s){s.s='U';fxAt(r.cx,r.cy,'#ffe27a');
+    try{if(typeof cam!=='undefined'&&cam)cam.shake=Math.max(cam.shake||0,0.4);}catch(e){}
+    say(r.kind==='wuxing'?'五燈俱明！封印光罩應聲碎裂，石台上的上古寶箱現世。':'轟隆一聲，墓門緩緩滑開，門前現出一口上古寶箱。');}
+  function claim(r,s,mul){
+    const pl=player();if(!pl)return;s.s='C';s.carry=null;
+    const rl=zoneRealm(r),got=[];
+    try{const ls=Math.max(5,Math.round(R.T.lsBase*(1+rl*R.T.lsRealm)*(mul||1)));xwLingshi(ls,'遺跡寶藏');got.push('靈石 '+ls);}catch(e){}
+    let gf=false;
+    if(Math.random()<R.T.gfRate*(mul||1)){try{const rows=(window.CultGF&&CultGF.catalog&&CultGF.catalog())||[];const pool=rows.filter(x=>x&&x.id&&((x.minRealm|0)<=((pl.realm|0)+1)));
+      if(pool.length){const g=pool[(Math.random()*pool.length)|0];if(CultGF.grantManual(g.id,1)){got.push('功法殘卷《'+(g.n||g.name||g.id)+'》');gf=true;}}}catch(e){}}
+    if(!gf){try{S.items.miji=(S.items.miji|0)+1;got.push('武學秘籍 1');}catch(e){}}
+    try{const add=Math.max(1,Math.round(needXiu(pl)*R.T.xiuRate*(mul||1)));gainXiu(pl,add);got.push('修為 '+add);}catch(e){}
+    fxAt(r.cx,r.cy,'#ffe27a');
+    store().use[r.id]=S.time||0;
+    say('開啟'+r.name+'的上古寶箱，取得：'+got.join('、')+(mul<1?'（開錯寶箱，收穫打了折扣）':'')+'。');
+    try{if(typeof xwLog==='function')xwLog('遺跡','開啟'+r.name+'：'+got.join('、'));}catch(e){}
+  }
+  // ---- 每幀（掛在古修遺跡 tick 後面）----
+  let lastT=null;
+  function tick(){
+    if(!ready()){R.go=null;return;}
+    const now=+S.time||0,dt=lastT==null?0:Math.max(0,Math.min(0.5,now-lastT));lastT=now;
+    const f=store();
+    for(const id in f.use){if(now>=f.use[id]+R.T.cooldownSec||now<f.use[id]-5){f.ep[id]=(f.ep[id]|0)+1;delete f.use[id];delete f.r[id];R.at=-1;}}
+    if(R.at<0||now-R.at>1||now<R.at){
+      const L=list(),sig=L.map(r=>r.id+'@'+r.x+','+r.y).join(';');R.all=L;R.at=now;
+      if(sig!==R.sig){R.sig=sig;
+        try{goodNodeSpot._zc=null;}catch(e){}
+        try{if(typeof mapChunkBlit==='function')mapChunkBlit();}catch(e){}
+        try{rebuildBlock();}catch(e){}
+        try{mapChunkFilterResNodes();}catch(e){}
+        try{mapChunkSyncNodesWindow();}catch(e){}}
+    }
+    const pl=player();
+    // 走過去再動手
+    if(R.go&&pl){const g=R.go,r=R.all.find(x=>x.id===g.id&&x.ep===g.ep);
+      if(!r||pl.dead){R.go=null;}
+      else if(pdist(pl,g.cx,g.cy)<=g.need+(g.p.type==='altar'?0.8:0)){R.go=null;try{if(pl.task&&pl.task.type==='move'){setTask(pl,null);pl.path=[];}}catch(e){}
+        const real=g.p.type==='turtle'||g.p.type==='prize'?g.p:r.parts.find(q=>q.type===g.p.type&&q.x===g.p.x&&q.y===g.p.y)||g.p;act(r,real);}
+      else if(pl.task!==g.task||now-g.t>60){R.go=null;}}
+    for(const r of R.all){const s=stOf(r);const lx=r.cx-oI(),ly=r.cy-oJ();const inWin=lx>=8&&ly>=8&&lx<=N-8&&ly<=N-8;
+      // 守衛石傀：第一次進到視窗時生成
+      if(inWin&&!s.g&&s.s!=='C'&&!cli()){s.g=1;guard(r,R.T.guards,null);}
+      if(r.kind==='plate'){
+        const tp=turPos(r,s);
+        // 托著的石龜跟著主角
+        if(s.carry!=null&&pl&&!pl.dead){tp[s.carry]=[pl.x+oI()-0.55,pl.y+oJ()-0.55];if(pdist(pl,r.cx,r.cy)>R.T.half+6){drop(r,s,pl);}}
+        if(s.s==='L'||s.s==='S'){
+          let on=0;r._on=[];
+          for(const p of r.parts){if(p.type!=='plate')continue;let hit=false;
+            for(let k=0;k<tp.length&&!hit;k++)if(s.carry!==k&&Math.floor(tp[k][0])===p.x&&Math.floor(tp[k][1])===p.y)hit=true;
+            if(!hit)for(const u of S.units){if(u.dead||u.inside)continue;if(Math.floor(u.x)+oI()===p.x&&Math.floor(u.y)+oJ()===p.y){hit=true;break;}}
+            r._on[p.idx]=hit;if(hit)on++;}
+          s.s=on>0?'S':'L';
+          if(on>=r.np){s.hold=(s.hold||0)+dt;if(s.hold>=R.T.holdSec){s.hold=0;unlock(r,s);}}else s.hold=0;
+        }
+      }
+    }
+    // 毒霧
+    for(const q of R.fogs){q.t+=dt;q.tick+=dt;if(q.tick>=0.5){q.tick=0;for(const u of S.units){if(u.dead||u.inside)continue;if(Math.hypot(u.x-(q.x-oI()),u.y-(q.y-oJ()))<2.6){const a=Math.min((u.maxhp||100)*R.T.fogFrac,Math.max(0,u.hp-1));if(a>0)try{dmgUnit(null,u,a);}catch(e){}}}}}
+    R.fogs=R.fogs.filter(q=>q.t<q.dur);
+    for(const b of R.beams)b.t+=dt>0?dt:0.016;R.beams=R.beams.filter(b=>b.t<b.dur);
+  }
+  // ---- 畫 ----
+  function drawItems(){
+    if(!ready()||!R.all.length)return [];
+    const out=[],I0=oI(),J0=oJ();
+    for(const r of R.all){const lx=r.cx-I0,ly=r.cy-J0;if(lx<-12||ly<-12||lx>N+12||ly>N+12)continue;const s=stOf(r);
+      for(const p of r.parts){const i=p.x-I0,j=p.y-J0;
+        if(p.type==='plate')out.push({_rpz:1,i:i+0.05,j:j+0.05,r,p,s});
+        else if(p.type==='tomb')out.push({_rpz:1,i:i-0.75,j:j-0.75,r,p,s});
+        else if(p.type==='altar')out.push({_rpz:1,i:i+1,j:j+1,r,p,s});
+        else out.push({_rpz:1,i:i+0.75,j:j+0.75,r,p,s});}
+      if(r.kind==='plate'){const tp=turPos(r,s);for(let k=0;k<tp.length;k++){const x=tp[k][0]-I0,y=tp[k][1]-J0;out.push({_rpz:1,i:x+(s.carry===k?1.2:0.2),j:y+(s.carry===k?1.2:0.2),r,p:{type:'turtle',idx:k,fx:x,fy:y},s});}
+        if(s.s==='U'||s.s==='C'){const t=r.parts.find(q=>q.type==='tomb');out.push({_rpz:1,i:t.x-I0+0.75,j:t.y-J0+2.75,r,p:{type:'prize',x:t.x,y:t.y+2},s});}}
+      if(R.fogs.length)out.push({_rpz:1,i:lx+50,j:ly+50,r,p:{type:'fx'},s});
+    }
+    return out;
+  }
+  const tnow=()=>performance.now()/1000;
+  function glow(x,y,rx,col,a){const p=P(x,y);const g=ctx.createRadialGradient(p.x,p.y,1,p.x,p.y,rx);g.addColorStop(0,col.replace(')',','+a+')').replace('rgb(','rgba('));g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(p.x,p.y,rx,rx*0.5,0,0,6.2832);ctx.fill();}
+  function hexA(h,a){const n=parseInt(h.slice(1),16);return 'rgba('+(n>>16&255)+','+(n>>8&255)+','+(n&255)+','+a+')';}
+  function txt(t,x,y,z,col,px){const p=P(x,y,z);ctx.save();ctx.font='bold '+(px||11)+'px sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,0.7)';ctx.strokeText(t,p.x,p.y);ctx.fillStyle=col||'#fff';ctx.fillText(t,p.x,p.y);ctx.restore();}
+  function draw(o){
+    const r=o.r,p=o.p,s=o.s,I0=oI(),J0=oJ(),t=tnow();
+    if(p.type==='fx'){drawFx();return;}
+    const x=p.x-I0+0.5,y=p.y-J0+0.5;
+    switch(p.type){
+      case 'broken':spr('rpz_broken_'+(p.v|0),x,y,0.9);break;
+      case 'plate':{const on=s.s==='U'||s.s==='C'||(r._on&&r._on[p.idx]);spr(on?'rpz_plate_on':'rpz_plate_off',x,y,1);if(on){ctx.save();glow(x,y,26,'rgb(95,216,232)',0.35+0.15*Math.sin(t*4));ctx.restore();}break;}
+      case 'pillar':{const lit=s.s==='U'||s.s==='C'||s.lit.indexOf(p.idx)>=0,c=ELC[p.el];
+        ctx.save();spr('rpz_pillar_'+p.el,x,y,R.T.pillarSc);
+        if(lit){const q=P(x,y,72);const g=ctx.createRadialGradient(q.x,q.y,1,q.x,q.y,22);g.addColorStop(0,hexA(c,0.85));g.addColorStop(1,hexA(c,0));ctx.fillStyle=g;ctx.beginPath();ctx.arc(q.x,q.y,22,0,6.2832);ctx.fill();
+          if(r.kind==='wuxing'&&s.s!=='C'){const a=P(x,y,70),b=P(r.ax-I0,r.ay-J0,30);ctx.strokeStyle=hexA(c,0.5+0.2*Math.sin(t*5));ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}}
+        ctx.restore();
+        if(nearPl(x,y,12))txt(ELN[p.el],x,y,lit?96:90,lit?c:'#e8e0c8',lit?13:11);break;}
+      case 'altar':{const cx=r.ax-I0,cy=r.ay-J0;const im=img('a171_ruin_altar');
+        if(im){const c=P(cx,cy),W=120,Hh=W*im.naturalHeight/im.naturalWidth;ctx.drawImage(im,c.x-W/2,c.y+W*0.18-Hh,W,Hh);}else{prism(cx-0.9,cy-0.9,cx+0.9,cy+0.9,0,10,'#6d6580','#857c9a','#9a90b0');}
+        if(s.s==='L'||s.s==='S'){const c=P(cx,cy,14);ctx.save();const k=(s.lit.length/5);ctx.fillStyle='rgba(150,220,255,'+(0.18+0.08*Math.sin(t*2)).toFixed(3)+')';ctx.strokeStyle='rgba(190,240,255,'+(0.55+0.2*Math.sin(t*3)).toFixed(3)+')';ctx.lineWidth=2;
+          ctx.beginPath();ctx.ellipse(c.x,c.y,46,30,0,Math.PI,0);ctx.ellipse(c.x,c.y,46,14,0,0,Math.PI);ctx.fill();ctx.stroke();
+          if(k>0){ctx.strokeStyle='rgba(255,230,140,'+(0.4+0.4*k).toFixed(2)+')';ctx.beginPath();ctx.ellipse(c.x,c.y-8,30*k+8,18*k+4,0,Math.PI,0);ctx.stroke();}ctx.restore();}
+        else spr(s.s==='C'?'rpz_chest_open':'rpz_chest_closed',cx,cy,0.95,1),s.s==='U'&&sparkle(cx,cy);
+        break;}
+      case 'stele':{const im=img('a171_relic_stele');if(im){const c=P(x,y),W=42,Hh=W*im.naturalHeight/im.naturalWidth;ctx.drawImage(im,c.x-W/2,c.y+W*0.16-Hh,W,Hh);}else prism(x-0.25,y-0.15,x+0.25,y+0.15,0,40,'#6c665f','#827b72','#928c83');
+        if(nearPl(x,y,9))txt('殘碑',x,y,66,'#bff4ff',10);break;}
+      case 'disk':spr('rpz_disk',x,y,1);if(nearPl(x,y,8))txt('重置陣盤',x,y,26,'#d8e8c8',10);break;
+      case 'tomb':spr(s.s==='U'||s.s==='C'?'rpz_tomb_open':'rpz_tomb_closed',p.x-I0,p.y-J0+0.2,1);break;
+      case 'prize':spr(s.s==='C'?'rpz_chest_open':'rpz_chest_closed',x,y,1);if(s.s==='U')sparkle(x,y);break;
+      case 'turtle':{const fx0=p.fx,fy0=p.fy,lift=s.carry===p.idx;if(lift){ctx.save();ctx.globalAlpha=0.9;}const q=P(fx0,fy0,lift?18:0);const im=img('rpz_turtle'),m=META.rpz_turtle;
+        if(im){if(lift){ctx.fillStyle='rgba(0,0,0,0.2)';const g0=P(fx0,fy0);ctx.beginPath();ctx.ellipse(g0.x,g0.y,22,10,0,0,6.2832);ctx.fill();}ctx.drawImage(im,q.x-m[2],q.y-m[3],m[0],m[1]);}
+        if(lift){ctx.strokeStyle='rgba(150,230,255,'+(0.5+0.3*Math.sin(t*6)).toFixed(2)+')';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(q.x,q.y-6,26,13,0,0,6.2832);ctx.stroke();ctx.restore();}
+        else if(nearPl(fx0,fy0,7))txt('鎮墓石龜',fx0,fy0,40,'#e8e0c8',10);break;}
+      case 'chest':{const bad=s.bad.indexOf(p.idx)>=0,got=s.s==='C'&&p.idx===r.truth;const im=img('a171_ruin_altar');let z=0;
+        if(im){const c=P(x,y),W=60,Hh=W*im.naturalHeight/im.naturalWidth;ctx.drawImage(im,c.x-W/2,c.y+W*0.2-Hh,W,Hh);z=14;} // 石座（沿用遺跡石台圖）
+        spr(bad||got?'rpz_chest_open':'rpz_chest_closed',x,y,0.9,bad?0.55:1,z);
+        if(nearPl(x,y,10))txt(ELN[p.el],x,y,54,bad?'#888':ELC[p.el],13);break;}
+    }
+    if(p.type==='stele'&&nearPl(x,y,14))try{vsLabel(r.name+(s.s==='C'?'（已取寶）':s.s==='U'?'（寶箱現世）':''),r.cx-I0,r.cy-J0,90,0);}catch(e){}
+  }
+  function nearPl(x,y,d){const p=player();return !!(p&&Math.hypot(p.x-x,p.y-y)<d);}
+  function sparkle(x,y){const t=tnow(),c=P(x,y,20);ctx.save();for(let k=0;k<5;k++){const a=t*1.5+k*1.2566,rr=16+4*Math.sin(t*3+k);ctx.fillStyle='rgba(255,236,150,'+(0.5+0.4*Math.sin(t*4+k)).toFixed(2)+')';ctx.beginPath();ctx.arc(c.x+Math.cos(a)*rr,c.y+Math.sin(a)*rr*0.5-6,2.2,0,6.2832);ctx.fill();}ctx.restore();}
+  function drawFx(){
+    const I0=oI(),J0=oJ();ctx.save();
+    for(const q of R.fogs){const a=Math.min(1,(q.dur-q.t)/1.5)*0.45,c=P(q.x-I0,q.y-J0,8);for(let k=0;k<4;k++){const ox=Math.sin(tnow()*1.3+k*1.7)*14,oy=Math.cos(tnow()+k)*6;const g=ctx.createRadialGradient(c.x+ox,c.y+oy,2,c.x+ox,c.y+oy,50);g.addColorStop(0,'rgba(140,200,80,'+a.toFixed(2)+')');g.addColorStop(1,'rgba(140,200,80,0)');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(c.x+ox,c.y+oy,60,30,0,0,6.2832);ctx.fill();}}
+    ctx.restore();
+  }
+  function drawBeams(){
+    if(!R.beams.length)return;const I0=oI(),J0=oJ();ctx.save();
+    for(const b of R.beams){const dx=b.wx-I0,dy=b.wy-J0,k=1-b.t/b.dur;const a=P(b.x0+dx,b.y0+dy,b.za),c=P(b.x1+dx,b.y1+dy,b.zb);
+      ctx.strokeStyle=hexA(b.col,(0.9*k).toFixed(2));ctx.lineWidth=4*k+1;ctx.beginPath();ctx.moveTo(a.x,a.y);
+      const mx=(a.x+c.x)/2+(Math.random()-0.5)*10,my=(a.y+c.y)/2+(Math.random()-0.5)*10;ctx.quadraticCurveTo(mx,my,c.x,c.y);ctx.stroke();}
+    ctx.restore();
+  }
+  // ---- 面板（借用古修遺跡的 #trade 面板與避讓排版）----
+  function openPanel(r){
+    try{closeCult();}catch(e){}try{closeTrade();}catch(e){}
+    hookPanel();R.open=r.id;tradeOpen='rpz';tradeKey=null;$('trade').classList.add('open');renderTrade();try{$('trade').scrollTop=0;}catch(e){}}
+  function cur(){return R.all.find(x=>x.id===R.open)||null;}
+  function render(){
+    const el=$('trade'),r=cur(),pl=player();
+    if(!r||!pl||pl.dead||!ready()||pdist(pl,r.cx,r.cy)>R.T.half+12){closeTrade();return;}
+    const s=stOf(r),ST={L:'未解開',S:'解謎中',U:'已解開，寶箱現世',C:'已取寶'};
+    let prog='';
+    if(r.kind==='wuxing')prog='已點亮 '+s.lit.length+' / 5 根陣柱';
+    else if(r.kind==='plate'){const on=(r._on||[]).filter(Boolean).length;prog='石板受壓 '+(s.s==='U'||s.s==='C'?r.np:on)+' / '+r.np+(s.carry!=null?'　｜　正托著鎮墓石龜':'');}
+    else prog=s.bad.length?'已開錯 '+s.bad.length+' 口':'三口寶箱都還封著';
+    let h='<button class="btn x" data-close>✖ 關閉</button><h3>'+r.name+'・殘碑</h3>';
+    h+='<div class="sec"><b>狀態</b>　'+ST[s.s]+'　<span style="color:#cdbb92">'+prog+'</span></div>';
+    h+='<div class="sec" style="border-left:3px solid #6fb8c8;padding-left:8px;color:#e8f4ff"><b>碑文</b><div>'+r.clue+'</div>'+(r.verse?'<div style="color:#9ab8c0;font-size:12px;margin-top:4px">碑側殘字：'+r.verse+'</div>':'')+'</div>';
+    let how='';
+    if(r.kind==='wuxing')how='點陣柱，以靈力點燈（主角 '+R.T.near+' 格內）。點錯會遭雷擊、全部熄滅，錯兩次會驚醒石傀。五燈俱明後，走到石台前點寶箱。轉亂了可點「重置陣盤」。';
+    else if(r.kind==='plate')how='讓主角、弟子站上機關石板（選弟子後右鍵／點石板），全部同時壓住約 1 秒，墓門就會打開。人手不夠：走到「鎮墓石龜」旁點它托起，再點石板放上去。點「重置陣盤」石龜回原位。';
+    else how='走到寶箱旁點它開啟。只有一口是真寶；開錯會噴毒霧或跳出守壇石傀，最後拿到的寶物也會打折。';
+    h+='<div class="sec"><b>機關</b>　'+how+'</div>';
+    h+='<div class="sec"><b style="color:#9fe08a">寶藏</b>　靈石（依地區境界加成）、約 '+Math.round(R.T.gfRate*100)+'% 功法殘卷（否則武學秘籍）、主角修為。取寶後約 '+Math.round(R.T.cooldownSec/60)+' 分鐘，遺跡會在別處重現。</div>';
+    h+='<div class="sec jobs"><button class="btn" data-close>✖ 關閉</button></div>';
+    const key='rpz|'+h;if(key===tradeKey&&!tradeDirty){try{mapRelicFit();}catch(e){}return;}tradeKey=key;tradeDirty=false;
+    el.innerHTML=h;try{mapRelicFit();}catch(e){}
+  }
+  function hookPanel(){/* 關閉鈕走 #trade 既有的 data-close */}
+  // ---- 安裝（一次）----
+  let installed=false;
+  function install(){
+    if(installed)return;installed=true;
+    {const _rb=rebuildBlock;rebuildBlock=function(){const r=_rb.apply(this,arguments);try{if(R.on&&R.all.length&&mapChunkActive()&&!mapChunkInDungeon()&&markBlock()&&typeof computeComp==='function')computeComp();}catch(e){R.err++;}return r;};}
+    {const _z=mapChunkZones;mapChunkZones=function(x0,y0,x1,y1){const out=_z.apply(this,arguments);try{if(R.on){const h=R.T.half;for(const r of R.all){if(r.cx<x0-h||r.cx>x1+h||r.cy<y0-h||r.cy>y1+h)continue;out.push({x:r.cx,y:r.cy,r:h,city:false});}}}catch(e){}return out;};}
+    {const _a=mapRelicAreaAt;mapRelicAreaAt=function(wx,wy){if(_a.apply(this,arguments))return true;if(!R.on)return false;const h=R.T.half;for(const r of R.all){const dx=wx+0.5-r.cx,dy=wy+0.5-r.cy;if(Math.abs(dx)>h||Math.abs(dy)>h)continue;const d=Math.hypot(dx,dy)+H(wx,wy,r.seed)*1.6;if(d<h-0.6)return true;}return false;};} // 圓形、邊緣參差的遺跡地皮
+    {const _t=mapRelicTick;mapRelicTick=function(){const v=_t.apply(this,arguments);try{tick();}catch(e){R.err++;R.last='tick:'+(e&&e.message||e);}return v;};}
+    {const _mv=mapBoardVisible;mapBoardVisible=function(){const a=_mv.apply(this,arguments);try{const x=drawItems();if(x.length)return (a||[]).concat(x);}catch(e){R.err++;}return a;};}
+    {const _md=mapBoardDraw;mapBoardDraw=function(o){if(o&&o._rpz){try{draw(o);}catch(e){R.err++;R.last='draw:'+(e&&e.message||e);}return;}return _md.apply(this,arguments);};}
+    if(typeof drawDrop==='function'){const _dd=drawDrop;drawDrop=function(){const v=_dd.apply(this,arguments);try{if(ready())drawBeams();}catch(e){}return v;};}
+    {const _lc=leftClick;leftClick=function(mx,my,sh){try{if(!sh&&!buildMode){const h=atScreen(mx,my);if(h&&click(h)){R.clickN++;return;}const c=carryPlate(mx,my);if(c)return;}}catch(e){R.err++;}return _lc.apply(this,arguments);};}
+    {const _rc=rightClick;rightClick=function(mx,my,sh){try{if(!buildMode){const c=carryPlate(mx,my);if(c)return;const h=atScreen(mx,my);if(h&&h.p.type!=='turtle'&&click(h)){R.clickN++;return;}}}catch(e){R.err++;}return _rc.apply(this,arguments);};}
+    if(typeof tapAt==='function'){const _ta=tapAt;tapAt=function(x,y){try{if(!buildMode){const h=atScreen(x,y);if(h&&click(h)){R.clickN++;return;}if(carryPlate(x,y))return;}}catch(e){R.err++;}return _ta.apply(this,arguments);};}
+    {const _rt=renderTrade;renderTrade=function(){if(tradeOpen==='rpz'){try{$('trade').classList.add('mch');render();}catch(e){R.err++;R.last='panel:'+(e&&e.message||e);try{closeTrade();}catch(e1){}}return;}return _rt.apply(this,arguments);};}
+    // 小地圖／大地圖標記、首次發現提示
+    try{MAPHINT_COL.rpz='#ffb347';}catch(e){}
+    if(typeof mapHintBuild==='function'){const _hb=mapHintBuild;mapHintBuild=function(){const out=_hb.apply(this,arguments);try{if(R.on)for(const r of R.all){const s=stOf(r);if(s.s==='C')continue;out.push({type:'rpz',name:r.name,wx:r.cx,wy:r.cy,key:'rpz:'+r.id+'#'+r.ep});}}catch(e){}return out;};}
+    if(typeof mapHintIcon==='function'){const _hi=mapHintIcon;mapHintIcon=function(type,x,y,r){if(type!=='rpz')return _hi.apply(this,arguments);const c=mctx;c.fillStyle=MAPHINT_COL.rpz;c.strokeStyle='#000';c.lineWidth=Math.max(1,r*0.3);c.beginPath();
+      for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,rr=k%2?r*0.55:r*1.35;k?c.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr):c.moveTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr);}c.closePath();c.fill();c.stroke();};}
+    if(typeof mapHintSeenText==='function'){const _st=mapHintSeenText;mapHintSeenText=function(h){if(h&&h.type==='rpz')return '發現【'+h.name+'】：上古機關遺跡。走近點「殘碑」看線索，解開機關可取上古寶箱。';return _st.apply(this,arguments);};}
+  }
+  // 托著石龜時點石板＝放上去（距離不夠先走過去）
+  function carryPlate(mx,my){
+    if(!ready())return false;const pl=player();if(!pl)return false;
+    for(const r of R.all){const s=stOf(r);if(r.kind!=='plate'||s.carry==null)continue;
+      const w=screenToWorld(mx,my),t=unIso(w.x,w.y),wx=oI()+Math.floor(t.x),wy=oJ()+Math.floor(t.y);
+      const p=r.parts.find(q=>q.type==='plate'&&q.x===wx&&q.y===wy);if(!p)continue;
+      if(pdist(pl,p.x+0.5,p.y+0.5)>R.T.reach+0.5){const tk=walkTo(pl,p.x+0.5,p.y+1.6);R.go={id:r.id,ep:r.ep,p:{type:'plateDrop',x:p.x,y:p.y},task:tk,t:S.time||0,need:R.T.reach+0.5,cx:p.x+0.5,cy:p.y+0.5};return true;}
+      drop(r,s,pl,p);return true;}
+    return false;}
+  const _act=act;act=function(r,p){if(p&&p.type==='plateDrop'){const s=stOf(r);if(s.carry!=null)drop(r,s,player(),p);return;}return _act(r,p);};
+  try{install();}catch(e){R.err++;R.last='install:'+(e&&e.message||e);}
+  // ---- 測試介面 ----
+  try{window.XW=window.XW||{};XW.rpz={R,T:TUNE_RPZ,all:()=>R.all,st:r=>stOf(r),act:(r,p)=>act(r,p),click:h=>click(h),partAt,tick,
+    near:()=>{const pl=player();if(!pl)return null;let b=null,bd=1e9;for(const r of R.all){const d=pdist(pl,r.cx,r.cy);if(d<bd){bd=d;b=r;}}return b&&{r:b,d:bd};},
+    world:()=>({oI:oI(),oJ:oJ()}),off:()=>{R.on=false;},on:()=>{R.on=true;R.at=-1;}};}catch(e){}
+  return R;
+})();
 })();
 </script>
 </body>

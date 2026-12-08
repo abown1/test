@@ -10,8 +10,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="仙武之體">
 <meta name="format-detection" content="telephone=no">
-<meta name="description" content="仙武之體 原型 Demo v0.7.8：修仙宗門經營＋即時戰略，大地圖、修煉境界、友好村莊與山賊寨，手機與電腦皆可玩。">
-<title>仙武之體 · 原型 Demo v0.7.8</title>
+<meta name="description" content="仙武之體 原型 Demo v0.7.9：修仙宗門經營＋即時戰略，大地圖、修煉境界、友好村莊與山賊寨，手機與電腦皆可玩。">
+<title>仙武之體 · 原型 Demo v0.7.9</title>
 <meta name="robots" content="noindex, nofollow, noarchive">
 <script>window.__XW_PWA__=false;</script>
 <style>
@@ -835,7 +835,7 @@ const TUNE={
   }
 };
 const XW_VER='0.4.6';   // v0.4.9 起：只當「存檔格式／app 標記」（寫進存檔 app 與欄位 ver），凍結不改；畫面顯示的版本用 xwDispVer()
-function xwDispVer(){return '0.7.8';}   // 畫面顯示的版本（2026-12-07 v0.7.4 記憶體／室內 NPC／突破鈕；12-04 為 0.7.3）；存檔格式仍用 XW_VER（凍結 0.4.6），不參與相容判斷
+function xwDispVer(){return '0.7.9';}   // 畫面顯示的版本（2026-12-07 v0.7.4 記憶體／室內 NPC／突破鈕；12-04 為 0.7.3）；存檔格式仍用 XW_VER（凍結 0.4.6），不參與相容判斷
 const RES_KEYS=['wood','stone','fiber','food','iron','herb','lingshi'];
 const RES_NAMES={wood:'木材',stone:'石材',fiber:'纖維',food:'食物',iron:'鐵礦',herb:'藥草',lingshi:'靈石'};
 const RES_COL={wood:'#e0a86a',stone:'#d6dde4',fiber:'#cfe98a',food:'#ff8a8a',iron:'#e8a27a',herb:'#7fe0b0',lingshi:'#8fe8ff'};
@@ -35786,7 +35786,7 @@ function runTask(u,dt,t){
     t.mul=m;if(typeof Cult==='undefined'||!Cult.sitDirectXiu||Cult.sitDirectXiu(u))gainXiu(u,1.2*(typeof cultLoc==='function'?cultLoc(u,m,null):m*cultMul(u))*dt);if(t.t0==null)t.t0=S.time;
     if(u.hp<u.maxhp)u.hp=Math.min(u.maxhp,u.hp+u.maxhp*(u.kind==='player'?TUNE.medHpPlayer:TUNE.medHpDisciple)*dt);
     if(u.lastHit>t.t0){u.medit=false;u.task=null;if(u.kind==='player')toast('受到攻擊，打坐中斷');return;}
-    if(nearestEnemy(u.x,u.y,4)){u.medit=false;u.task=null;toast('有敵人靠近，打坐中斷');}return;}
+    return;} // v0.7.9 使用者選「只有被打到才打斷」：敵人靠近不再打斷打坐
   if(t.type==='gather'){let n=nodeById(t.nodeId);if(!n||n.amount<=0){u.task=null;return;}
     if(!nodeMinable(n)){toast('靈石脈需要煉氣以上的修為才能開採');u.task=null;return;}
     const r=approachRect(u,dt,n.i,n.j,1,0.8);if(r===null){u.task=null;return;}if(!r)return;
@@ -35805,6 +35805,7 @@ function updateDisciple(u,dt){
   if(!forced&&(!t||t.type!=='move'&&t.type!=='attack'&&t.type!=='astruct'&&t.type!=='build'&&t.type!=='repair')){
     let rad=u.job==='guard'?3.2:u.job==='follow'?(S.dg?3.5:2.2):1.0; // 20261106n：再縮索敵，減少遠距追妖狼
     if(u.inside)rad=0;
+    if(t&&t.type==='meditate'&&!(u.lastHit!=null&&S.time-u.lastHit<3))rad=0; // v0.7.9：打坐中只有自己被打到才起身迎戰
     // GB74_N2：剛離開副本的短暫冷靜，避免全隊立刻追同一個入口旁的敵人又疊回一格
     if(u._exitCalm&&S.time<u._exitCalm){rad=0;if(t&&t.type==='attack'&&!t.man){u.task=null;u.path=[];}}
     const ctr=u.job==='guard'&&u.guardAt?u.guardAt:u.job==='follow'?player()||u:u;
@@ -36258,7 +36259,7 @@ function updateSpawns(dt){
   const inWin=o=>o&&o.x>=0&&o.y>=0&&o.x<N&&o.y<N;
   if(chunkOn){
     for(let k=S.enemies.length-1;k>=0;k--){const e=S.enemies[k];if(!e||e.camp==null||e._vr!=null)continue;const v=vById(e.camp);
-      if(!v||v.type!=='bandit')continue;if(inWin(v))continue;if(dist(e.x,e.y,v.x,v.y)>20)S.enemies.splice(k,1);}
+      if(!v||v.type!=='bandit')continue;if(inWin(v))continue;if(e.target||(typeof inView==='function'&&inView(e.x,e.y,160)))continue;/* v0.7.9 VANISH1 */if(dist(e.x,e.y,v.x,v.y)>20)S.enemies.splice(k,1);}
   }
   for(const v of S.villages){if(v.type!=='bandit'||v.destroyed)continue;if(chunkOn&&!inWin(v))continue;v.respT=(v.respT||0)+5;if(v.respT<60)continue;
     const m=S.enemies.filter(e=>e.camp===v.id&&!e.raid).length;if(m<(typeof xwGarrisonCap==='function'?xwGarrisonCap(v):6)&&(!p||dist(p.x,p.y,v.x,v.y)>16)){v.respT=0;spawnCampMember(v,'guard');}}
@@ -36364,7 +36365,10 @@ function updateRaids(dt){
     }
     if(!v.warned&&S.time>=v.raidT-TUNE.raidWarn){v.warned=true;toast(`警報：${v.name}的山賊正在集結，約 ${TUNE.raidWarn} 秒後來襲！`);ping(v.x,v.y,true);}
     if(S.time>=v.raidT)launchRaid(v);}
-  for(const r of S.raidsActive){if(!r.fled&&S.time-r.t0>150){r.fled=true;for(const e of S.enemies)if(e.raid===r.id){e.flee=true;e.target=null;e.path=[];}}}
+  // v0.7.9 使用者選「繼續劫掠到被打退」：原本出兵 150 秒一到就整隊撤退（走到宗門要很久，常常只拆一棟就跑）。
+  // 改成死傷過半（還能打的不到出兵人數一半）才撤；保險上限 600 秒。
+  for(const r of S.raidsActive){if(r.fled)continue;const es=S.enemies.filter(e=>e.raid===r.id&&!e.dead&&e.hp>0);const ok=es.filter(e=>!e.flee).length;
+    if(ok*2<(r.n||es.length||1)||S.time-r.t0>600){r.fled=true;for(const e of es){e.flee=true;e.target=null;e.path=[];}if(es.length)try{toast('山賊死傷過半，撤退了！');}catch(x){}}}
 }
 function checkRaids(){
   S.raidsActive=S.raidsActive.filter(r=>{if(S.enemies.some(e=>e.raid===r.id&&!e.dead&&e.hp>0))return true;
@@ -38799,7 +38803,7 @@ function draw(){
   const _near=o=>!!(_me0&&o.type&&ENEMY[o.type]&&o.x>=0&&o.y>=0&&o.x<N&&o.y<N&&dist(o.x,o.y,_me0.x,_me0.y)<16);
   const onScr=o=>{if(!inW(o.x,o.y)&&!_near(o))return false;const p=iso(o.x,o.y),h=(typeof el64Cont==='function'&&TUNE.el64&&TUNE.el64.on)?el64Cont(o.x,o.y):0;return p.x>tl.x-40&&p.x<br.x+40&&p.y-h>tl.y&&p.y-h<br.y+90;};
   for(const u of S.units)if(!u.dead&&!u.inside&&!u.dgIn&&onScr(u))list.push([u.x+u.y+((u.trib2&&u.trib2.lift>0)||u.flyOn?1e6:0),3,u]);   /* 升空渡劫／御空畫在建築上方 */
-  for(const e of S.enemies)if(onScr(e)&&isExplored(e.x,e.y))list.push([e.x+e.y,4,e]);
+  for(const e of S.enemies)if(onScr(e)&&(e._vis1||isExplored(e.x,e.y))){e._vis1=1;list.push([e.x+e.y,4,e]);} // v0.7.9 VANISH1：看過的敵人走進未探索格也照畫（使用者：「山賊會突然消失又出現」）
   for(const n of S.npcs)if(onScr(n))list.push([n.x+n.y,5,n]);
   for(const w of S.wand)if(onScr(w)&&isExplored(w.x,w.y))list.push([w.x+w.y,7,w]);for(const c of S.cands)if(onScr(c))list.push([c.x+c.y,7,c]);
   for(const s of shrines())if(onScr(s))list.push([s.x+s.y+0.3,6,s]);
@@ -44662,7 +44666,7 @@ function v46Tick(dt){V46.t+=dt;if(V46.t<0.25)return;const st=V46.t;V46.t=0;
     if(u.rip){if(u.job||(u.holdT&&u.holdT>u.ripT+0.01)){v46Rip(u,false);}
       else if(u.rip==='auto'&&S.time-u.ripT>30&&!v46Neg(u)&&u.hp>=u.maxhp*0.9){const s=u.ripSave;v46Rip(u,false);if(s&&s.job){v46Mass=true;try{if(INJOB[s.job]&&s.jobB!=null)assignJob(u,s.job,{bid:s.jobB});else assignJob(u,s.job,s.jobRes);u.smart=s.smart;}finally{v46Mass=false;}}floater(u.x,u.y,'休整完畢','#9fe8b0');}}
     // #2 練武弟子遇襲自動迎敵，結束後回去練武（job 不變）
-    if(u.job==='train'&&u.hp>u.maxhp*0.5&&(!u.task||u.task.type!=='attack')){const b=u.jobB!=null?bById(u.jobB):null;const cx=b?b.i+BUILD[b.type].size/2:u.x,cy=b?b.j+BUILD[b.type].size/2:u.y;
+    if(u.job==='train'&&u.hp>u.maxhp*0.5&&(!u.task||u.task.type!=='attack')&&u.lastHit!=null&&S.time-u.lastHit<3){ // v0.7.9：練武中只有自己被打到才出手const b=u.jobB!=null?bById(u.jobB):null;const cx=b?b.i+BUILD[b.type].size/2:u.x,cy=b?b.j+BUILD[b.type].size/2:u.y;
       const e=nearestEnemy(cx,cy,10);if(e&&!e.flee){if(u.inside)exitBuilding(u);u.task={type:'attack',eid:e.id};u.path=[];u.medit=false;u.thought='⚔';u.thT=S.time;continue;}}
     if(u.inside)continue;
     // #3/#9 重傷撤退
@@ -46411,6 +46415,7 @@ function v50DefAlarm(b,src){const s=BUILD[b.type].size;V164.alarm={x:b.i+s/2,y:b
 function v164Busy(u){if(u.dead||u.inside||u.kind!=='disciple')return true;const ij=u.inj&&u.inj.k;if(ij==='heavy'||ij==='meridian')return true;
   if(u.job==='seclude'||u.job==='follow'||u.job==='dual')return true;// 室內工作（煉丹、鍛造、修煉中）由 u.inside 判斷
   if(u.task&&(u.task.type==='seclude'||u.task.type==='enter'))return true;return !!(u.away||u.mission||u.expd||u.dgIn);}
+{const _vb=v164Busy;v164Busy=function(u){if(_vb(u))return true;try{const med=(u.task&&u.task.type==='meditate')||u.job==='train'||u.medit;if(med&&!(u.lastHit!=null&&S.time-u.lastHit<3))return true;}catch(e){}return false;};} // v0.7.9：修練中的弟子不被宗門防衛徵召，除非自己被打到
 function v164Rank(u){return u.job==='guard'?0:u.job==='train'?1:!u.job?2:3;}
 function v50DefTick(st){V164.t+=st;if(V164.t<TUNE.v164.every)return;V164.t=0;if(S.dg||v49Client())return;
   const A=v164Area(),al=V164.alarm&&S.time-V164.alarm.t<10?V164.alarm:null;
@@ -48153,6 +48158,27 @@ SYS_TXT.push(['總倉',TXT171.s,()=>`<span class="tg">弟子自行領裝備：�
 const XW_PREFS={get(k,d){try{const v=localStorage.getItem('xw_'+k);return v==null?d:v;}catch(e){return d;}},set(k,v){try{localStorage.setItem('xw_'+k,String(v));}catch(e){}},has(k){try{return localStorage.getItem('xw_'+k)!=null;}catch(e){return false;}}};
 // 更新紀錄（每次發版在最前面加一筆；文字集中於此，方便日後翻譯）
 const CHANGELOG=[
+ {v:'0.7.9',title:'v0.7.9 更新內容',g:[
+  ['修正與玩法',[
+   '遺跡解謎與尋寶：各板塊出現五行陣遺跡、鎮石墓門、三寶古壇，解開可得靈石、功法與修為。',
+   '山賊來襲會持續劫掠，直到死傷過半或約 10 分鐘才撤退，不再拆一棟就跑。',
+   '山賊、妖獸會互相攻擊，也會攻擊村民、散修與鏡像宗門，偶爾內鬨。',
+   '已看過的山賊、妖獸不會在眼前忽然消失又出現。',
+   '敵人攻擊距離修正：近戰要貼身才打得到，山賊不再隔幾格丟石頭。',
+   '弟子不再自動攻擊友好村莊的村衛。',
+   '修練（打坐、練功）只有真的被打到才會中斷，事件或敵人靠近不再打斷。',
+   '招募免費，有人加入才扣費；契約每 5 分鐘支付一次，欠一次扣 3 忠誠，歸零就離開。',
+   '弟子設定新增「改名」。',
+   '點選敵人資料卡時不再出現招攬欄。',
+   '村民夜晚會回到屋內休息。',
+   '村莊大門各等級（Lv2～5）都對齊圍牆，不再歪斜。',
+   '所有建築入口方向修正：旋轉後門的位置與進出方向一致，大小建築都適用；建築最大 4×4。',
+   '建築貼齊地面，不再浮空或陷地。',
+   '宗門是獨立據點：不能蓋在村莊、山寨圍牆旁或鏡像宗門範圍內。',
+   '事件通知改在畫面上方正中央顯示。',
+   '人物名牌不再亂跳。',
+   '大地圖關閉鈕不再抖動；暫停選單不再被其他面板透出。',
+   '開啟人物、弟子等介面更順暢。']]]},
  {v:'0.7.8',title:'v0.7.8 更新內容',g:[
   ['修正與玩法',[
    '地圖邊界外不再露出多餘的村莊、名牌與地面。',
@@ -51470,7 +51496,7 @@ setTimeout(function xtpReg(){if(!window.XW||!XW.xn){setTimeout(xtpReg,300);retur
       near:+Math.min(9,...S.units.filter(o=>o!==u&&!o.dead&&!o.inside).map(o=>Math.hypot(o.x-u.x,o.y-u.y))).toFixed(2)};}};},0);
 // ===== v0.4.9 頭頂文字不重疊：人物／妖物的境界標籤、敵人名稱畫的時候跟本幀已畫好的標籤＋血條比對，重疊就往上堆；
 // 聯機名牌（netDrawNames）再墊在自己那條標籤的上方，並把別人的標籤當障礙一起堆疊 =====
-const XLB={on:0,boxes:[],dy:{},fr:0,n:0,cur:null};
+const XLB={on:0,boxes:[],dy:{},fr:0,n:0,cur:null};try{window.__XLB=XLB;}catch(e){}
 {const _d=draw;draw=function(){XLB.boxes=[];XLB.dy={};XLB.fr++;return _d.apply(this,arguments);};}
 {const _h=drawHuman;drawHuman=function(u){const c=XLB.cur;XLB.cur=u;XLB.on++;try{return _h.apply(this,arguments);}finally{XLB.on--;XLB.cur=c;try{if(u&&!u.dead&&!u.inside){const p=P(u.x,u.y);xlbPush({x0:p.x-15,x1:p.x+15,y0:p.y-42,y1:p.y-30,o:u.id,k:'bar'});}}catch(e){}}};}
 function xlbPush(b){try{const T=ctx.getTransform(),d=(typeof dpr==='number'&&dpr)||1,a=(x,y)=>({x:(T.a*x+T.c*y+T.e)/d,y:(T.b*x+T.d*y+T.f)/d});const p=a(b.x0,b.y0),q=a(b.x1,b.y1);b.s={x0:p.x,y0:p.y,x1:q.x,y1:q.y};}catch(e){}XLB.boxes.push(b);}
@@ -51483,10 +51509,14 @@ XLB.q=[];
 function xlbFlush(){const Q=XLB.q;XLB.q=[];if(!Q.length)return;Q.sort((a,b)=>b.y-a.y||a.x-b.x);ctx.save();XLB.last=Q.map(i=>[i.o,i.txt]);
   for(const it of Q){ctx.setTransform(it.T);ctx.font=it.font||'bold 10px sans-serif';const w=ctx.measureText(it.txt).width+4,hgt=(/(\d+)px/.exec(ctx.font)||[0,10])[1]*1;const x=it.x,y=it.y;let yy=y,g=0,b;
     const hit=yv=>XLB.boxes.find(b=>(b.o!==it.o||b.k==='bar'||b.k==='lb')&&x-w/2<b.x1&&x+w/2>b.x0&&yv-hgt<b.y1&&yv+2>b.y0);
-    while((b=hit(yy))&&g++<10)yy=b.y0-2.5;
+    // v0.7.9 NAMESTB1（使用者：「名字會亂跳動」）：上一幀往上錯開多少，這一幀還放得下就沿用（遲滯），不再每幀依排序重新堆疊而上下跳
+    const pk=it.o+'|'+it.txt,pv=XLB.pOff&&XLB.pOff.get(pk),po=pv?pv[0]:0;let fr=0;
+    if(po>0&&!hit(y-po)){fr=hit(y)?0:(pv[1]+1);if(fr>40){yy=y;fr=0;}else yy=y-po;} // 原位空出來超過約 0.7 秒才落回原位
+    else{while((b=hit(yy))&&g++<10)yy=b.y0-2.5;}
+    (XLB.nOff||(XLB.nOff=new Map())).set(pk,[y-yy,fr]);
     if(yy!==y){XLB.n++;XLB.dy[it.o]=Math.max(XLB.dy[it.o]||0,y-yy);ctx.strokeStyle='rgba(255,255,255,0.25)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,yy+2);ctx.lineTo(x,y-hgt+2);ctx.stroke();}
     xlbPush({x0:x-w/2,x1:x+w/2,y0:yy-hgt,y1:yy+2,o:it.o,k:'lb'});XLB.raw.call(null,it.txt,x,yy,it.col,it.font);}
-  ctx.restore();}
+  ctx.restore();XLB.pOff=XLB.nOff||new Map();XLB.nOff=new Map();}
 {const _df=drawFx;drawFx=function(){try{xlbFlush();}catch(e){console.warn('xlb',e);XLB.q=[];}return _df.apply(this,arguments);};}
 setTimeout(function xlbReg(){if(!window.XW||!XW.xn){setTimeout(xlbReg,300);return;}XW.xn.lb={last:()=>XLB.last||[],st:()=>({n:XLB.n,fr:XLB.fr,boxes:XLB.boxes.length,dy:Object.assign({},XLB.dy)}),boxes:()=>XLB.boxes.slice(),tags:()=>(typeof NET!=='undefined'&&NET.tagDraw)||[]};},0);
 // ===== v0.4.9 頭頂血條／靈氣條：跟著平滑後的畫面位置、對齊整數像素、置中；遠端玩家的 qiMax／gqMax 在同步封包間偶爾缺值時
@@ -51959,7 +51989,7 @@ const XRL={n:0,t:-99};
 function xrlFoe(){if(!Y47.bOn)return null;const B=y47BS();if(S.time-(B.hit==null?-99:B.hit)>TUNE.xn.rally.win)return null;const c=Y47.bC||xhzCenter(),R=Y47.bR||8;let best=null,bd=1e9;
   for(const e of S.enemies){if(e.dead||e.hp<=0)continue;try{if(!y47BHostile(e))continue;}catch(er){}const d=dist(e.x,e.y,c.x,c.y);if(d<R+4&&d<bd){bd=d;best=e;}}return best;}
 {const _u=updateDisciple;updateDisciple=function(u,dt){try{const T=TUNE.xn.rally;if(u&&!xnIsPC(u)&&u.kind==='disciple'&&!u.dead&&!u.inside&&!u.y47dn&&!u.y47dj&&!u.y47e&&!u.v170&&!u.v171&&!u.retreat&&!(typeof v49Client==='function'&&v49Client())&&S.time>(u.xrlT||0)){u.xrlT=S.time+T.cd;const t=u.task;
-  if(!(t&&t.type==='attack')&&(u.atk||0)>0&&u.hp>=u.maxhp*T.hurt&&(!t||['gather','build','repair','meditate'].includes(t.type))){const e=xrlFoe();const c=Y47.bC;
+  if(!(t&&t.type==='attack')&&(u.atk||0)>0&&u.hp>=u.maxhp*T.hurt&&(!t||['gather','build','repair'].includes(t.type)||(t.type==='meditate'&&u.lastHit!=null&&S.time-u.lastHit<3))){const e=xrlFoe();const c=Y47.bC;
     if(e&&c&&dist(u.x,u.y,c.x,c.y)<T.R){if(u.job==='gather'||u.job==='builder')u.xnd={st:'fight',eid:e.id,t0:S.time};u.task={type:'attack',eid:e.id};u.path=[];u.medit=false;u.working=false;u.xrl=e.id;XRL.n++;
       if(S.time-XRL.t>T.toastCd){XRL.t=S.time;xevHint(c);toast('⚠ 護宗大陣遭受攻擊！弟子前往守陣');}}}}}catch(e){}return _u.apply(this,arguments);};}
 
@@ -61051,6 +61081,7 @@ function cultAggroPick(u){
 }
 function cultAggroBusyOrder(u){
   if(caiMoveOrder(u)||caiHasOrder(u))return true;
+  try{if(u&&u.task&&u.task.type==='meditate'&&!(u.lastHit!=null&&S.time-u.lastHit<3))return true;}catch(ex){} // v0.7.9：打坐中只有自己被打到才起身（使用者選「只有被打到才打斷」）
   try{if(window.CultUnclump&&CultUnclump.moveOrder(u))return true;}catch(ex){}
   return false;
 }
@@ -76733,17 +76764,37 @@ try{if(typeof XW045==='function'){const _x=XW045;XW045=function(){const o=_x.app
 // UI_NOTICE_CACHE 換新值，玩家第一次開新版會再自動跳一次；部署時 service-worker 的 CACHE 請照部署流程另外對齊。
 (function(){
   // 00:00 建置請與 service-worker CACHE 對齊；23:40 勿掛本檔
-  const UI_NOTICE_CACHE='xianwu-v0.7.8-20261208';
+  const UI_NOTICE_CACHE='xianwu-v0.7.9-20261208';
   const PREF_KEY='lastSeenCache';
   const TXT={
     head:'📯 更新公告',
-    sub:'v0.7.8 更新重點（12/8）',
+    sub:'v0.7.9 更新重點（12/8）',
     close:'知道了',
     x:'關閉',
     reopen:'📯 公告',
     tip:'可在「設定」再次開啟'
   };
   const GROUPS=[
+    ['v0.7.9 修正與玩法',[
+     '遺跡解謎與尋寶：各板塊出現五行陣遺跡、鎮石墓門、三寶古壇，解開可得靈石、功法與修為。',
+     '山賊來襲會持續劫掠，直到死傷過半或約 10 分鐘才撤退，不再拆一棟就跑。',
+     '山賊、妖獸會互相攻擊，也會攻擊村民、散修與鏡像宗門，偶爾內鬨。',
+     '已看過的山賊、妖獸不會在眼前忽然消失又出現。',
+     '敵人攻擊距離修正：近戰要貼身才打得到，山賊不再隔幾格丟石頭。',
+     '弟子不再自動攻擊友好村莊的村衛。',
+     '修練（打坐、練功）只有真的被打到才會中斷，事件或敵人靠近不再打斷。',
+     '招募免費，有人加入才扣費；契約每 5 分鐘支付一次，欠一次扣 3 忠誠，歸零就離開。',
+     '弟子設定新增「改名」。',
+     '點選敵人資料卡時不再出現招攬欄。',
+     '村民夜晚會回到屋內休息。',
+     '村莊大門各等級（Lv2～5）都對齊圍牆，不再歪斜。',
+     '所有建築入口方向修正：旋轉後門的位置與進出方向一致，大小建築都適用；建築最大 4×4。',
+     '建築貼齊地面，不再浮空或陷地。',
+     '宗門是獨立據點：不能蓋在村莊、山寨圍牆旁或鏡像宗門範圍內。',
+     '事件通知改在畫面上方正中央顯示。',
+     '人物名牌不再亂跳。',
+     '大地圖關閉鈕不再抖動；暫停選單不再被其他面板透出。',
+     '開啟人物、弟子等介面更順暢。']],
     ['v0.7.8 修正與玩法',[
      '地圖邊界外不再露出多餘的村莊、名牌與地面。',
      '大地圖改成置中的金框面板，圖例排在旁邊或下方；開大地圖時暫停提示不再凸出畫面。',
@@ -79465,7 +79516,8 @@ function rjLocked(u){
   if(!u.job&&u.holdAt&&Number.isFinite(u.holdAt.x)&&Number.isFinite(u.holdAt.y))return true;
   return false;
 }
-function rjEligible(u){
+function rjEligible(u){if(u&&u.task&&u.task.type==='meditate'&&!(u.lastHit!=null&&S.time-u.lastHit<3))return false;return rjEligible0(u);} // v0.7.9：山賊來襲不叫醒打坐中的弟子，被打到才起身
+function rjEligible0(u){
   if(!rjDisc(u)||u.inside||u.inB)return false;
   if(rjLocked(u))return false;
   if(u.job==='seclude'||u.job==='dual')return false;
@@ -79479,6 +79531,8 @@ function rjEligible(u){
 }
 function rjIsRaider(e){
   if(!e||e.dead||!(e.hp>0)||e.flee)return false;
+  // v0.7.9 GUARD1：友方村衛（militia 沒在打我方）不是來犯者；鏡像 AI 宗門的人（投影成 bandit）沒來襲時也不是（使用者：「弟子會自動攻擊村衛」）
+  try{if(e.type==='militia'&&e.raid==null&&guard1Friendly(e))return false;if(e._aiSect&&e.raid==null)return false;}catch(ex){}
   if(e.raid!=null)return true;
   if(e.type==='bandit'||e.type==='chief')return true;
   try{if(e._mapRaid)return true;}catch(ex){}
@@ -85705,7 +85759,9 @@ if(typeof renderPanel==='function'&&!renderPanel._fix2wand){
     const r=_rp.apply(this,arguments);
     try{
       if(S&&!S.interior&&!S.dg){
-        const list=nearbyWands();
+        /* v0.7.9 使用者「這種情下不出現招募」：點敵人／村莊／其他物件的資訊卡時不顯示招攬；只在自己的人或求武台／大殿的面板顯示 */
+        let ctxOk=false;try{if(selBuilding!=null){const bb=bById(selBuilding);ctxOk=!!(bb&&(bb.type==='altar'||bb.type==='hall'));}else if(selOther==null&&selUnits.length>=1)ctxOk=true;}catch(e){}
+        const list=ctxOk?nearbyWands():[];
         const pn=document.getElementById('panel');
         if(pn&&list.length){
           let box=document.getElementById('xwfix2-wand');
@@ -102524,11 +102580,17 @@ function sf72Sweep(){
       if(sf72Exempt(e)&&!(e.yao||e.bh))continue;   /* 妖王／賞金目標：不刪，改推到安全圈外 */
       for(const v of sq){if(Math.abs(wx-v.x)<=H&&Math.abs(wy-v.y)<=H){hit=v;break;}}
       if(!hit)continue;
-      if(e.yao||e.bh){
+      // v0.7.9 VANISH1（使用者：「山賊會突然消失又出現」）：原本走進村莊安全圈的怪直接刪掉（山賊追人進村、路過村子都會憑空消失，之後山寨又補出來）。
+      // 改成：正在打人或交戰中的照常行動；其他的推回安全圈外，不再刪除。
+      if(e.target||e._eco||e._a12ret)continue;
+      if(true){
         const dx=wx-hit.x,dy=wy-hit.y;const k=(H+3)/Math.max(Math.abs(dx),Math.abs(dy),0.01);
         const nx=hit.x+dx*k-oI,ny=hit.y+dy*k-oJ;
-        if(nx>2&&ny>2&&nx<126&&ny<126){e.x=nx;e.y=ny;if(e.home){e.home.x=nx;e.home.y=ny;}SF72.moved++;}
-        continue;
+        let vis=false;try{vis=typeof inView==='function'&&inView(e.x,e.y,120);}catch(x){}
+        if(nx>2&&ny>2&&nx<126&&ny<126){if(e.home){e.home.x=nx;e.home.y=ny;}else e.home={x:nx,y:ny};
+          if(vis){try{if(!e.path||!e.path.length)pathTo(e,nx,ny);}catch(x){}}else{e.x=nx;e.y=ny;e.path=[];} // 畫面內：走出去；畫面外：直接移
+          SF72.moved++;continue;}
+        if(vis)continue;
       }
       S.enemies.splice(i,1);SF72.removed++;
     }
@@ -104266,7 +104328,7 @@ html body #bag.open,
       const hp=u.maxhp?Math.round(100*(u.hp||0)/u.maxhp)+'%':'';
       h+='<div class="xw44-dr"><span>'+esc(u.name||'')+'</span><span>'+esc(rn)+'</span><span>'+hp+'</span><select data-dc="job" data-id="'+u.id+'" style="min-width:0">'+
         (has?'':'<option value="'+esc(cur)+'" selected disabled>'+esc(discJobLabel(u))+'</option>')+
-        opts.map(o=>'<option value="'+esc(o[0])+'"'+(o[0]===cur?' selected':'')+'>'+esc(o[1])+'</option>').join('')+'</select>'+discPostSel(u)+'<span style="display:flex;gap:4px"><button type="button" data-dc="det" data-id="'+u.id+'" class="btn">詳細</button><button type="button" data-dc="loc" data-id="'+u.id+'" class="btn">定位</button></span></div>';
+        opts.map(o=>'<option value="'+esc(o[0])+'"'+(o[0]===cur?' selected':'')+'>'+esc(o[1])+'</option>').join('')+'</select>'+discPostSel(u)+'<span style="display:flex;gap:4px"><button type="button" data-dc="ren" data-id="'+u.id+'" class="btn">改名</button><button type="button" data-dc="det" data-id="'+u.id+'" class="btn">詳細</button><button type="button" data-dc="loc" data-id="'+u.id+'" class="btn">定位</button></span></div>';
     }
     h+='</div>';
     if(el._h!==h){el._h=h;el.innerHTML=h;}
@@ -104292,6 +104354,8 @@ html body #bag.open,
       if(k==='x'){closeDiscPanel();return;}
       if(k==='list'){closeDiscPanel();try{toggleRoster(true);}catch(e){toastSafe('操作失敗');}return;} // BUG-24：舊頂欄「弟」鈕拿掉後，手機沒有任何按鈕能開弟子總表
       if(k==='loc'){try{const u=unitById(+t.getAttribute('data-id'));if(u){selUnits=[u.id];const q=iso(u.x,u.y);cam.x=q.x;cam.y=q.y;}}catch(e){}return;}
+      if(k==='ren'){const u=unitById(+t.getAttribute('data-id'));if(!u)return;/* v0.7.9 使用者「增加一個改名」 */
+        (async()=>{const pe=$('xw44-disc');try{if(pe)pe.style.visibility='hidden';const v=await dlg('替「'+(u.name||'')+'」改名（最多 8 字）：',{input:'',value:u.name||'',ok:'改名'});if(v===false||v==null)return;const nv=String(v).replace(/[<>]/g,'').trim().slice(0,8);if(!nv||nv===u.name)return;const old=u.name;u.name=nv;try{if(u.sheet)u.sheet.name=nv;}catch(e){}toastSafe('「'+old+'」改名為「'+nv+'」');renderDiscPanel(true);}catch(e){toastSafe('改名失敗');}finally{if(pe)pe.style.visibility='';}})();return;}
       if(k==='det'){try{const u=unitById(+t.getAttribute('data-id'));if(u){closeDiscPanel();selUnits=[u.id];openCharSheet(u,'detail');}}catch(e){toastSafe('無法開啟詳細資料');}return;}
     });
     el.addEventListener('change',ev=>{
@@ -106234,16 +106298,18 @@ html body #bag.open,
   const parse=s=>{const m=/rgba?\(([^)]+)\)/.exec(s||'');if(!m)return null;const a=m[1].split(/[ ,\/]+/).filter(Boolean).map(Number);return [a[0],a[1],a[2],a.length>3?a[3]:1];};
   const lum=c=>{const f=v=>{v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);};return 0.2126*f(c[0])+0.7152*f(c[1])+0.0722*f(c[2]);};
   const ratio=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05);};
+  const BG_M=new Map(); // v0.7.9 LAG1：同一輪內同一個祖先的底色只量一次
   function bgOf(el){
     let e=el;
     while(e&&e.nodeType===1){
+      if(BG_M.has(e))return BG_M.get(e);
       const cs=getComputedStyle(e);
       const bc=parse(cs.backgroundColor);
-      if(bc&&bc[3]>=0.5)return bc;
+      if(bc&&bc[3]>=0.5){BG_M.set(e,bc);return bc;}
       const bi=cs.backgroundImage;
       if(bi&&bi!=='none'){
-        const g=parse(bi);if(g&&g[3]>=0.5)return g;
-        if(/url\(/.test(bi))return PARCH.concat(1);
+        const g=parse(bi);if(g&&g[3]>=0.5){BG_M.set(e,g);return g;}
+        if(/url\(/.test(bi)){const q=PARCH.concat(1);BG_M.set(e,q);return q;}
       }
       e=e.parentElement;
     }
@@ -106265,10 +106331,13 @@ html body #bag.open,
       if(ratio(n,bg)>=NEED){best=n;break;}
     }
     if(!best)best=toDark?[0,0,0]:[255,255,255];
-    const col='rgb('+best.join(',')+')';
-    el.style.setProperty('color',col,'important');
-    done.set(el,getComputedStyle(el).color);
+    // v0.7.9 LAG1（使用者：「開啟其他介面時會很卡」）：原本每個元素改色後立刻 getComputedStyle → 每個字都強制重算樣式（開人物面板約 1 秒）。
+    // 改成先全部量完、最後一次寫入（CF_W），寫入的顏色格式與 computed 相同，不必再讀回。
+    const col='rgb('+best.join(', ')+')';
+    CF_W.push([el,col]);done.set(el,col);
   }
+  const CF_W=[];
+  function cfFlush(){BG_M.clear();for(const w of CF_W)try{w[0].style.setProperty('color',w[1],'important');}catch(e){}CF_W.length=0;}
   const ROOTS='#panel,#xw44-sheet.open,#roster.open,#xw44-uinspect,#v47pause.open,#recmenu,#bag,#craft,#cult,#trade,#shrine,#saves,#settings,#dlg,#aim_fy_board.open,#xw44-dock,#hint,#objectives,#pbar,#xwbb,#xw-bt-panel,#guide,#xw44-mat,#xw44-eqlist,#xw44-inspect,#cultGFPanel,#v47ban,#mapvr_card';
   function cfTick(){
     let n=0;
@@ -106276,12 +106345,13 @@ html body #bag.open,
       if(!vis(root))return;
       const all=root.querySelectorAll('*');
       for(const el of all){
-        if(n>2500)return;
+        if(n>2500){cfFlush();return;}
         let has=false;for(const ch of el.childNodes){if(ch.nodeType===3&&ch.nodeValue.trim()){has=true;break;}}
         if(!has)continue;n++;
         try{fixEl(el);}catch(e){}
       }
     });
+    cfFlush();
   }
   setInterval(function(){try{ovTick();}catch(e){}},250);
   // claude-p1-12：改在 DOM 變動當下（MutationObserver 回呼＝繪製前的 microtask）只處理新增／改字的節點，
@@ -106295,8 +106365,9 @@ html body #bag.open,
       if(!root.closest(ROOTS))continue;
       if(hasText(root)){try{fixEl(root);}catch(e){}n++;}
       const all=root.getElementsByTagName('*');
-      for(let i=0;i<all.length;i++){const el=all[i];if(!hasText(el))continue;if(++n>1500){cfDirty=true;return;}try{fixEl(el);}catch(e){}}
+      for(let i=0;i<all.length;i++){const el=all[i];if(!hasText(el))continue;if(++n>1500){cfDirty=true;cfFlush();return;}try{fixEl(el);}catch(e){}}
     }
+    cfFlush();
   }
   try{new MutationObserver(function(recs){
     const set=new Set();
@@ -109063,7 +109134,7 @@ function xwGarrisonTick(){
   if(L.length>XW_GARR.cap){
     // 保留順序：頭目 → 原本就在場的 → 新增的
     L.sort((a,b)=>(b.type==='chief')-(a.type==='chief')||(b._xwG|0)-(a._xwG|0));
-    for(const e of L.slice(XW_GARR.cap)){const k=S.enemies.indexOf(e);if(k>=0){S.enemies.splice(k,1);XW_GARR.removed++;}}
+    for(const e of L.slice(XW_GARR.cap)){if(e.target||(typeof inView==='function'&&inView(e.x,e.y,160)))continue;/* v0.7.9 VANISH1：畫面內或交戰中的不收（原本一出現就被收掉 → 閃現又消失） */const k=S.enemies.indexOf(e);if(k>=0){S.enemies.splice(k,1);XW_GARR.removed++;}}
   }
   for(const e of L.slice(0,XW_GARR.cap))e._xwG=1;
 }
@@ -110093,7 +110164,7 @@ try{window.A171=A171;window.a171Tier=a171Tier;window.a171Q=a171Q;}catch(e){}
 // 朝向 face：0＝門朝 +i（畫面右前，原圖）、1＝+j（畫面左前，原圖水平鏡像）、2＝−i（畫面左後）、3＝−j（畫面右後）。
 // 目前每種建築／民居只有「門在右前面」一張圖：1 用鏡像；2、3 是背面，沒有美術 → 暫時畫成 0／1（朝向仍存檔，之後補圖即可）。畫面可見朝向＝face&1。
 // 作法：在 bldDrawSprite 這個總出口依「這張圖畫在誰身上」決定要不要水平鏡像（村莊民居／裝備店＝座標雜湊 wtHouseFace；玩家建築＝b.face；放置預覽＝buildFace）。
-var ROT85={err:0,names:['東南','西南','西北','東北']};
+var ROT85={err:0,names:['西南','東南','西南','東南']}; // v0.7.9 DOORDIR1：平塗美術的門都畫在左前面（+j＝西南），所以 face 0（原圖）＝門朝西南、face 1（鏡像）＝門朝東南；背面沒有美術，旋轉只在這兩向切換
 var buildFace=0;
 function rot85Bld(i,j){
   try{
@@ -110126,15 +110197,15 @@ function rot85FaceFor(type,i,j){
     drawGhost=function(){
       _dg.apply(this,arguments);
       try{if(!BUILD[buildMode]||BUILD[buildMode].size==null)return;const g=ghostOrigin(),s=BUILD[buildMode].size,f=buildFace&3;
-        const d=[[1,0],[0,1],[-1,0],[0,-1]][f],c=[g.i+s/2,g.j+s/2],a=P(c[0]+d[0]*s*0.15,c[1]+d[1]*s*0.15),b=P(c[0]+d[0]*(s/2+0.9),c[1]+d[1]*(s/2+0.9));
+        const d=[[0,1],[1,0],[0,1],[1,0]][f],c=[g.i+s/2,g.j+s/2],a=P(c[0]+d[0]*s*0.15,c[1]+d[1]*s*0.15),b=P(c[0]+d[0]*(s/2+0.9),c[1]+d[1]*(s/2+0.9));
         ctx.save();ctx.strokeStyle='#ffe27a';ctx.fillStyle='#ffe27a';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
         const ang=Math.atan2(b.y-a.y,b.x-a.x);ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x-10*Math.cos(ang-0.5),b.y-10*Math.sin(ang-0.5));ctx.lineTo(b.x-10*Math.cos(ang+0.5),b.y-10*Math.sin(ang+0.5));ctx.closePath();ctx.fill();ctx.restore();
-        const top=P(c[0],c[1],100);label('門朝'+ROT85.names[f]+(f>=2?'（背面圖未做，暫用鏡像）':'')+'｜R／旋轉',top.x,top.y,'#ffe9a8','bold 11px sans-serif');
+        const top=P(c[0],c[1],100);label('門朝'+ROT85.names[f]+'｜R／旋轉',top.x,top.y,'#ffe9a8','bold 11px sans-serif');
       }catch(e){ROT85.err++;}
     };
   }catch(e){setTimeout(rot85Install,200);}
 })();
-function rotateBuild(){if(typeof buildMode==='undefined'||!buildMode)return false;buildFace=(buildFace+1)&3;try{toast('門朝'+ROT85.names[buildFace]);}catch(e){}return true;}
+function rotateBuild(){if(typeof buildMode==='undefined'||!buildMode)return false;buildFace=((buildFace&1)+1)&1;try{toast('門朝'+ROT85.names[buildFace]);}catch(e){}return true;}
 // 按鈕「旋轉」（放置建築時才出現）＋ R 鍵（放置中攔截，不會觸發 R 技能）
 (function rot85Ui(){
   try{
@@ -112371,6 +112442,7 @@ if(typeof setInterval==='function'){
 // 缺 drawVillageLabel 或 vsLabelFlush 時退回舊做法（drawDrop 之前補畫、不避讓）。網址 ?lblavoid=0＝補畫時機相同但不避讓（量測用）。
 // 室內／副本在 draw 前段就 return，不會呼叫 wtPathDraw。
 var LBLQ={on:false,pend:false,avoid:true,dbg:false,q:[],obs:[],n:0,frames:0,lost:0,err:0,moved:0,ov:0,last:null,dbgLast:null};
+try{window.__LBLQ=LBLQ;}catch(e){}
 var LBLQ_MAX=2000; // 排隊上限；超過的照原樣當場畫
 var LBLQ_UNDO=[]; // 目前還掛著的攔截（還原函式）
 function lblqCopyProps(from,to){for(const k in from)if(Object.prototype.hasOwnProperty.call(from,k))to[k]=from[k];}
@@ -112389,6 +112461,7 @@ function lblqDrawFont(c,f0){
 function lblqPush(k,c,args){
   const it={k:k,ctx:c,args:Array.prototype.slice.call(args),t:c.getTransform(),a:c.globalAlpha,bl:c.textBaseline};
   if(k!=='L'){it.font=c.font;it.align=c.textAlign;it.fill=c.fillStyle;it.stroke=c.strokeStyle;it.lw=c.lineWidth;it.lj=c.lineJoin;}
+  try{if(typeof XLB!=='undefined'&&XLB.cur&&XLB.cur.id!=null)it.o=XLB.cur.id;}catch(e){} // v0.7.9 NAMESTB1：記下是誰的名牌，下一幀用同一人比對
   LBLQ.q.push(it);
 }
 // 暫時把 c[name] 換成 make(原本的函式)；回傳還原函式（原本沒有實例屬性就 delete，回到原型的方法；重複呼叫無作用）
@@ -112573,9 +112646,11 @@ function lblqUnion(recs){
   return {x:x0,y:y0,w:x1-x0,h:y1-y0};
 }
 // 找位移（裝置像素）：第一個不撞村名／設施名牌、也不撞已放好名字的候選；都不行回傳 null
-function lblqPlace(box,placed){
+function lblqPlace(box,placed,pref){
   const h=box.h+2,w=box.w+4;
   const cand=[[0,0],[0,-h],[0,-2*h],[0,-3*h],[0,h],[0,2*h],[-w,0],[w,0],[-w,-h],[w,-h],[0,-4*h],[0,3*h]];
+  // v0.7.9 NAMESTB1：上一幀的位置優先（判定時框縮 3px，人物呼吸晃 1px 不會讓它翻到別的位置），名字不再每幀亂跳
+  if(pref){const x=box.x+pref[0]+3,y=box.y+pref[1]+3,bw=box.w-6,bh=box.h-6;const hit=function(r){return x<r.x+r.w&&x+bw>r.x&&y<r.y+r.h&&y+bh>r.y;};if(!LBLQ.obs.some(hit)&&!placed.some(hit))return pref;}
   for(const d of cand){
     const x=box.x+d[0],y=box.y+d[1];
     const hit=function(r){return x<r.x+r.w&&x+box.w>r.x&&y<r.y+r.h&&y+box.h>r.y;};
@@ -112608,7 +112683,12 @@ function lblqFlush(drawLabel){
         if(!recs.length)continue; // 包裝層決定不畫
         const box=lblqUnion(recs);
         let d=[0,0];
-        if(LBLQ.avoid){const found=lblqPlace(box,placed);if(found)d=found;else LBLQ.ov++;}
+        // v0.7.9 NAMESTB1（使用者「名字會亂跳動」）：同字、上一幀原位最接近（40px 內）的名字沿用上一幀的錯開量
+        const txt=recs.map(function(r){return String(r.args[0]);}).join('|'),own=unit[0].o;let pref=null,pb=40*40;
+        for(const o of (LBLQ.prev||[])){if(o.t!==txt||o.u)continue;if(own!=null&&o.o!=null){if(o.o===own){pref=o;break;}continue;}const dd=(o.x-box.x)*(o.x-box.x)+(o.y-box.y)*(o.y-box.y);if(dd<pb){pb=dd;pref=o;}}
+        if(pref)pref.u=1;
+        if(LBLQ.avoid){const found=lblqPlace(box,placed,pref&&pref.d);if(found)d=found;else LBLQ.ov++;}
+        (LBLQ.nprev||(LBLQ.nprev=[])).push({t:txt,o:own,x:box.x,y:box.y,d:d});
         if(d[0]||d[1])LBLQ.moved++;
         const at={x:box.x+d[0],y:box.y+d[1],w:box.w,h:box.h};
         placed.push(at);
@@ -112618,6 +112698,7 @@ function lblqFlush(drawLabel){
     }
   }finally{
     if(rects&&rects.length>nRects)rects.length=nRects; // 補畫期間包裝層登記的框不留到下一幀
+    LBLQ.prev=LBLQ.nprev||[];LBLQ.nprev=[];
   }
   LBLQ.n+=q.length;LBLQ.frames++;
   LBLQ.last={units:units.length,moved:LBLQ.moved-moved0,ov:LBLQ.ov-ov0,obs:LBLQ.obs.length};
@@ -113571,11 +113652,11 @@ function recruitOfferAvail(o,opt){const T=RECRUIT_TBL,off=_g3rOffer(opt),k=recru
   if(opt.food){if(!(off.kinds||[]).includes(k))return {ok:false,why:'不適用'};
     if(typeof off.rate!=='number')return {ok:false,why:'機率待定'};
     if(cd)return {ok:false,why:`冷卻中 ${Math.ceil((cd.until-performance.now())/1000)} 秒`};
-    const have=Math.floor((S.res&&S.res.food)||0);if(have<off.food)return {ok:false,why:`食物不足：需要 ${off.food}，目前 ${have}`};
+    /* CONTRACT1：出價＝合約，招攬當下不扣，不再檢查存量 */
     return {ok:true,why:''};}
   if(typeof off.add!=='number')return {ok:false,why:'機率待定'};
   if(!(typeof econGoldOn==='function'&&econGoldOn()))return {ok:false,why:'金幣系統未開啟'};
-  const have=Math.floor(econGoldOf('vault'));if(have<off.gold){try{if(typeof econGoldNeedNote==='function')econGoldNeedNote('vault',off.gold,false);}catch(eN){}return {ok:false,why:`金幣不足：需要 ${off.gold}，目前 ${have}`};}
+  /* CONTRACT1：出價＝合約（每 5 分鐘付一次），招攬當下不扣，不再檢查金幣存量 */
   if(cd&&opt.tier<=cd.tier)return {ok:false,why:`冷卻中 ${Math.ceil((cd.until-performance.now())/1000)} 秒`};
   return {ok:true,why:''};}
 
@@ -113599,17 +113680,15 @@ function recruitRoll(o,opt){const c=recruitCheck(o);if(!c.ok){toast(c.why);retur
   opt=opt||{tier:0};const R=recruitRate(o,opt),r=R.r;if(r==null){toast('這個選項的機率尚未定案');return false;}
   const av=recruitOfferAvail(o,opt);if(!av.ok){toast(av.why);return false;}
   const off=_g3rOffer(opt),T=RECRUIT_TBL;
-  // 先扣出價（RC4：成功、失敗都扣）
-  let paid='';
-  if(opt.food){if(!((S.res.food||0)>=off.food)){toast('食物不足，招攬未完成（沒有扣任何東西）');return {ok:false,roll:null,r,paid:''};}
-    if(typeof pay==='function')pay({food:off.food},'recruit');else S.res.food=(S.res.food||0)-off.food;paid=`食物 ${off.food}`;}
-  else{const ch=econGoldCharge('vault',off.gold,'recruit');if(!ch||!ch.ok){toast('金幣不足，招攬未完成（沒有扣任何東西）');return {ok:false,roll:null,r,paid:''};}paid=`${off.gold} 金`;}
+  // CONTRACT1（2026-12-08 使用者：「這是與他們簽合同，每5分鐘要支付；沒支付1次扣3信任度，扣到零就自動離開宗門」；「把人招募進來才耗」）
+  // 招攬當下不扣；成功才簽合約，之後每 5 分鐘付一次出價；失敗不扣、不影響關係
+  const paid='',ct=opt.food?{food:off.food,n:off.n}:{gold:off.gold,n:off.n},ctxt=opt.food?`食物 ${off.food}`:`${off.gold} 金`;
   const roll=rnd();const ok=roll<r;const name=o.name;
-  if(ok){recruitDo(o);_g3rLast={ok:true,txt:`招攬成功（成功率 ${Math.round(r*100)}%），已扣 ${paid}`};}
+  if(ok){const d=recruitDo(o);try{if(d)contractSign(d,ct);}catch(e){}_g3rLast={ok:true,txt:`招攬成功（成功率 ${Math.round(r*100)}%）：簽下合約，每 5 分鐘付 ${ctxt}`};}
   else{const key=_g3rCdKey(o),prev=_g3rCd(o),t=opt.food?-1:opt.tier;
     RECRUIT_CD.set(key,{tier:prev?Math.max(prev.tier,t):t,until:performance.now()+T.cdSec*1000});
-    const msg=`「${name}」婉拒了（成功率 ${Math.round(r*100)}%），出價照扣：已扣 ${paid}。同一檔 ${T.cdSec} 秒後可再試，加價可立即再試`;
-    _g3rLast={ok:false,txt:msg};toast(msg);floater(o.x,o.y,`婉拒・已扣 ${paid}`,'#cdbb92');}
+    const msg=`「${name}」婉拒了（成功率 ${Math.round(r*100)}%），沒有扣任何東西。同一檔 ${T.cdSec} 秒後可再試，加價可立即再試`;
+    _g3rLast={ok:false,txt:msg};toast(msg);floater(o.x,o.y,'婉拒','#cdbb92');}
   return {ok,roll,r,paid};}
 
 // ---- 共用對話框 ----
@@ -113661,7 +113740,7 @@ function _g3rRender(force){const el=document.getElementById('g3recdlg');const o=
   h+=`<div class="g3sub">${sub}　選擇出價：</div>`;
   for(const p of _g3rOpts(o)){const off=_g3rOffer(p),R=recruitRate(o,p),av=recruitOfferAvail(o,p),sel=_g3rSame(p,_g3rSel);
     const pct=R.r==null?'機率待定':`成功率 ${Math.round(R.r*100)}%`;
-    const txt=p.food?`${esc(off.n)}　→ ${pct}`:`${esc(off.n)}　${off.gold} 金　→ ${pct}`;
+    const txt=p.food?`${esc(off.n)}／每 5 分鐘　→ ${pct}`:`${esc(off.n)}　${off.gold} 金／每 5 分鐘　→ ${pct}`;
     h+=`<button class="g3opt${sel?' sel':''}" data-g3r="pick" data-i="${p.food?'food':p.tier}"><span class="g3dot">${sel?'●':'○'}</span>${txt}${av.ok?'':`<span class="g3off">${esc(av.why)}</span>`}</button>`;}
   const R=recruitRate(o,_g3rSel),av=recruitOfferAvail(o,_g3rSel);
   // 18:22：成功率明細改成機率旁的說明框（ⓘ 開／關；可收起成一行、可關閉；明細只在這裡出現一次）
@@ -113678,7 +113757,7 @@ function _g3rRender(force){const el=document.getElementById('g3recdlg');const o=
     h+='</div>';}
   else if(tip==='fold'){
     h+=`<div class="g3tip g3fold"><span>明細已收起（${R.rows.length} 項${!R.fixed&&R.raw!=null?'，合計 '+_g3rPct(R.raw):''}）</span><span><button data-g3r="unfold">展開</button><button data-g3r="tipx" title="關閉">✕</button></span></div>`;}
-  h+='<div class="g3note">先看清楚機率再擲骰；按下擲骰就扣出價，成功或失敗都不退，不影響關係</div>';
+  h+='<div class="g3note">出價就是合約：招攬當下不扣錢，成功入門後每 5 分鐘付一次這個金額；沒付到一次忠誠 −3，扣到 0 就自行離開宗門。失敗不扣任何東西，也不影響關係</div>';
   if(_g3rLast&&!_g3rLast.ok)h+=`<div class="g3why">上次結果：${esc(_g3rLast.txt)}</div>`;
   if(!chk.ok)h+=`<div class="g3why">${esc(chk.why)}</div>`;
   else if(!av.ok)h+=`<div class="g3why">${esc(av.why)}</div>`;
@@ -118385,7 +118464,7 @@ try{window.ZBFX=ZBFX;window.ZBFX_TUNE=ZBFX_TUNE;window.zbfxCast=zbfxCast;window.
 // 數值一律乘在遊戲原值上（ENEMY.aggro／leash、TUNE.v60、攻擊冷卻），不另造公式。存在實體上的欄位都以 _a12 開頭、只放數字／字串（可存檔）。
 // 開關：網址 ?ai120=0 全關；XW.ai120.off('B04') 關單套、XW.ai120.on('B04') 開回；XW.ai120.st() 看各套觸發次數。
 const AI120=(function(){
-  const A={v:1,on:true,err:0,last:'',cnt:{},off:{},list:{}};
+  const A={v:1,on:true,err:0,last:'',cnt:{},off:{R07:1},list:{}}; // v0.7.9 使用者「敵人的攻擊距離很遠」：R07 飛石遠攻預設關閉，山賊只近戰（XW.ai120.on('R07') 可開回）
   try{if(/[?&]ai120=0/.test(location.search))A.on=false;}catch(e){}
   const reg=(id,cat,n)=>{A.list[id]={id,cat,n};};
   [['V01','村民','日出而作'],['V02','村民','日落歸家'],['V03','村民','市集閒逛'],['V04','村民','井邊閒聊'],['V05','村民','孩童嬉戲'],['V06','村民','老人曬太陽'],
@@ -119125,6 +119204,236 @@ const PAT1=(function(){
   try{window.XW=window.XW||{};XW.pat1=C;}catch(e){}
   return C;
 })();
+// ================== 2026-12-08 CONTRACT1：招攬出價＝合約（使用者：「這是與他們簽合同，每5分鐘要支付；如果沒支付1次扣3信任度，扣到零就自動離開宗門」）==================
+// 信任度＝弟子的「忠誠」(loyal)。每 5 分鐘（遊戲時間，暫停不算）從宗門金庫付一次合約金（食物合約從食物扣）；付不出：忠誠 −3；忠誠 ≤0：自行離開宗門（成為流浪者）。
+const CONTRACT1={period:300,miss:3,err:0,last:''};
+function contractSign(d,ct){if(!d||!ct)return;d.contract={gold:ct.gold||0,food:ct.food||0,n:ct.n||'',next:(+S.time||0)+CONTRACT1.period,miss:0};
+  try{toast(`與「${d.name}」簽下合約：每 5 分鐘付 ${ct.food?('食物 '+ct.food):(ct.gold+' 金')}`);}catch(e){}}
+function contractTick(){
+  try{if(typeof S==='undefined'||!S||!Array.isArray(S.units))return;const now=+S.time||0;
+    for(const u of S.units.slice()){const c=u&&u.contract;if(!c||u.dead||u.kind!=='disciple')continue;if(now<c.next)continue;c.next=now+CONTRACT1.period;
+      let ok=false;
+      if(c.food){if((S.res.food||0)>=c.food){if(typeof pay==='function')pay({food:c.food},'contract');else S.res.food-=c.food;ok=true;}}
+      else if(c.gold){try{const r=econGoldCharge('vault',c.gold,'contract');ok=!!(r&&r.ok);}catch(e){ok=false;}}
+      else ok=true;
+      if(ok){try{floater(u.x,u.y-1,`合約 −${c.food?('食物 '+c.food):(c.gold+' 金')}`,'#ffe27a');}catch(e){}continue;}
+      c.miss=(c.miss|0)+1;u.loyal=Math.max(0,(+u.loyal||0)-CONTRACT1.miss);
+      try{floater(u.x,u.y-1,`合約欠付・忠誠 −${CONTRACT1.miss}`,'#ff9a7a');toast(`付不出「${u.name}」的合約金（${c.food?('食物 '+c.food):(c.gold+' 金')}），忠誠 −${CONTRACT1.miss}（剩 ${u.loyal}）`);}catch(e){}
+      if(u.loyal<=0){try{toast(`「${u.name}」的合約一直沒付，失望地離開了宗門`);}catch(e){}try{kickDisciple(u,true);}catch(e){CONTRACT1.err++;CONTRACT1.last='kick:'+(e&&e.message||e);}}}
+  }catch(e){CONTRACT1.err++;CONTRACT1.last=String(e&&e.message||e);}
+}
+setInterval(contractTick,1000);
+try{window.XW=window.XW||{};XW.contract1=CONTRACT1;XW.contract1.tick=contractTick;CONTRACT1.sign=contractSign;}catch(e){}
+// 流浪者帶著合約離開後不要再扣
+{const _kd=kickDisciple;kickDisciple=function(u){try{if(u)delete u.contract;}catch(e){}return _kd.apply(this,arguments);};}
+
+// ================== 2026-12-08 RECFREE1：求武台感應、再感應一批不再耗資源（使用者：「招募不在耗資源，把人招募進來才耗」）==================
+recruitCost=function(b){return {};};
+{const _cs=costStr;costStr=function(c){const r=_cs.apply(this,arguments);return r===''?'免費':r;};}
+
+// ================== 2026-12-08 VSLEEP1：村民晚上進屋睡覺（使用者：「村民睡覺是進入房屋睡覺」）==================
+// AI120 的 V02（回家睡）／V11（躲進屋）走到家門口後原本站在屋外顯示 💤；改成到了就「進屋」：不畫、不能點，天亮或警報解除再出來。
+function vsleepIn(n){const r=n&&n._a12r;return !!(r&&(r.k==='V02'||r.k==='hide')&&r.at!=null);}
+{const _dv=drawVillager;drawVillager=function(n){if(vsleepIn(n)){n._a12iT=0;return;}return _dv.apply(this,arguments);};}
+try{const _vs=_g3rVils;_g3rVils=function(){return _vs.apply(this,arguments).filter(n=>!vsleepIn(n));};}catch(e){}
+
+// ================== 2026-12-08 MMX2：大地圖關閉鍵抖動（使用者：「地圖的關閉鍵抖動」）==================
+// g78 每幀用 style.left= 放 ✕，BMAP1 再用 important 放到標題列 → 兩邊輪流改寫。改用樣式表 !important＋CSS 變數，inline 怎麼改都蓋不過。
+try{const st=document.createElement('style');st.id='mmx2css';st.textContent='body.bm1 #g78-mmx{left:var(--bm1xl)!important;top:var(--bm1xt)!important;z-index:18!important}';document.head.appendChild(st);
+  setInterval(function(){try{if(!document.body.classList.contains('bm1'))return;const mm=document.getElementById('minimap');if(!mm)return;const r=mm.getBoundingClientRect(),head=innerHeight<500?40:44;
+    const L=Math.round(r.right-38)+'px',T=Math.round(r.top-head+2)+'px',bs=document.body.style;if(bs.getPropertyValue('--bm1xl')!==L)bs.setProperty('--bm1xl',L);if(bs.getPropertyValue('--bm1xt')!==T)bs.setProperty('--bm1xt',T);}catch(e){}},200);}catch(e){}
+
+// ================== 2026-12-08 PAUSE2：暫停時其他介面不再疊在暫停畫面上（使用者：「每一個顯示都會穿過暫停，這是bug」）==================
+// 暫停選單 z-index 被壓到 50（讓從選單開的視窗在它上面），所以開著的弟子設定、人物卡等都蓋在暫停上。
+// 開暫停的當下把畫面上蓋過暫停的浮動介面先藏起來（visibility），關暫停再還原；暫停之後才從選單打開的視窗不受影響。
+const PAUSE2={hid:[],ok:new Set(),clickT:0,timer:0};
+// 暫停中：只放行「從暫停選單點開」的視窗（點選單後 1.5 秒內出現的），其他在暫停之前或之後冒出的浮動介面一律先藏起來，關暫停再還原。
+// 只掃 body 與 #root 的直接子元素（浮動介面都掛在這兩層），每 300ms 一次，成本很低。
+function pause2Cands(){const out=[];const root=document.getElementById('root');for(const c of [...document.body.children,...(root?root.children:[])]){if(c.id==='v47pause'||c.id==='root'||c.tagName==='SCRIPT'||c.tagName==='CANVAS')continue;out.push(c);}return out;}
+function pause2Scan(first){try{const el=document.getElementById('v47pause');if(!el||!(typeof V47!=='undefined'&&V47.pause)){pause2Show();return;}
+  const now=performance.now();
+  for(const c of pause2Cands()){if(PAUSE2.ok.has(c)||PAUSE2.hid.some(h=>h[0]===c))continue;if(c.contains(el))continue;const cs=getComputedStyle(c);
+    if(cs.display==='none'||cs.visibility==='hidden')continue;if(cs.position!=='fixed'&&cs.position!=='absolute')continue;if(/toast/i.test(c.id||''))continue;
+    const r=c.getBoundingClientRect();if(r.width<4||r.height<4)continue;
+    if(!first&&now-PAUSE2.clickT<1500){PAUSE2.ok.add(c);continue;}
+    PAUSE2.hid.push([c,c.style.getPropertyValue('visibility'),c.style.getPropertyPriority('visibility')]);c.style.setProperty('visibility','hidden','important');}}catch(e){}}
+function pause2Hide(){pause2Show();PAUSE2.ok=new Set();pause2Scan(true);if(!PAUSE2.timer)PAUSE2.timer=setInterval(function(){pause2Scan(false);},300);}
+function pause2Show(){for(const [c,v,p] of PAUSE2.hid){try{if(v)c.style.setProperty('visibility',v,p);else c.style.removeProperty('visibility');}catch(e){}}PAUSE2.hid=[];
+  if(PAUSE2.timer&&!(typeof V47!=='undefined'&&V47.pause)){clearInterval(PAUSE2.timer);PAUSE2.timer=0;}}
+document.addEventListener('pointerdown',function(ev){try{if(ev.target&&ev.target.closest&&ev.target.closest('#v47pause'))PAUSE2.clickT=performance.now();}catch(e){}},true);
+{const _op=openPause;openPause=function(on){const r=_op.apply(this,arguments);try{if(typeof V47!=='undefined'&&V47.pause)pause2Hide();else pause2Show();}catch(e){}return r;};}
+try{XW.pause2=PAUSE2;}catch(e){}
+
+// ================== 2026-12-08 EVTOP1：事件提示放在畫面正中央最上方（使用者：「事件顯示在中間最上面」）==================
+// 山賊倒數／來襲小標籤（#x47rchip）與「有奇遇待處理」（#evchip）原本貼在角落或浮在建築上，改成畫面正上方置中，兩個同時出現時上下排。
+// v0.7.9 續：紅色警報橫幅（#v47ban，例如「警報：黑風寨山賊集結中」）也移到正上方置中；三者由上往下疊：警報橫幅 → 倒數標籤 → 奇遇。
+const EVTOP1={on:true,n:0};
+try{const st=document.createElement('style');st.id='evtop1css';
+  st.textContent='html body #v47ban{left:50%!important;right:auto!important;transform:translateX(-50%)!important;align-items:center!important}'+
+    'html body #x47rchip,html body #evchip{position:fixed!important;left:50%!important;right:auto!important;bottom:auto!important;transform:translateX(-50%)!important;z-index:30!important}';
+  document.head.appendChild(st);
+  // 弟子列（#pbar）在畫面正上方時排在它下面，不疊在弟子頭像上
+  let busy=false;
+  function evtopLay(){if(busy)return;busy=true;try{const tb=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tb'))||40;let y=tb+6;
+    try{const pb=document.getElementById('pbar');if(pb){const cs=getComputedStyle(pb);const r=pb.getBoundingClientRect();if(cs.display!=='none'&&cs.visibility!=='hidden'&&r.height>0&&r.left<innerWidth/2+60&&r.right>innerWidth/2-60&&r.bottom<innerHeight*0.4)y=Math.max(y,Math.round(r.bottom+6));}}catch(e){}
+    for(const id of ['v47ban','x47rchip','evchip']){const el=document.getElementById(id);if(!el)continue;
+      if(el.style.getPropertyValue('top')!==y+'px')el.style.setProperty('top',y+'px','important');
+      if(el.style.getPropertyValue('left')!=='50%')el.style.setProperty('left','50%','important');
+      if(el.style.getPropertyValue('right')!=='auto')el.style.setProperty('right','auto','important');
+      if(el.style.getPropertyValue('transform')!=='translateX(-50%)')el.style.setProperty('transform','translateX(-50%)','important');
+      const r=el.getBoundingClientRect();if(r.height>0&&getComputedStyle(el).display!=='none')y=Math.round(r.bottom+6);}EVTOP1.n++;}catch(e){}finally{busy=false;}}
+  setInterval(evtopLay,250);EVTOP1.lay=evtopLay;
+  // 其他排版程式（通知排版 y194Lay 等）也會寫這三個元素的位置 → 一被改就立刻（繪製前）改回來，避免兩邊搶位置造成跳動
+  try{const mo=new MutationObserver(()=>{if(!busy)evtopLay();});const hook=()=>{for(const id of ['v47ban','x47rchip','evchip']){const el=document.getElementById(id);if(el&&!el._evtop){el._evtop=1;mo.observe(el,{attributes:true,attributeFilter:['style']});}}};hook();setInterval(hook,1000);}catch(e){}
+  try{XW.evtop1=EVTOP1;}catch(e){}}catch(e){}
+// ================== 2026-12-08 BSIZE1：建築佔地最大 4×4（使用者：「建築都縮小，格子數最高4*4 最低2*2 2*1 1*2」）==================
+// 宗門大殿、武道館原本 5×5 → 4×4；之後才登記的建築（秘境、功法閣等）也一併夾到 ≤4。?bsize1=0 關閉
+const BSIZE1={on:true,max:4,ch:{}};
+try{if(new URLSearchParams(location.search).get('bsize1')==='0')BSIZE1.on=false;}catch(e){}
+function bsize1Clamp(){if(!BSIZE1.on||typeof BUILD!=='object')return;for(const k in BUILD){const D=BUILD[k];if(D&&D.size>BSIZE1.max){BSIZE1.ch[k]=D.size;D.size=BSIZE1.max;}}
+  try{if(typeof VS==='object')for(const k in VS){const D=VS[k];if(D&&D.s>BSIZE1.max&&k!=='chief'){BSIZE1.ch['vs:'+k]=D.s;D.s=BSIZE1.max;}}}catch(e){}}
+bsize1Clamp();setTimeout(bsize1Clamp,0);setTimeout(bsize1Clamp,1000);setInterval(bsize1Clamp,5000);
+try{XW.bsize1=BSIZE1;}catch(e){}
+// ================== 2026-12-08 GFIT1：宗門建築貼齊地面（使用者：「建築沒有貼緊地面」）==================
+// 平塗版建築圖下方有半透明地面陰影（alpha≈66），換圖時是連陰影一起對齊舊圖的外框 → 實際的台基底角比佔地菱形的前角高、偏右，看起來浮在地上。
+// 宗門建築（S.buildings）畫圖時量貼圖「不透明部分（alpha≥100）的最低點」，整張平移讓它落在佔地菱形的前角；門口（doorPt）跟著同樣位移。?gfit1=0 關閉
+// v0.7.9 DOORDIR1（使用者：「建築入口方向還是有錯，全建築都要修」）：鏡像畫的建築（face 奇數），門口也要跟著鏡像到右前面（x=i+s 面）。
+// 門點相對建築原點 (t, s+0.45) → 鏡像後 (s+0.45, t)。放在 GFIT1 之前，讓 GFIT1 的貼地縮放再套在鏡像後的門點上。
+{const _dp=doorPt;doorPt=function(b){const r=_dp.apply(this,arguments);try{if(r&&b&&BUILD[b.type]&&((b.face|0)&1)&&r.side!=='R2'){const di=r.x-b.i,dj=r.y-b.j;return Object.assign({},r,{x:b.i+dj,y:b.j+di,side:r.side==='L'?'R':r.side==='R'?'L':r.side});}}catch(e){}return r;};}
+const GFIT1={on:true,n:0,err:0,last:''};
+try{if(new URLSearchParams(location.search).get('gfit1')==='0')GFIT1.on=false;}catch(e){}
+function gfit1Meas(img){
+  if(img._gf1!==undefined)return img._gf1;img._gf1=null;
+  try{const w=img.naturalWidth|0,h=img.naturalHeight|0;if(w<8||h<8)return null;const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.drawImage(img,0,0);const d=g.getImageData(0,0,w,h).data;
+    let x0=w,x1=-1;for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>=100){if(x<x0)x0=x;if(x>x1)x1=x;}
+    for(let y=h-1;y>=0;y--){let n=0,sx=0;for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>=100){n++;sx+=x;}if(n>=3){img._gf1={bx:(sx/n)/w,by:(y+1)/h,ow:x1>x0?(x1-x0+1)/w:1};break;}}}catch(e){GFIT1.err++;GFIT1.last='meas:'+(e&&e.message||e);}
+  return img._gf1;
+}
+if(GFIT1.on){const _bd=bldDrawSprite;bldDrawSprite=function(type,i,j,s,alpha){
+  let b=null;try{b=(typeof rot85Bld==='function')?rot85Bld(i,j):null;}catch(e){}
+  if(!b||!BLD_SPR[type]||!bldSpriteReady(type))return _bd.apply(this,arguments);
+  try{const rec=BLD_SPR[type],img=rec.img,m=gfit1Meas(img);if(!m)return _bd.apply(this,arguments);
+    const left=P(i,j+s),right=P(i+s,j),foot=P(i+s*0.5,j+s*0.5),bot=P(i+s,j+s),fit=bldSprFit(type);
+    const destW=Math.max(12,Math.abs(right.x-left.x)*1.08)*fit.scale,destH=destW*(img.naturalHeight||img.height)/(img.naturalWidth||img.width||1);
+    const dx=foot.x-destW*0.5+destW*(fit.ox||0),dy=bot.y-destH+destH*(fit.oy||0);
+    let lx=dx+m.bx*destW;const ly=dy+m.by*destH;let f=0;try{f=rot85FaceFor(String(type),i,j);}catch(e){}
+    if(f&1)lx=2*foot.x-lx;
+    // 同時縮放：不透明部分的寬＝佔地菱形寬（右角−左角），台基剛好鋪滿佔地（使用者：「建築都縮小」）
+    const k=Math.max(0.55,Math.min(1.15,Math.abs(right.x-left.x)/Math.max(1,m.ow*destW)));
+    b._gf1={bx:bot.x,by:bot.y,lx,ly,k};GFIT1.n++;
+    ctx.save();ctx.translate(bot.x,bot.y);ctx.scale(k,k);ctx.translate(-lx,-ly);try{return _bd.apply(this,arguments);}finally{ctx.restore();}
+  }catch(e){GFIT1.err++;GFIT1.last='draw:'+(e&&e.message||e);return _bd.apply(this,arguments);}
+};
+  const _dp=doorPt;doorPt=function(b){const r=_dp.apply(this,arguments);try{if(r&&b&&b._gf1){const g=b._gf1,p0=P(r.x,r.y),nx=g.bx+g.k*(p0.x-g.lx),ny=g.by+g.k*(p0.y-g.ly),dX=nx-p0.x,dY=ny-p0.y;
+    return Object.assign({},r,{x:r.x+(dX/32+dY/16)/2,y:r.y+(dY/16-dX/32)/2});}}catch(e){}return r;};
+}
+try{XW.gfit1=GFIT1;GFIT1.door=b=>doorPt(b);}catch(e){}
+// DOORDIR1 續：最終門點（鏡像＋貼地縮放後）登記朝向；走向門口時先到門前 1.1 格再正面進門（DOORSPR 原本的做法只認得未換算前的座標）
+const DOOR2=new Map();
+{const _dp=doorPt;doorPt=function(b){const r=_dp.apply(this,arguments);try{if(r&&r.side){if(DOOR2.size>400)DOOR2.clear();DOOR2.set((+r.x).toFixed(2)+','+(+r.y).toFixed(2),r.side);}}catch(e){}return r;};}
+{const _pt=pathTo;pathTo=function(o,tx,ty,exact){try{const side=DOOR2.get((+tx).toFixed(2)+','+(+ty).toFixed(2));
+  if(side&&o&&Math.hypot(o.x-tx,o.y-ty)>1.3){const ax=side==='R'?tx+1.1:tx,ay=side==='R'?ty:ty+1.1,ai=Math.floor(ax),aj=Math.floor(ay);
+    if(inMap(ai,aj)&&!block[aj*N+ai]){const ok=_pt.call(this,o,ax,ay,exact);if(ok&&o.path&&o.path.length){const l=o.path[o.path.length-1];if(Math.hypot(l.x-ax,l.y-ay)<0.6){o.path.push({x:tx,y:ty});return true;}}}}}catch(e){}
+  return _pt.apply(this,arguments);};}
+// ================== 2026-12-08 GATE2：升級後村門對齊圍牆（使用者：「升級後的村庄門還是斜的」）==================
+// 原因：vsGateMetrics 把門樓當「兩根柱腳的平面圖」量柱腳連線斜率，再用剪切硬拗到圍牆線、高度又固定 8m（不等比）。
+// 平塗版 assets/vs/lv/gate_* 是有深度的等角立體圖（牌坊 4 柱、門樓是方盒），量出來的斜率是錯的 → 整座門被拗斜。
+// 作法：這些貼圖改量「地面輪廓」：最低點＝前角，左右最寬＝左右角；長邊沿 ↗（世界 y），斜率就是等角的 -0.5（不剪切），
+// 錨點＝地面菱形中心，寬度讓長邊剛好蓋住牆缺口，高度等比縮放（不再變形）。?gate2=0 關閉。
+const GATE2={on:true,n:0,m:{}};
+try{if(new URLSearchParams(location.search).get('gate2')==='0')GATE2.on=false;}catch(e){}
+function gate2Is(im){try{return GATE2.on&&im&&/\/vs\/lv\/gate_(village|town|small)_\d/.test(im.src||'');}catch(e){return false;}}
+function gate2Meas(im){if(im._g2m)return im._g2m;const w=im.naturalWidth|0,h=im.naturalHeight|0;const d={f:0.83,ay:0.92,alongX:false,mid:0.5,slope:-0.5,ar:h/Math.max(1,w)};
+  try{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.drawImage(im,0,0);const D=g.getImageData(0,0,w,h).data;
+    // 每一欄最低的不透明點；最低點＝前角，左右角＝最外側、且落在前角兩條等角邊（斜率 ±0.5）上或下方 6px 內的欄（排除屋簷、後排柱）
+    const yc=new Int32Array(w).fill(-1);let yb=-1;for(let x=0;x<w;x++){for(let y=h-1;y>=0;y--)if(D[(y*w+x)*4+3]>=100){yc[x]=y;break;}if(yc[x]>yb)yb=yc[x];}
+    if(yb>0){let sx=0,n=0;for(let x=0;x<w;x++)if(yc[x]>=yb-1){sx+=x;n++;}const xb=sx/n;let x0=xb,x1=xb;
+      for(let x=0;x<w;x++){if(yc[x]<0)continue;if(x<=xb&&yc[x]>=yb-(xb-x)/2-6&&x<x0)x0=x;if(x>=xb&&yc[x]>=yb-(x-xb)/2-6&&x>x1)x1=x;}
+      d.f=Math.max(0.3,Math.min(0.98,Math.max(8,x1-xb)/w));d.mid=((x0+x1)/2)/w;d.ay=(yb-(x1-x0)/4)/h;d.xb=xb;d.x0=x0;d.x1=x1;d.yb=yb;}}catch(e){}
+  GATE2.m[(im.src||'').split('/').pop()]=d;return im._g2m=d;}
+if(typeof vsGateMetrics==='function'){const _gm=vsGateMetrics;vsGateMetrics=function(im){if(gate2Is(im))return gate2Meas(im);return _gm.apply(this,arguments);};}
+if(typeof vsGateSize==='function'){const _gs=vsGateSize;vsGateSize=function(im){if(!gate2Is(im))return _gs.apply(this,arguments);
+  const GH=(typeof TUNE!=='undefined'&&TUNE.wt51)?(TUNE.wt51.gate|0):2;const span=((GH*2+1)*(typeof HW==='number'?HW:32)),m=gate2Meas(im),W=span/m.f,H=W*m.ar;GATE2.n++;
+  return {W:W,H:H,ay:m.ay,alongX:false,mid:m.mid};};}
+try{XW.gate2=GATE2;}catch(e){}
+// ================== 2026-12-08 ECO1：山賊／妖獸敵對規則（使用者定案）==================
+// 山賊會攻擊：玩家、妖獸、村民（含村衛）、流浪者、鏡像 AI 宗門的人；山賊之間低機率內鬥。
+// 妖獸會攻擊：玩家、山賊、村民（含村衛）、流浪者、鏡像 AI 宗門的人；妖獸之間低機率內鬥（不同種）。
+// 打玩家與弟子照舊走原本的索敵（優先）；本段只在牠沒有在打我方的人時，替牠找「旁邊的其他目標」。被其他敵人打到會還手。
+// 只在主機、大世界（副本內不做）；首領、遺跡守衛、襲擊隊（專心打宗門）不主動找別人，但被打會還手。?eco1=0 關閉。
+const ECO1={on:true,inf:0.0005,dur:20,R:5.5,leash:14,hits:0,starts:0,infights:0,err:0,last:''};
+try{if(new URLSearchParams(location.search).get('eco1')==='0')ECO1.on=false;}catch(e){}
+function eco1Bandit(e){return !!(e&&(e.type==='bandit'||e.type==='chief')&&!e._aiSect);}
+function eco1Beast(e){const D=e&&ENEMY[e.type];return !!(D&&!D.human&&!D.boss);}
+function eco1Ai(e){return !!(e&&e._aiSect);}
+function eco1Calm(e){return !!(e.raid||e._b2||e._rpz||e._mapSpecialBoss||e._mapXfBoss||e.type==='king'||e.type==='militia'||e._pat1||e.flee||e._a12kn);}
+function eco1Live(o){return !!(o&&!o.dead&&!(o.hp<=0)&&!o.xnDown);}
+function eco1Find(e){const R=Math.min(ECO1.R,(e.aggro||(ENEMY[e.type]||{}).aggro||5));let best=null,bd=R,k=null;
+  const isB=eco1Bandit(e),isW=eco1Beast(e);if(!isB&&!isW)return null;
+  for(const o of S.enemies){if(o===e||!eco1Live(o)||o.raid)continue;const d=dist(e.x,e.y,o.x,o.y);if(d>=bd)continue;
+    let ok=false;if(isB)ok=eco1Beast(o)||eco1Ai(o);else ok=eco1Bandit(o)||eco1Ai(o);if(ok){bd=d;best=o;k='e';}}
+  for(const n of S.npcs){if(!eco1Live(n))continue;const d=dist(e.x,e.y,n.x,n.y);if(d<bd){bd=d;best=n;k='n';}}
+  for(const w of (S.wand||[])){if(!eco1Live(w)||w.ex)continue;const d=dist(e.x,e.y,w.x,w.y);if(d<bd){bd=d;best=w;k='w';}}
+  if(!best&&rnd()<ECO1.inf){ // 低機率內鬥：同類（妖獸限不同種）
+    for(const o of S.enemies){if(o===e||!eco1Live(o)||o.raid||eco1Calm(o))continue;const d=dist(e.x,e.y,o.x,o.y);if(d>=R)continue;
+      if((isB&&eco1Bandit(o))||(isW&&eco1Beast(o)&&o.type!==e.type)){best=o;k='e';ECO1.infights++;break;}}}
+  return best?{k,id:best.id,o:best}:null;}
+function eco1Obj(T){if(!T)return null;if(T.k==='e')return S.enemies.find(x=>x.id===T.id)||null;if(T.k==='n')return S.npcs.find(x=>x.id===T.id)||null;if(T.k==='w')return (S.wand||[]).find(x=>x.id===T.id)||null;return null;}
+function eco1Hit(e,o,k){const amt=e.atk*(0.8+rnd()*0.4);ECO1.hits++;
+  if(k==='e'){dmgEnemy(e,o,amt,'#ffb080');}
+  else if(k==='n'){if(typeof xnfHitNpc==='function')xnfHitNpc(e,o);}
+  else if(k==='w'){if(o.maxhp==null)o.maxhp=o.hp||40;o.hp=(o.hp==null?o.maxhp:o.hp)-amt;o.lastHit=S.time;try{floater(o.x,o.y-0.4,'-'+Math.round(amt),'#ff9a7a');}catch(x){}
+    if(o.hp<=0){try{floater(o.x,o.y-0.6,'流浪者遇害','#ff8080');}catch(x){}removeWand(o);}}}
+function eco1Tick(e,dt){if(!ECO1.on||S.dg||(typeof v49Client==='function'&&v49Client())||!e||e.dead||e.stun>0)return false;
+  // 正在打玩家／弟子（或附近有我方的人）→ 交給原本的邏輯
+  if(e.target&&e.target.k==='u'){const u=unitById(e.target.id);if(u&&!u.dead&&!u.inside)return false;}
+  if(e.target&&e.target.k==='b')return false;
+  const now=S.time||0;let T=e._eco;
+  if(T&&(now>T.t||!eco1Live(eco1Obj(T))))T=e._eco=null;
+  if(!T&&!eco1Calm(e)){e._ecoS=(e._ecoS||0)-dt;if(e._ecoS<=0){e._ecoS=0.5+rnd()*0.3;
+    // 我方的人就在附近 → 不分心
+    for(const u of S.units)if(!u.dead&&!u.inside&&dist(u.x,u.y,e.x,e.y)<((e.aggro||5)))return false;
+    const f=eco1Find(e);if(f){T=e._eco={k:f.k,id:f.id,t:now+ECO1.dur};ECO1.starts++;}}}
+  if(!T)return false;const o=eco1Obj(T);if(!o)return false;
+  const home=e.home||e;if(dist(e.x,e.y,home.x,home.y)>(e.leash||ECO1.leash)+6){e._eco=null;return false;}
+  if(e.cd!=null)e.cd-=dt;e.anim=Math.max(0,(e.anim||0)-dt);
+  const reach=(e.r||0.3)+(o.r||0.27)+0.45;
+  if(chase(e,dt,o.x,o.y,reach,1)){faceTo(e,o.x,o.y);if(!(e.cd>0)){eco1Hit(e,o,T.k);e.cd=(typeof xnEnemyMeleeCd==='function'?xnEnemyMeleeCd(e):1.3);e.anim=0.25;}}
+  moveEntity(e,dt);return true;}
+if(ECO1.on){
+  {const _ue=updateEnemy;updateEnemy=function(e,dt,ct){try{if(e&&eco1Tick(e,dt||0.05))return;}catch(x){ECO1.err++;ECO1.last=String(x&&x.message||x);}return _ue.apply(this,arguments);};}
+  // 被其他敵人打到 → 還手（山賊被妖獸咬、鏡像 AI 的人被山賊砍…）
+  {const _de=dmgEnemy;dmgEnemy=function(src,e,amt,col){const r=_de.apply(this,arguments);try{if(src&&e&&src!==e&&!e.dead&&e.hp>0&&S.enemies.includes(src)&&S.enemies.includes(e)&&!(e._eco&&e._eco.id===src.id))e._eco={k:'e',id:src.id,t:(S.time||0)+ECO1.dur};}catch(x){}return r;};}
+}
+try{XW.eco1=ECO1;}catch(e){}
+// ================== 2026-12-08 SECT1：宗門獨立（使用者：「宗門不是村莊，宗門是獨立出來的，只屬於玩家／境像AI的宗門也只屬於境像AI的」）==================
+// 原本只禁止建在村中心 10 格內 → 宗門建築可以貼著村牆、甚至蓋在村口（截圖：求武台堵在村門前），看起來像村子的一部分。
+// 改成：玩家宗門建築要離每個村莊／山寨的圍牆外 4 格，也不能建在鏡像 AI 宗門的山門範圍內（那是 AI 自己的）。?sect1=0 關閉。
+const SECT1={on:true,gap:4,why:''};
+try{if(new URLSearchParams(location.search).get('sect1')==='0')SECT1.on=false;}catch(e){}
+function sect1Why(type,i0,j0){if(!SECT1.on||!BUILD[type])return '';const s=BUILD[type].size;
+  for(const v of S.villages||[]){if(!v||v._mapPlayerBase||v.destroyed||v._mapCity)continue;let H=10;try{H=wtHalfOf(v)||10;}catch(e){}
+    const dx=Math.max(v.x-H-(i0+s),i0-(v.x+H),0),dy=Math.max(v.y-H-(j0+s),j0-(v.y+H),0);if(Math.max(dx,dy)<SECT1.gap)return (v.type==='bandit'?'離山寨太近':'離村莊太近')+'：宗門要獨立建在圍牆外 '+SECT1.gap+' 格以上';}
+  try{if(S.aiMirror&&typeof ai68Mount==='function'){const m=ai68Mount(S.aiMirror);if(m){const oI=MAP_CHUNK.originI|0,oJ=MAP_CHUNK.originJ|0,R=(m.Ro||m.r||12)+2;if(dist(i0+s/2,j0+s/2,m.x-oI,m.y-oJ)<R+s/2)return '這裡是'+(S.aiMirror.name||'其他宗門')+'的山門，不能建造';}}}catch(e){}
+  return '';}
+{const _pv=placementValid;placementValid=function(type,i0,j0){const r=_pv.apply(this,arguments);if(!r)return r;try{const w=sect1Why(type,i0,j0);SECT1.why=w;if(w)return false;}catch(e){}return r;};}
+{const _tp=tryPlace;tryPlace=function(shift){try{if(buildMode&&BUILD[buildMode]){const g=ghostOrigin();const w=sect1Why(buildMode,g.i,g.j);if(w){toast(w);return;}}}catch(e){}return _tp.apply(this,arguments);};}
+try{XW.sect1=SECT1;SECT1.why1=sect1Why;}catch(e){}
+// ================== 2026-12-08 GUARD1：弟子不自動攻擊友方村衛（使用者：「弟子會自動攻擊村衛」）==================
+// 村衛（哨兵／巡邏／村勇）是 militia 敵人物件，有幾條自動索敵路徑（防衛調度 xndThreat、宗門防衛…）只看「有沒有目標」就當成敵人。
+// 這裡統一判定：村莊不是敵對、也沒在打我方的人或建築 → 友方村衛。自動選上的攻擊任務若指向友方村衛就取消；玩家手動下令（task.man）不擋。
+const GUARD1={on:true,n:0};
+function guard1Friendly(e){try{if(!e||e.dead||e.type!=='militia'||e.raid)return false;
+  let v=null;if(e._sent!=null&&typeof e._sent!=='string')v=vById(e._sent);else if(e.camp!=null)v=vById(e.camp);else if(e._pat1&&e._pat1.home!=null)v=vById(e._pat1.home);
+  if(v&&vStatus(v)==='hostile')return false;if(e._p1t)return false;if(e._a12ret&&(S.time||0)<e._a12ret.t)return false;
+  if(e.target){if(e.target.k==='b')return false;if(e.target.k==='u'){const a=unitById(e.target.id);if(a&&!a.dead&&(a.kind==='player'||a.kind==='disciple'))return false;}}
+  return true;}catch(x){return false;}}
+if(typeof xndThreat==='function'){const _xt=xndThreat;xndThreat=function(u){const e=_xt.apply(this,arguments);if(e&&GUARD1.on&&guard1Friendly(e))return null;return e;};}
+{const _ud=updateDisciple;updateDisciple=function(u,dt){try{if(GUARD1.on&&u&&u.kind==='disciple'){const t=u.task;if(t&&t.type==='attack'&&!t.man){const e=S.enemies.find(x=>x.id===t.eid);if(e&&guard1Friendly(e)){u.task=null;u.path=[];if(u.xnd)u.xnd=null;if(u.thought==='❗'||u.thought==='⚔')u.thought=null;GUARD1.n++;}}}}catch(x){}return _ud.apply(this,arguments);};}
+try{XW.guard1=GUARD1;GUARD1.f=guard1Friendly;}catch(e){}
+// v0.7.9 MEDGUARD1（使用者選「只有被打到才打斷」）：最後一道關卡——打坐／練功中的弟子，3 秒內沒被打到，就不接受自動派來的攻擊任務（玩家右鍵下令 XCO.man 或 t.man 照常）
+{const _stM=setTask;setTask=function(u,t){try{if(u&&u.kind==='disciple'&&t&&t.type==='attack'&&!t.man&&!(typeof XCO!=='undefined'&&XCO.man)&&u.task&&(u.task.type==='meditate'||u.job==='train'&&u.task.type==='train')&&!(u.lastHit!=null&&S.time-u.lastHit<3)){MEDG1.n++;return;}}catch(e){}return _stM.apply(this,arguments);};}
+const MEDG1={n:0};try{window.__MEDG1=MEDG1;}catch(e){}
 // ================== RPZ1：遺跡解謎與尋寶（2026-12-08，使用者：遺跡互動、解謎機關、取寶物，打破大地圖空曠感）==================
 // 每塊九板塊地圖 2 處「上古陣跡」（依種子＋世代決定位置，不存位置），三種機關輪流出現：
 //   五行陣（wuxing）：五根陣柱各司一行，依殘碑寫的起點與相生／相剋順序點燈，點錯遭雷擊並熄燈；五燈俱明 → 封印光罩破，寶箱現世。

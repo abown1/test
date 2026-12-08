@@ -10,8 +10,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="仙武之體">
 <meta name="format-detection" content="telephone=no">
-<meta name="description" content="仙武之體 原型 Demo v0.7.7：修仙宗門經營＋即時戰略，大地圖、修煉境界、友好村莊與山賊寨，手機與電腦皆可玩。">
-<title>仙武之體 · 原型 Demo v0.7.7</title>
+<meta name="description" content="仙武之體 原型 Demo v0.7.8：修仙宗門經營＋即時戰略，大地圖、修煉境界、友好村莊與山賊寨，手機與電腦皆可玩。">
+<title>仙武之體 · 原型 Demo v0.7.8</title>
 <meta name="robots" content="noindex, nofollow, noarchive">
 <script>window.__XW_PWA__=false;</script>
 <style>
@@ -835,7 +835,7 @@ const TUNE={
   }
 };
 const XW_VER='0.4.6';   // v0.4.9 起：只當「存檔格式／app 標記」（寫進存檔 app 與欄位 ver），凍結不改；畫面顯示的版本用 xwDispVer()
-function xwDispVer(){return '0.7.7';}   // 畫面顯示的版本（2026-12-07 v0.7.4 記憶體／室內 NPC／突破鈕；12-04 為 0.7.3）；存檔格式仍用 XW_VER（凍結 0.4.6），不參與相容判斷
+function xwDispVer(){return '0.7.8';}   // 畫面顯示的版本（2026-12-07 v0.7.4 記憶體／室內 NPC／突破鈕；12-04 為 0.7.3）；存檔格式仍用 XW_VER（凍結 0.4.6），不參與相容判斷
 const RES_KEYS=['wood','stone','fiber','food','iron','herb','lingshi'];
 const RES_NAMES={wood:'木材',stone:'石材',fiber:'纖維',food:'食物',iron:'鐵礦',herb:'藥草',lingshi:'靈石'};
 const RES_COL={wood:'#e0a86a',stone:'#d6dde4',fiber:'#cfe98a',food:'#ff8a8a',iron:'#e8a27a',herb:'#7fe0b0',lingshi:'#8fe8ff'};
@@ -34937,7 +34937,9 @@ function genWorld(seed){
   const n1=makeNoise(seed+1),n2=makeNoise(seed+2),n3=makeNoise(seed+3);
   terrain=new Uint8Array(N*N);biome=new Uint8Array(N*N);depthMap=new Float32Array(N*N);roadMask=new Uint8Array(N*N);
   const J=(v,a)=>v+Math.round((r()-0.5)*2*a);
-  const A={start:{x:J(34,2),y:J(68,2)},qinghe:{x:J(20,2),y:J(34,2)},liuxi:{x:J(52,2),y:J(108,2)},heifeng:{x:J(100,2),y:J(64,2)},
+  // CAMP80：使用者 2026-12-08「山寨離村莊至少 80 格」→ 經典青禾村 (20,34)→(12,42)、柳溪村 (52,108)→(28,114)；寨不動（教學「東邊的黑風寨」不變）。?camp80=0 還原
+  const C80=(()=>{try{return new URLSearchParams(location.search).get('camp80')!=='0';}catch(e){return true;}})();
+  const A={start:{x:J(34,2),y:J(68,2)},qinghe:C80?{x:J(12,2),y:J(42,2)}:{x:J(20,2),y:J(34,2)},liuxi:C80?{x:J(28,2),y:J(114,2)}:{x:J(52,2),y:J(108,2)},heifeng:{x:J(100,2),y:J(64,2)},
     chilang:{x:J(96,2),y:J(20,2)},ruin:{x:J(108,2),y:J(108,2)},lake:{x:J(68,2),y:J(36,2)}};
   ANCH=A;
   const ph=r()*6;
@@ -37769,12 +37771,24 @@ function vsStakeSegs(o){
       // GB65：寨圈可以不規則 → 木柵依「繞寨心的角度」排序，相鄰兩格之間每 1 格長放一段；相鄰太遠（>2.6）＝唯一的寨門缺口
       let cx=0,cy=0;for(const q of ring){cx+=q.i+0.5;cy+=q.j+0.5;}cx/=ring.length;cy/=ring.length;
       ring.sort((p,q)=>Math.atan2(p.j+0.5-cy,p.i+0.5-cx)-Math.atan2(q.j+0.5-cy,q.i+0.5-cx));
+      // CGATE1：寨圈排序後會有往外凸一兩格的小鋸齒（例：(1,14)(0,15)(-1,15)(-1,14)），畫面上像缺口 → 凸出的那一兩根只佔格、不畫，兩端直接連成直線
+      {const col=(a,c)=>(a.i===c.i&&Math.abs(a.j-c.j)<=3)||(a.j===c.j&&Math.abs(a.i-c.i)<=3),off=(a,c,q)=>a.i===c.i?q.i!==a.i:q.j!==a.j;
+        for(let pass=0;pass<2;pass++)for(let k=0;k<ring.length&&ring.length>8;k++){const n=ring.length,a=ring[k],b1=ring[(k+1)%n],b2=ring[(k+2)%n],c3=ring[(k+3)%n];
+          if(col(a,b2)&&Math.abs(a.i-b2.i)+Math.abs(a.j-b2.j)===2&&off(a,b2,b1)){ring.splice((k+1)%n,1);k--;continue;}
+          if(col(a,c3)&&Math.abs(a.i-c3.i)+Math.abs(a.j-c3.j)<=3&&off(a,c3,b1)&&off(a,c3,b2)){const i1=(k+1)%n,i2=(k+2)%n;ring.splice(Math.max(i1,i2),1);ring.splice(Math.min(i1,i2),1);k--;}}}
+      // CGATE1（2026-12-08）：只有「最大的缺口」是寨門；其他 >2.6 的缺口（不規則寨圈轉角）也補上木柵（≤6 格）
+      let gk=-1,gd=0;for(let k=0;k<ring.length;k++){const q=ring[k],r=ring[(k+1)%ring.length],d=Math.hypot(r.i-q.i,r.j-q.j);if(d>gd){gd=d;gk=k;}}
       for(let k=0;k<ring.length;k++){
         const q=ring[k],r=ring[(k+1)%ring.length],ax=q.i+0.5,ay=q.j+0.5,bx=r.i+0.5,by=r.j+0.5,d=Math.hypot(bx-ax,by-ay);
-        if(d>2.6||d<0.01||q.dead||(q.maxhp&&q.hp<q.maxhp))continue;
+        if((d>2.6&&(k===gk||d>6))||d<0.01||q.dead||(q.maxhp&&q.hp<q.maxhp))continue;
         const nseg=Math.max(1,Math.round(d)),dx=bx-ax,dy=by-ay,axis=Math.abs(dx)>=Math.abs(dy)?'x':'y';
         let L=m.get(q.id);if(!L){L=[];m.set(q.id,L);}
-        for(let t=0;t<nseg;t++){const u=(t+0.5)/nseg;L.push({wx:ax+dx*u,wy:ay+dy*u,axis:axis});}
+        // CGATE1：木柵轉向（x 段接 y 段）的轉角補一段，不再露出小缺口
+        {const pq=ring[(k-1+ring.length)%ring.length],pdx=q.i-pq.i,pdy=q.j-pq.j,pd=Math.hypot(pdx,pdy);if(pd>0.01&&pd<=2.6){const pax=Math.abs(pdx)>=Math.abs(pdy)?'x':'y';if(pax!==axis)L.push({wx:ax,wy:ay,axis:pax});}}
+        if(Math.abs(Math.abs(dx)-1)<0.01&&Math.abs(Math.abs(dy)-1)<0.01){ // CGATE1：斜一格＝畫面正橫／正直，x 或 y 貼圖都蓋不滿 → 拆成 L 形兩段（轉角取靠寨心那側）
+          const c1x=bx,c1y=ay,c2x=ax,c2y=by,useA=Math.hypot(c1x-cx,c1y-cy)<=Math.hypot(c2x-cx,c2y-cy);
+          if(useA){L.push({wx:ax+dx/2,wy:ay,axis:'x'});L.push({wx:bx,wy:ay+dy/2,axis:'y'});}else{L.push({wx:ax,wy:ay+dy/2,axis:'y'});L.push({wx:ax+dx/2,wy:by,axis:'x'});}
+        }else for(let t=0;t<nseg;t++){const u=(t+0.5)/nseg;L.push({wx:ax+dx*u,wy:ay+dy*u,axis:axis});}
       }
     }
     VS_STK.cache.set(o.vid,m);
@@ -37979,7 +37993,7 @@ function vsGateMetrics(im){
     const w=im.naturalWidth|0,h=im.naturalHeight|0;if(w<8||h<8)return im._vsGm=d;
     const c=document.createElement('canvas');c.width=w;c.height=h;
     const g=c.getContext('2d');g.drawImage(im,0,0);
-    const data=g.getImageData(0,0,w,h).data;
+    const data=g.getImageData(0,0,w,h).data;for(let k=3;k<data.length;k+=4)if(data[k]<100)data[k]=0; // 2026-12-08 GSHAD1：平塗版貼圖底下有半透明地面陰影（alpha≈66），量柱腳／牆腳時不算陰影
     const bot=new Array(w),run=new Array(w),minRun=Math.max(12,(h*0.12)|0);
     for(let x=0;x<w;x++){
       let yb=-1;for(let y=h-1;y>=0;y--)if(data[(y*w+x)*4+3]>40){yb=y;break;}
@@ -38047,7 +38061,7 @@ function vsWallMetrics(im){
     if(w>=8&&h>=8){
       const c=document.createElement('canvas');c.width=w;c.height=h;
       const g=c.getContext('2d');g.drawImage(im,0,0);
-      const data=g.getImageData(0,0,w,h).data;
+      const data=g.getImageData(0,0,w,h).data;for(let k=3;k<data.length;k+=4)if(data[k]<100)data[k]=0; // 2026-12-08 GSHAD1：平塗版貼圖底下有半透明地面陰影（alpha≈66），量柱腳／牆腳時不算陰影
       let L=-1,R=-1;const col=[];
       const bot=new Array(w),top=new Array(w);
       for(let x=0;x<w;x++){let ymin=-1,ymax=-1;for(let y=0;y<h;y++)if(data[(y*w+x)*4+3]>40){if(ymin<0)ymin=y;ymax=y;}bot[x]=ymax;top[x]=ymin;if(ymin>=0){if(L<0)L=x;R=x;col.push([x,ymin,ymax]);}}
@@ -38386,7 +38400,7 @@ function vsExtra(){
         let best=0,pa=null,pb=null;for(let k=0;k<sk.length;k++){const p=sk[k],q=sk[(k+1)%sk.length],d=Math.hypot(q.i-p.i,q.j-p.j);if(d>best){best=d;pa=p;pb=q;}}
         if(best<2.6)continue;
         const gi=(pa.i+pb.i)/2+0.5,gj=(pa.j+pb.j)/2+0.5,bc=Math.atan2(gj-v.y,gi-v.x);
-        out.push({_vsx:'gatec',i:gi,j:gj,mir:Math.abs(Math.cos(bc))>=Math.abs(Math.sin(bc)),ai:pa.i+0.5,aj:pa.j+0.5,bi:pb.i+0.5,bj:pb.j+0.5});
+        out.push({_vsx:'gatec',vid:v.id,i:gi,j:gj,mir:Math.abs(Math.cos(bc))>=Math.abs(Math.sin(bc)),ai:pa.i+0.5,aj:pa.j+0.5,bi:pb.i+0.5,bj:pb.j+0.5});
         continue;
       }
       if(v._mapCity)continue;
@@ -38401,8 +38415,26 @@ function vsExtra(){
   VS_EX.list=out.filter(function(o){return o.i>-8&&o.j>-8&&o.i<N+8&&o.j<N+8;});return VS_EX.list;
 }
 // FIX-1204-3：寨門依「缺口兩端那兩根木柵」量寬：門柱落在兩根木柵上（接上柵欄），朝向跟缺口的畫面斜向一致；量不到缺口時回傳 false 走舊畫法
+function vsCampFillSegs(o,segs){ // CGATE1：借木柵畫法畫額外的木柵段（用同一張寨級貼圖）
+  try{if(o.vid==null||!segs.length||typeof VS_STK==='undefined')return;const fk='cg1_'+o.vid+'_'+segs.length;let mm=VS_STK.cache.get(o.vid);
+    if(!mm){const any=S.vstructs.find(q=>q&&q.vid===o.vid&&q.type==='stake'&&!q.dead);if(any)vsStakeSegs(any);mm=VS_STK.cache.get(o.vid);}
+    if(mm){mm.set(fk,segs);try{vsSprDraw({type:'stake',vid:o.vid,id:fk,i:o.ai|0,j:o.aj|0,s:1});}finally{mm.delete(fk);}}}catch(e){}
+}
 function vsCampGateBlit(im,o,defW){
   if(!im||!o||o.ai==null)return false;
+  // CGATE1：缺口兩端不在同一條世界軸線上（例：差 (1,4)），門圖斜率對不上 → 先用木柵補一段到轉角，門畫在純軸向的那段
+  if(!o._cg1){const gi=o.bi-o.ai,gj=o.bj-o.aj,mn=Math.min(Math.abs(gi),Math.abs(gj));
+    if(mn>=0.5&&mn<=1.5&&Math.max(Math.abs(gi),Math.abs(gj))>=2.5){
+      const v=(typeof vById==='function')?vById(o.vid):null,cx=v?v.x:o.i,cy=v?v.y:o.j,majJ=Math.abs(gj)>Math.abs(gi);
+      // 兩種轉角：在 a 端或 b 端補橫段；取離寨心近的轉角
+      const opts=majJ?[{c:[o.bi,o.aj],seg:'a'},{c:[o.ai,o.bj],seg:'b'}]:[{c:[o.ai,o.bj],seg:'a'},{c:[o.bi,o.aj],seg:'b'}];
+      opts.sort((p,q)=>Math.hypot(p.c[0]-cx,p.c[1]-cy)-Math.hypot(q.c[0]-cx,q.c[1]-cy));
+      const pick=opts[0],end=pick.seg==='a'?[o.ai,o.aj]:[o.bi,o.bj],cn=pick.c,ax=majJ?'x':'y',segs=[];
+      const L=Math.hypot(cn[0]-end[0],cn[1]-end[1]);for(let t=0.5;t<L;t+=1){const u=t/L;segs.push({wx:end[0]+(cn[0]-end[0])*u,wy:end[1]+(cn[1]-end[1])*u,axis:ax});}
+      vsCampFillSegs(o,segs);
+      const o2=Object.assign({},o,{_cg1:1});if(pick.seg==='a'){o2.ai=cn[0];o2.aj=cn[1];}else{o2.bi=cn[0];o2.bj=cn[1];}
+      return vsCampGateBlit(im,o2,defW);
+    }}
   const a=P(o.ai,o.aj),b=P(o.bi,o.bj);let dx=b.x-a.x,dy=b.y-a.y;
   if(Math.abs(dx)<14)return false; // 缺口幾乎是畫面直向（舊存檔的斜門）→ 舊畫法
   if(dx<0){dx=-dx;dy=-dy;}
@@ -38410,6 +38442,13 @@ function vsCampGateBlit(im,o,defW){
   const wantDown=dy>0; // 缺口在畫面上是 ↘（世界 x 向）
   const mir=!!m.alongX!==wantDown;
   const mx=(a.x+b.x)/2,my=Math.max(a.y,b.y)-Math.abs(dy)/2,ox=(m.mid!=null?m.mid:0.5)*W,ay=m.ay||0.92;
+  // CGATE1（2026-12-08 使用者：山賊的門沒有封好）：門圖有高度上限，柱距常比缺口窄 → 缺口兩端到門柱之間補木柵段（畫在門圖之前，門柱蓋在上面）
+  try{const cov=Math.min(1,W*f/dx);if(cov<0.97&&o.vid!=null){
+    const gi=o.bi-o.ai,gj=o.bj-o.aj,L=Math.hypot(gi,gj);
+    if(L>0.5&&L<8){const unc=(1-cov)/2*L,axis=Math.abs(gi)>=Math.abs(gj)?'x':'y',segs=[];
+      for(const [si,sj,sg] of [[o.ai,o.aj,1],[o.bi,o.bj,-1]])for(let c=unc-0.5;c>-0.5;c-=1){const t=Math.max(c,-0.15);segs.push({wx:si+sg*gi/L*t,wy:sj+sg*gj/L*t,axis});}
+      vsCampFillSegs(o,segs);}
+  }}catch(e){}
   ctx.save();
   if(mir){ctx.translate(mx,0);ctx.scale(-1,1);ctx.drawImage(im,-ox,my-ay*H,W,H);}
   else ctx.drawImage(im,mx-ox,my-ay*H,W,H);
@@ -38788,6 +38827,11 @@ function draw(){
   vsLabelFlush();
   if(buildMode)drawGhost();
   drawFx();drawDemos();drawV045World();
+  // 2026-12-08 EDGE1：使用者「邊界有多餘顯示」——村莊空地裝飾、民居圖層、名牌等有幾條畫法不看引擎窗邊界，
+  //   會畫到地圖窗外的黑色區域（看起來像漂在虛空裡的地磚）。所有物件畫完後，把窗外一律蓋回地圖外底色。
+  if(_ck){try{ctx.save();ctx.beginPath();const m=400;ctx.rect(tl.x-m,tl.y-m,(br.x-tl.x)+2*m,(br.y-tl.y)+2*m);
+    const q0=P(0,0),q1=P(0,N),q2=P(N,N),q3=P(N,0);ctx.moveTo(q0.x,q0.y);ctx.lineTo(q1.x,q1.y);ctx.lineTo(q2.x,q2.y);ctx.lineTo(q3.x,q3.y);ctx.closePath();
+    ctx.fillStyle=mapEdgeCol();ctx.fill('evenodd');ctx.restore();}catch(eE){}}
   // 戰爭迷霧
   fogUpdate(performance.now());
   ctx.save();ctx.transform(HW,HH,-HW,HH,0,0);ctx.imageSmoothingEnabled=true;ctx.drawImage(fogCan,-FM,-FM,FN,FN);ctx.restore();
@@ -48109,6 +48153,17 @@ SYS_TXT.push(['總倉',TXT171.s,()=>`<span class="tg">弟子自行領裝備：�
 const XW_PREFS={get(k,d){try{const v=localStorage.getItem('xw_'+k);return v==null?d:v;}catch(e){return d;}},set(k,v){try{localStorage.setItem('xw_'+k,String(v));}catch(e){}},has(k){try{return localStorage.getItem('xw_'+k)!=null;}catch(e){return false;}}};
 // 更新紀錄（每次發版在最前面加一筆；文字集中於此，方便日後翻譯）
 const CHANGELOG=[
+ {v:'0.7.8',title:'v0.7.8 更新內容',g:[
+  ['修正與玩法',[
+   '地圖邊界外不再露出多餘的村莊、名牌與地面。',
+   '大地圖改成置中的金框面板，圖例排在旁邊或下方；開大地圖時暫停提示不再凸出畫面。',
+   '離開主角查看別處時按右鍵，畫面不會再被強制拉回主角。',
+   '村莊大門對齊：圍牆接到門柱與哨塔，不再歪斜或留縫。',
+   '山寨寨門兩側、木柵轉角與斜段都補上木柵，不再有缺口。',
+   '山寨與村莊至少相隔 80 格（新手區的青禾村、柳溪村也是）。',
+   '所有村民與村衛都能點選：顯示品質、境界、氣血條與數值；良品以上資質的人才能招攬入門。',
+   '主角或弟子到「煉氣」境界，村民才會恭敬稱「仙長」行禮；之前只是一般鄉親口吻。',
+   '巡邏修士變成真的人物：會攻擊妖獸與山賊；被你或弟子攻擊會整隊反擊（打到剩三成氣血收手），出發村莊的好感會下降；被打倒後 3 分鐘補回。']]]},
  {v:'0.7.7',title:'v0.7.7 更新內容',g:[
   ['修正與畫面',[
    '修正進入遊戲時地面一直閃動、道路邊忽然變成鋸齒格子的問題。',
@@ -76678,17 +76733,27 @@ try{if(typeof XW045==='function'){const _x=XW045;XW045=function(){const o=_x.app
 // UI_NOTICE_CACHE 換新值，玩家第一次開新版會再自動跳一次；部署時 service-worker 的 CACHE 請照部署流程另外對齊。
 (function(){
   // 00:00 建置請與 service-worker CACHE 對齊；23:40 勿掛本檔
-  const UI_NOTICE_CACHE='xianwu-v0.7.7-20261208';
+  const UI_NOTICE_CACHE='xianwu-v0.7.8-20261208';
   const PREF_KEY='lastSeenCache';
   const TXT={
     head:'📯 更新公告',
-    sub:'v0.7.7 更新重點（12/8）',
+    sub:'v0.7.8 更新重點（12/8）',
     close:'知道了',
     x:'關閉',
     reopen:'📯 公告',
     tip:'可在「設定」再次開啟'
   };
   const GROUPS=[
+    ['v0.7.8 修正與玩法',[
+     '地圖邊界外不再露出多餘的村莊、名牌與地面。',
+     '大地圖改成置中的金框面板，圖例排在旁邊或下方；開大地圖時暫停提示不再凸出畫面。',
+     '離開主角查看別處時按右鍵，畫面不會再被強制拉回主角。',
+     '村莊大門對齊：圍牆接到門柱與哨塔，不再歪斜或留縫。',
+     '山寨寨門兩側、木柵轉角與斜段都補上木柵，不再有缺口。',
+     '山寨與村莊至少相隔 80 格（新手區的青禾村、柳溪村也是）。',
+     '所有村民與村衛都能點選：顯示品質、境界、氣血條與數值；良品以上資質的人才能招攬入門。',
+     '主角或弟子到「煉氣」境界，村民才會恭敬稱「仙長」行禮；之前只是一般鄉親口吻。',
+     '巡邏修士變成真的人物：會攻擊妖獸與山賊；被你或弟子攻擊會整隊反擊（打到剩三成氣血收手），出發村莊的好感會下降；被打倒後 3 分鐘補回。']],
     ['v0.7.7 修正',[
      '進入遊戲時地面不再閃動（道路邊不會忽然變成鋸齒格子）。',
      '村莊圍牆在新畫風下重新對齊：各等級木欄、木樁、石牆、白牆都接成筆直連續的牆。',
@@ -108938,7 +109003,10 @@ const XW_FAR_FOE=10;
   }catch(err){console.warn(err);}
   const r=_rc.apply(this,arguments);
   // #15 對主角下右鍵指令（移動、攻擊、採集…）後鏡頭重新平滑跟隨主角
-  try{const p=player();if(p&&!p.dead&&!S.interior&&!buildMode&&commandUnits().includes(p)){cam.follow=true;cam.pan=0;}}catch(e){}
+  // 2026-12-08 RCAM1：使用者「離開主角畫面時點右鍵畫面會被強制招回」→ 只有主角本來就在畫面內時才恢復跟隨；鏡頭移到別處時右鍵不拉回
+  try{const p=player();if(p&&!p.dead&&!S.interior&&!buildMode&&commandUnits().includes(p)){
+    let onScr=true;try{onScr=worldToScreenCheck(iso(p.x,p.y));}catch(e0){}
+    if(cam.follow||onScr){cam.follow=true;cam.pan=0;}}}catch(e){}
   if(foe){
     for(const u of team){if(u.inside)exitBuilding(u);setTask(u,{type:'attack',eid:foe.id,man:1,pack:xwAttackPack(foe,u),ax:foe.x,ay:foe.y});u.path=[];}
     toast(`出戰弟子 ${team.length} 人一同迎敵`);
@@ -116978,6 +117046,98 @@ setTimeout(()=>{try{window.XW=window.XW||{};XW.dun={DUN:DUN,store:dunStore,kinds
   try{if(window.XW){XW.setMMBig=setMMBig;XW.mapFit=fit;}}catch(e){}
 })();
 
+// 2026-12-08 BMAP1：大地圖版面（使用者：「打開地圖的展示不好看」「使用地圖時暫停出現凸出暫停畫面的提示框」）
+// 原本：地圖框、縮放列（＋－置中）、關閉鈕、圖例、底部「關閉大地圖」各自定位，散在畫面上，後面的遊戲畫面也沒暗下來。
+// 改成一個置中的面板：上方一列＝標題「大地圖」＋縮放列＋關閉鈕，中間地圖，下方圖例（寬度跟地圖一樣）；背後整片壓暗。
+// 底部「關閉大地圖」鈕收起（關閉鈕、Esc、再按 M 都能關）。打開暫停選單時先把大地圖關掉，不會有按鈕凸到暫停畫面上。
+// 不改地圖內容與操作。?bmap1=0 關閉。
+(function(){
+  let on=true;try{if(new URLSearchParams(location.search).get('bmap1')==='0')on=false;}catch(e){}
+  if(!on||typeof mm==='undefined'||!mm||typeof setMMBig!=='function')return;
+  const st=document.createElement('style');
+  st.textContent='#bm1-back{position:fixed;inset:0;background:rgba(6,8,10,.74);z-index:14;display:none}'
+    +'#bm1-frame{position:fixed;z-index:15;display:none;background:linear-gradient(#241c12,#17120c);border:2px solid #c9a35a;border-radius:12px;box-shadow:0 10px 40px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,230,170,.12)}'
+    +'#bm1-title{position:absolute;left:16px;top:9px;color:#f3d9a0;font-weight:bold;font-size:17px;letter-spacing:4px;text-shadow:0 1px 2px #000;pointer-events:none}'
+    +'body.bm1 #mmclose{display:none!important}'
+    +'body.bm1 #mmtools{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}'
+    +'body.bm1 #mmlegend{background:transparent!important;border:0!important;border-top:1px solid rgba(201,163,90,.45)!important;border-radius:0!important;padding:6px 4px 0!important}'
+    +'body.bm1 #minimap.big{z-index:16!important;border:1px solid rgba(201,163,90,.7)!important;border-radius:6px!important;box-shadow:none!important}'
+    +'body.bm1.bm1side #mmlegend{border-top:0!important;border-left:1px solid rgba(201,163,90,.45)!important;padding:2px 0 0 8px!important;justify-content:flex-start!important;font-size:11px!important;gap:1px 10px!important}'
+    +'body.bm1.bm1narrow #bm1-title{display:none}'
+    +'body.bm1side #mmlegend span{white-space:normal!important}'
+    +'body.bm1 #xw47-thr{display:none!important}';
+  document.head.appendChild(st);
+  const back=document.createElement('div');back.id='bm1-back';
+  const frame=document.createElement('div');frame.id='bm1-frame';frame.innerHTML='<div id="bm1-title">大地圖</div>';
+  // 地圖畫布在 #root 裡（#root 自成一個疊放層），背景和面板要放在同一層，才能排在畫布下面
+  {const host=mm.parentElement||document.body;host.insertBefore(back,mm);host.insertBefore(frame,mm);}
+  back.addEventListener('pointerdown',function(ev){ev.preventDefault();try{setMMBig(false);}catch(e){}});
+  const BM={err:0,n:0};let busy=false,timer=0;
+  const $=id=>document.getElementById(id);
+  const vis=el=>el&&el.style.display!=='none'&&getComputedStyle(el).display!=='none';
+  function off(){
+    document.body.classList.remove('bm1');back.style.display='none';frame.style.display='none';
+    if(timer){clearInterval(timer);timer=0;}
+    const leg=$('mmlegend');if(leg){leg.style.removeProperty('width');leg.style.removeProperty('right');}mm.style.removeProperty('left');document.body.classList.remove('bm1side','bm1narrow');{const x=$('g78-mmx');if(x){x.style.removeProperty('left');x.style.removeProperty('top');}}
+  }
+  function layout(){
+    if(busy)return;busy=true;
+    try{
+      if(!(typeof mmBig!=='undefined'&&mmBig)){off();return;}
+      document.body.classList.add('bm1');back.style.display='block';frame.style.display='block';
+      const tools=$('mmtools'),x=$('g78-mmx'),leg=$('mmlegend'),asp=220/116;
+      const vw=innerWidth,vh=innerHeight,pad=vh<500?6:12,head=vh<500?40:44;
+      // 矮螢幕（手機橫向）：圖例放地圖右邊一欄；其他：圖例在地圖下方
+      const side=vis(leg)&&vh<560&&vw>vh*1.3,sideW=side?Math.min(220,Math.round(vw*0.26)):0;
+      document.body.classList.toggle('bm1side',side);
+      let w,lh=0;
+      if(side){
+        leg.style.setProperty('width',sideW+'px','important');leg.style.right='auto';
+        w=Math.max(200,Math.min(900,(vh-2*pad-head-14)*asp,vw-2*pad-24-sideW-14));
+      }else{
+        // 寬度先取上限，量圖例在這個寬度下的高度，再依可用高度回推寬度（兩輪就穩）
+        w=Math.min(900,vw-2*pad-24);
+        for(let k=0;k<2;k++){
+          lh=0;if(vis(leg)){leg.style.setProperty('width',Math.floor(w)+'px','important');leg.style.right='auto';lh=leg.offsetHeight+8;}
+          w=Math.max(200,Math.min(w,(vh-2*pad-16-head-lh-10)*asp,vw-2*pad-24));
+        }
+        lh=0;if(vis(leg)){leg.style.setProperty('width',Math.floor(w)+'px','important');lh=leg.offsetHeight+8;}
+      }
+      document.body.classList.toggle('bm1narrow',w+sideW<520);
+      const h=w/asp,total=head+h+lh+10,top0=Math.max(pad,Math.round((vh-total)/2));
+      const mapTop=top0+head,left0=Math.round((vw-(w+(side?sideW+14:0)))/2);
+      mm.style.setProperty('width',Math.floor(w)+'px','important');
+      mm.style.setProperty('top',Math.round(mapTop+h/2)+'px','important');
+      mm.style.setProperty('left',Math.round(left0+w/2)+'px','important');
+      let ch=false;try{ch=typeof xwMmSyncSize==='function'&&xwMmSyncSize();}catch(e){}
+      if(ch){try{if(typeof xwMmClamp==='function')xwMmClamp();}catch(e){}try{drawMinimap();}catch(e){}}
+      const r=mm.getBoundingClientRect();
+      if(tools&&vis(tools)){tools.style.left=Math.round(r.right-tools.offsetWidth-52)+'px';tools.style.top=Math.round(r.top-head+Math.max(0,(head-6-tools.offsetHeight)/2))+'px';tools.style.zIndex=17;}
+      if(x){x.style.setProperty('left',Math.round(r.right-38)+'px','important');x.style.setProperty('top',Math.round(r.top-head+2)+'px','important');x.style.zIndex=18;}
+      if(leg&&vis(leg)){
+        if(side){leg.style.left=Math.round(r.right+12)+'px';leg.style.top=Math.round(r.top)+'px';}
+        else{leg.style.left=Math.round(r.left)+'px';leg.style.top=Math.round(r.bottom+6)+'px';}
+        leg.style.bottom='auto';leg.style.zIndex=17;}
+      const fr=side?(r.right+12+sideW):r.right;
+      if(side&&tools&&vis(tools))tools.style.left=Math.round(fr-tools.offsetWidth-52)+'px';
+      if(side&&x)x.style.setProperty('left',Math.round(fr-38)+'px','important');
+      frame.style.left=Math.round(r.left-12)+'px';frame.style.top=Math.round(r.top-head-4)+'px';
+      frame.style.width=Math.round(fr-r.left+24)+'px';frame.style.height=Math.round(head+4+r.height+lh+14)+'px';
+      BM.n++;
+    }catch(e){BM.err++;}finally{busy=false;}
+  }
+  const _s=setMMBig;
+  setMMBig=function(o){const r=_s.apply(this,arguments);try{if(!o)off();else{layout();setTimeout(layout,0);setTimeout(layout,60);if(!timer)timer=setInterval(layout,400);}}catch(e){BM.err++;}return r;};
+  for(const k in _s)if(Object.prototype.hasOwnProperty.call(_s,k))setMMBig[k]=_s[k];
+  setMMBig._bm1=1;
+  // 其他模組（縮放、圖例更新）重新擺位置後，再套一次本版面
+  if(typeof xwMmPlaceTools==='function'){const _p=xwMmPlaceTools;xwMmPlaceTools=function(){const r=_p.apply(this,arguments);try{if(mmBig&&!busy)setTimeout(layout,0);}catch(e){}return r;};}
+  addEventListener('resize',()=>{try{if(mmBig)setTimeout(layout,40);}catch(e){}});
+  // 暫停選單打開時先關大地圖
+  if(typeof openPause==='function'){const _o=openPause;openPause=function(v){try{const willOpen=(v==null)?!(typeof V47!=='undefined'&&V47.pause):!!v;if(willOpen&&typeof mmBig!=='undefined'&&mmBig)setMMBig(false);}catch(e){}return _o.apply(this,arguments);};
+    for(const k in _o)if(Object.prototype.hasOwnProperty.call(_o,k))openPause[k]=_o[k];}
+  try{if(window.XW){XW.setMMBig=setMMBig;XW.bmap1=BM;}}catch(e){}
+})();
 // 2026-12-08 VWALL1：村莊圍牆像帝國時代那樣「方正、筆直、只留一個門」（使用者：現在一直都是歪斜）
 // 1) 一村一門：vsGatePlan 原本每個「朝路」的邊都開門（常見 2～3 個門）→ 每村只留一個門。
 //    選門順序：門外道路最多的那一邊 → 同分時取畫面前方（南、東、西、北）。選過就記在村上（v._g1），
@@ -117200,6 +117360,22 @@ setTimeout(()=>{try{window.XW=window.XW||{};XW.dun={DUN:DUN,store:dunStore,kinds
       if(s&&s.type==='vwall'){
         if(s.dead)return;
         try{if(drawWall(s)){VW1.drawn++;return;}}catch(e){VW1.err++;VW1.last=String(e&&e.message||e).slice(0,120);}
+      }
+      // 2026-12-08 VWALL3：門兩側的哨站（2×2）佔掉牆線上的格子，但哨站圖只有一根細高腳架，牆在那裡斷開、門看起來沒接上。
+      //   哨站壓在牆線上的那幾格先補畫同一條牆，再畫哨站，門柱就跟兩邊的牆連起來。
+      if(s&&s.type==='wtower'&&!s.dead&&s.vid!=null&&s._wx!=null){
+        try{
+          const v=vilOf(s.vid);
+          if(v&&v._wx!=null){
+            let H=0;try{H=(typeof wtGateHalf==='function')?wtGateHalf(v):wtHalfOf(v);}catch(e){}
+            const oI=(s._wx|0)-(s.i|0),oJ=(s._wy|0)-(s.j|0),z=s.s||2;
+            if(H>0)for(let b=0;b<z;b++)for(let a=0;a<z;a++){
+              const wx=(s._wx|0)+a,wy=(s._wy|0)+b,dx=wx-(v._wx|0),dy=wy-(v._wy|0);
+              if(Math.max(Math.abs(dx),Math.abs(dy))!==H)continue;
+              drawWall({type:'vwall',vid:s.vid,i:wx-oI,j:wy-oJ,_wx:wx,_wy:wy,s:1});
+            }
+          }
+        }catch(e){VW1.err++;VW1.last='tw:'+String(e&&e.message||e).slice(0,100);}
       }
       return _ds.apply(this,arguments);
     };
@@ -117481,7 +117657,7 @@ setTimeout(()=>{try{window.XW=window.XW||{};XW.dun={DUN:DUN,store:dunStore,kinds
   if(!on||typeof mapChunkSettleLayoutV2!=='function')return;
   // 2026-12-08 使用者：村莊數量減少 3 倍 → 每板塊 40 → 13（含大村；中州含經典兩村）。只影響新局。
   try{if(typeof SETTLE2!=='undefined'&&SETTLE2&&SETTLE2.vilPerBlock===40)SETTLE2.vilPerBlock=13;}catch(e){}
-  const RS={snap:70,snapMax:90,ring:20,step:2,gap:36,H0:17,campFar:50,phase:'',err:0,last:'',stat:null};
+  const RS={snap:70,snapMax:90,ring:20,step:2,gap:36,H0:17,campFar:80,/* 2026-12-08 使用者：山寨離村莊至少 80 格（原 50） */ phase:'',err:0,last:'',stat:null};
   // 1) 只在搬村這段期間，官道不避小村
   if(typeof rnetAvoid==='function'){
     const _ra=rnetAvoid;
@@ -117542,7 +117718,7 @@ setTimeout(()=>{try{window.XW=window.XW||{};XW.dun={DUN:DUN,store:dunStore,kinds
         for(const c of lay.cities||[])if(Math.max(Math.abs(x-c.wx),Math.abs(y-c.wy))<=45+H0+10)return no('city');
         for(const q of mounts)if(Math.hypot(x-q.cx,y-q.cy)<(q.r||20)+10+H0)return no('mount');
         if(Math.hypot(x-Dst.x,y-Dst.y)<72+H0)return no('classic');
-        for(const c of classicCamps)if(Math.hypot(x-c.wx,y-c.wy)<RS.campFar)return no('ccamp');
+        for(const c of classicCamps)if(Math.hypot(x-c.wx,y-c.wy)<RS.campFar+4)return no('ccamp');
         for(const q of placed)if(Math.hypot(x-q.x,y-q.y)<RS.gap)return no('gap');
         return true;
       };
@@ -117593,7 +117769,7 @@ setTimeout(()=>{try{window.XW=window.XW||{};XW.dun={DUN:DUN,store:dunStore,kinds
       let kept=0,moved2=0;
       for(const v of rest){
         kept++;
-        const bad=(x,y)=>{if(x<b.x0+H0+4||y<b.y0+H0+4||x>=b.x1-H0-4||y>=b.y1-H0-4)return true;if(D[(y-b.y0)*b.w+(x-b.x0)]<=RS.ring)return true;for(const q of placed)if(Math.hypot(x-q.x,y-q.y)<RS.gap)return true;return false;};
+        const bad=(x,y)=>{if(x<b.x0+H0+4||y<b.y0+H0+4||x>=b.x1-H0-4||y>=b.y1-H0-4)return true;if(D[(y-b.y0)*b.w+(x-b.x0)]<=RS.ring)return true;for(const q of placed)if(Math.hypot(x-q.x,y-q.y)<RS.gap)return true;for(const c of classicCamps)if(Math.hypot(x-c.wx,y-c.wy)<RS.campFar+4)return true;/* CAMP80 */return false;};
         if(!bad(v.wx,v.wy)){placed.push({x:v.wx,y:v.wy});continue;}
         let best=null;
         for(let r=6;r<=120&&!best;r+=4)for(let k=0;k<20&&!best;k++){
@@ -117608,6 +117784,9 @@ setTimeout(()=>{try{window.XW=window.XW||{};XW.dun={DUN:DUN,store:dunStore,kinds
     }
     // 山寨：離（搬過的）村 ≥50、木柵外緣離官道 ≥4 格、不與別寨疊；不合就往外找乾地搬（同 FIX-1204 的規則再加上「不壓路」）
     const vilPts=[];for(const k in lay.blocks||{}){const B=lay.blocks[k];if(B.vil)vilPts.push(B.vil);for(const v of B.vils||[])vilPts.push(v);}for(const v of lay.midVils||[])vilPts.push(v);
+    // CAMP80：經典青禾村／柳溪村也算（開局時可能還沒進 S.villages：用 ANCH 相對起點推算）
+    if(fixed.length)for(const q of fixed)vilPts.push({wx:q.x,wy:q.y});
+    else try{if(ANCH&&ANCH.start)for(const k of ['qinghe','liuxi'])if(ANCH[k])vilPts.push({wx:Dst.x+ANCH[k].x-ANCH.start.x,wy:Dst.y+ANCH[k].y-ANCH.start.y});}catch(e){}
     const roadFar=(x,y,R)=>{const blk=mapChunkAtWorld(x,y,C.world,C.grid);if(!blk)return false;const d=Ds[blk.bx+','+blk.by];if(!d)return true;const b=d.b;if(x<b.x0||y<b.y0||x>=b.x1||y>=b.y1)return false;return d.D[(y-b.y0)*b.w+(x-b.x0)]>R+4;};
     const campBad=(cp,x,y)=>{const R=Math.ceil(mapChunkCampOuterR(cp));
       for(const v of vilPts)if(Math.hypot(x-v.wx,y-v.wy)<RS.campFar)return true;
@@ -118290,7 +118469,10 @@ const AI120=(function(){
 
   // ================= 村民 V01–V18 =================
   const V_LINES={friendly:['仙長好！','仙長又來啦','多謝仙長照應'],neutral:['……','外鄉人？','看什麼看'],hostile:['哼！','快走開','別來我們村'],chat:['今年收成不錯','聽說山裡又鬧妖了','東村那家生了個小子','最近山賊少了些','王大娘的雞又跑了'],
-    cheer:['好！','厲害！','仙長威武！'],shop:['客官看看！','新鮮的貨！','便宜賣啦！']};
+    cheer:['好！','厲害！','仙長威武！'],shop:['客官看看！','新鮮的貨！','便宜賣啦！'],
+    // GREET1（2026-12-08 使用者）：對方（主角或弟子）境界到「煉氣」才尊稱仙長、恭敬問候；未到煉氣只是一般鄉親口吻
+    plain:['喲，來啦','小兄弟好','吃過了沒？','今天天氣不錯'],cheerPlain:['好！','厲害！','打得好！'],kidPlain:'大哥哥帶我玩！'};
+  const GR1_LQ=4,gr1Respect=u=>!!u&&(u.realm|0)>=GR1_LQ; // 4＝煉氣（REALMS 索引）
   function vAge(n){const h=hash(n.id);return h<150?'kid':h<300?'old':'adult';}
   function vFlee(n,e,msg,id){const a=Math.atan2(n.y-e.y,n.x-e.x);const T=TUNE.v60||{};const D=T.fleeD||K.fleeD;
     for(const da of [0,0.6,-0.6,1.2,-1.2]){const tx=n.x+Math.cos(a+da)*D,ty=n.y+Math.sin(a+da)*D;if(okTile(n,tx,ty)){n._a12f={x:tx,y:ty,t:(S.time||0)+4};pathTo(n,tx,ty);say(n,msg,'#ffd0a0',4);hit(id);return true;}}return false;}
@@ -118353,9 +118535,14 @@ const AI120=(function(){
     if(ON('V09')&&v._a12shop===n.id){const c=freeAt(n,v.x+1.2,v.y+1.2);if(c&&dist(n.x,n.y,c.x,c.y)>1){go(n,dt,c.x,c.y,0.8);return true;}stand(n);ico(n,'🏮',1);if(d<5){faceTo(n,p.x,p.y);if(n._a12sT==null||(S.time||0)-n._a12sT>12){say(n,pickS(V_LINES.shop),'#ffe9a8',12);hit('V09');}}return true;}
     // V16 小孩跟玩家
     if(ON('V16')&&vAge(n)==='kid'){if(n._a12fo){if((S.time||0)>n._a12fo||dist(p.x,p.y,v.x,v.y)>vR(v)+8||d>10){n._a12fo=0;n._a12foCd=(S.time||0)+40;n.path=[];return false;}if(d>1.6)go(n,dt,p.x-0.8,p.y-0.8,1.2,1.3);else stand(n);ico(n,'❓',1);return true;}
-      if(d<4&&!(n._a12foCd>(S.time||0))&&!n._a12r){n._a12fo=(S.time||0)+10;hit('V16');say(n,'仙長帶我玩！','#ffe9a8',20);return true;}}
+      if(d<4&&!(n._a12foCd>(S.time||0))&&!n._a12r){n._a12fo=(S.time||0)+10;hit('V16');say(n,gr1Respect(p)?'仙長帶我玩！':V_LINES.kidPlain,'#ffe9a8',20);return true;}}
     // V13 問候
-    if(ON('V13')&&d<3&&!(n._a12gr>(S.time||0))){n._a12gr=(S.time||0)+30;const st=vStatus(v);faceTo(n,p.x,p.y);say(n,pickS(V_LINES[st]||V_LINES.neutral),st==='hostile'?'#ffb0a0':'#e8f0ff',0);hit('V13');}
+    if(ON('V13')&&!(n._a12gr>(S.time||0))){
+      // GREET1：問候 3 格內的主角或弟子（弟子也算）；友好村見到煉氣以上才恭敬行禮稱「仙長」
+      let tg=d<3?p:null;if(!tg){try{for(const u of S.units){if(!u||u.dead||u.inside||u.kind!=='disciple')continue;if(dist(u.x,u.y,n.x,n.y)<3){tg=u;break;}}}catch(e){}}
+      if(tg){n._a12gr=(S.time||0)+30;const st=vStatus(v);faceTo(n,tg.x,tg.y);const rs=gr1Respect(tg);
+        const L=st==='friendly'?(rs?V_LINES.friendly:V_LINES.plain):(V_LINES[st]||V_LINES.neutral);
+        if(st==='friendly'&&rs)n.anim=0.3;say(n,pickS(L),st==='hostile'?'#ffb0a0':(st==='friendly'&&rs?'#ffe9a8':'#e8f0ff'),0);hit('V13');}}
     return false;}
   function vilTick(n,v,dt){
     if(v._a12shop==null||!S.npcs.some(o=>o.id===v._a12shop&&!o.xnDown)){let b=null;for(const o of S.npcs)if(o&&!o.guard&&!o.xnDown&&o.vid===v.id&&vAge(o)==='adult'&&(!b||o.id<b.id))b=o;v._a12shop=b?b.id:-1;}
@@ -118364,13 +118551,13 @@ const AI120=(function(){
     if(n._a12r&&n._a12r.k==='hide')return vilRoutine(n,v,dt);
     if(vilSocial(n,v,dt))return true;
     if(n._a12r)return vilRoutine(n,v,dt);
-    if(n._a12cheer){const p=PL();if(p&&(S.time||0)<n._a12cheer){const g=go(n,dt,p.x+(hash(n.id)%3-1)*1.5,p.y+2,2.2);if(g!==0){stand(n);faceTo(n,p.x,p.y);if(rnd()<dt*0.6)say(n,pickS(V_LINES.cheer),'#ffe9a8',2);}return true;}n._a12cheer=0;}
+    if(n._a12cheer){const p=PL();if(p&&(S.time||0)<n._a12cheer){const g=go(n,dt,p.x+(hash(n.id)%3-1)*1.5,p.y+2,2.2);if(g!==0){stand(n);faceTo(n,p.x,p.y);if(rnd()<dt*0.6)say(n,pickS(gr1Respect(p)?V_LINES.cheer:V_LINES.cheerPlain),'#ffe9a8',2);}return true;}n._a12cheer=0;}
     n._a12wt=(n._a12wt==null?rnd()*3:n._a12wt)-dt;
     if(n._a12wt<=0&&(!n.path||!n.path.length)){n._a12wt=2+rnd()*4;const k=vilChoose(n,v);if(k&&vilStart(n,v,k))return vilRoutine(n,v,dt);}
     return false;}
 
   // ================= 村衛 G01–G14 =================
-  const G_LINES={friendly:['仙長請！','仙長辛苦'],hostile:['站住！','不准進村！'],alarm:['敵襲！','有敵人！鳴鑼！']};
+  const G_LINES={friendly:['仙長請！','仙長辛苦'],friendlyPlain:['請進','辛苦了'],hostile:['站住！','不准進村！'],alarm:['敵襲！','有敵人！鳴鑼！']};
   function gCaptain(v){if(v._a12capT!=null&&(S.time||0)-v._a12capT<5)return v._a12cap;v._a12capT=S.time||0;let b=null;for(const g of S.npcs)if(g&&g.guard&&!g.xnDown&&g.vid===v.id&&(!b||(g.realm||0)>(b.realm||0)||((g.realm||0)===(b.realm||0)&&g.id<b.id)))b=g;v._a12cap=b?b.id:null;return v._a12cap;}
   function guardTick(n,v,dt,inner,self,args){const now=S.time||0,T=TUNE.v60||{};
     n._a12dm=1;
@@ -118397,7 +118584,7 @@ const AI120=(function(){
     n._a12gT=null;
     // G10 盤查／敬禮
     const p=PL();if(ON('G10')&&p&&!p.dead&&dist(n.x,n.y,p.x,p.y)<3){const st=vStatus(v);if(st==='hostile'){const a=Math.atan2(p.y-v.y,p.x-v.x),tx=v.x+Math.cos(a)*(dist(p.x,p.y,v.x,v.y)-1.2),ty=v.y+Math.sin(a)*(dist(p.x,p.y,v.x,v.y)-1.2);go(n,dt,tx,ty,0.6,1.2);faceTo(n,p.x,p.y);say(n,pickS(G_LINES.hostile),'#ffb0a0',10);hit('G10');moveEntity(n,dt);return true;}
-      if(st==='friendly'&&!(n._a12salT>now)){n._a12salT=now+60;faceTo(n,p.x,p.y);say(n,pickS(G_LINES.friendly),'#cfe8ff',0);n.anim=0.25;hit('G10');}}
+      if(st==='friendly'&&!(n._a12salT>now)){n._a12salT=now+60;faceTo(n,p.x,p.y);const rs=(p.realm|0)>=4;say(n,pickS(rs?G_LINES.friendly:G_LINES.friendlyPlain),'#cfe8ff',0);if(rs)n.anim=0.25;hit('G10');}}
     // 日常：白天站崗（原本 y193 輪站＝G01）或沿牆巡邏；夜裡守門或提燈巡
     const R=vR(v)+1,idx=(v.guards||[]).findIndex(r=>r.name===n.name),k=idx<0?n.id%5:idx;
     if(!n._a12pt||now>n._a12pt.t){const nt=night();let m='G01';if(nt)m=(k%2===0&&ON('G03'))?'G03':ON('G12')?'G12':'G01';else m=(k%3===1&&ON('G02'))?'G02':'G01';n._a12pt={m,t:now+40+rnd()*20,w:(k*3)%12};if(m!=='G01')hit(m);}
@@ -118785,6 +118972,158 @@ const AI120=(function(){
   A.offF=id=>{A.off[id]=1;};A.onF=id=>{delete A.off[id];};
   try{window.XW=window.XW||{};XW.ai120={_setMount:(lx,ly,R)=>{A._mOv=lx==null?null:{x:lx+((MAP_CHUNK&&MAP_CHUNK.originI)|0),y:ly+((MAP_CHUNK&&MAP_CHUNK.originJ)|0),R:R||8};},_mount:()=>{const m=aiMount();return m&&Object.assign(mountLocal(m),{wx:m.x,wy:m.y});},_mSt:()=>mSt(),_mkD:(x,y,r)=>{const d=makeDisciple(x,y,0);d.realm=r|0;S.units.push(d);return d;},_mkW:(x,y)=>{const w=makeWanderer(makeDisciple(x,y,0),x,y);S.wand.push(w);return w;},_dmg:(s,e,a)=>dmgEnemy(s,e,a),_mk:(t,x,y,o)=>{const e=makeEnemy(t,x,y,o);S.enemies.push(e);return e;},_night:()=>night(),st:A.st,off:A.offF,on:A.onF,list:A.list,K:K,all:v=>{A.on=!!v;},_A:A};}catch(e){}
   return A;
+})();
+// ================== 2026-12-08 VNPC1：村民、村衛都可點選（使用者：「大部分的村民與村衛無法點選，也沒有血條、品質、數值、招募等的選項」）==================
+// 原本只有 gen3 大村的村民能點（_g3rVilOn 要 gen3World()），村衛一律不能點、面板沒有數值。
+// 這裡：所有村的村民與村衛都能點；第一次點到時依體質擲出一份資料（體質＝品質、悟性、仙緣、氣運、氣血、攻擊），存在該 NPC 上；
+// 面板顯示品質、境界、氣血條與數值；招攬沿用原本的擲骰對話框與出價（村莊需「友好」），
+// 使用者 2026-12-08：只有「有資質的人」能招攬 → 資質品階「凡品」以外（良品以上）才可招攬。?vnpc1=0 關閉
+const VNPC1=(function(){
+  const T={on:true,aptMin:1,err:0,last:''};
+  try{if(new URLSearchParams(location.search).get('vnpc1')==='0')T.on=false;}catch(e){}
+  if(!T.on)return T;
+  const isVN=o=>!!(o&&S.npcs&&S.npcs.includes(o)&&o.vid!=null);
+  function prof(n){
+    if(!n||n._vp)return n;
+    try{
+      if(typeof xnfInit==='function')xnfInit(n);
+      const bi=n.guard&&n.body!=null?n.body:rollBody4(null,1);
+      const d=makeDisciple(n.x,n.y,bi);
+      n.body=bi;for(const k of ['wu','xy','luck','loyal','person','gat'])if(n[k]==null)n[k]=d[k];
+      if(n.realm==null)n.realm=0;
+      if(!n.name||n.name==='村衛'){n._nm0=n.name;try{n.name=randName();}catch(e){}}
+      if(n.atk==null)n.atk=n.guard?+(d.atk*1.2).toFixed(1):+(d.atk*0.6).toFixed(1);
+      if(!n.guard){const mh=Math.max(n.maxhp||0,Math.round(d.maxhp*0.6));const f=n.maxhp?n.hp/n.maxhp:1;n.maxhp=mh;n.hp=Math.max(1,Math.round(mh*f));}
+      n._vp=1;
+    }catch(e){T.err++;T.last='prof:'+(e&&e.message||e);}
+    return n;
+  }
+  function apt(n){try{return xnGrade(prof(n))>=T.aptMin;}catch(e){return false;}}
+  T.prof=prof;T.apt=apt;
+  // 1) 所有村的村民＋村衛都能點
+  try{_g3rVilOn=function(){try{return !!RECRUIT_HOOK.vil;}catch(e){return false;}};}catch(e){T.err++;T.last='vilOn:'+e.message;}
+  try{_g3rVils=function(){return (S.npcs||[]).filter(n=>n&&n.vid!=null&&!n.xnDown);};}catch(e){T.err++;T.last='vils:'+e.message;}
+  // 2) 村衛也算「村民」類（用同一個面板與招攬流程）
+  {const _rk=recruitKind;recruitKind=function(o){if(isVN(o))return 'vil';return _rk.apply(this,arguments);};}
+  // 3) 沒資質（凡品）不能招攬
+  {const _rc=recruitCheck;recruitCheck=function(o){const r=_rc.apply(this,arguments);
+    try{if(r&&r.ok&&isVN(o)&&!apt(o)){const nm=xnGradeName(o);return {ok:false,code:'apt',why:`「${o.name}」資質${nm}，不是修行的料，無法招攬（需良品以上）`,d:r.d};}}catch(e){}
+    return r;};}
+  // 4) 招攬成功：沿用這個人的體質與數值（原本會重擲體質）；村衛離開時從名冊移除
+  {const _rd=recruitDo;recruitDo=function(o){
+    try{if(isVN(o)&&o._vp){const v=vById(o.vid);const i=S.npcs.indexOf(o);if(i>=0)S.npcs.splice(i,1);
+      if(o.guard&&v&&Array.isArray(v.guards)){const k=v.guards.findIndex(g=>g&&(g.name===o.name||g.name===o._nm0));if(k>=0)v.guards.splice(k,1);}
+      const d=makeDisciple(o.x,o.y,o.body);for(const k of ['name','wu','xy','luck','loyal','person','gat'])if(o[k]!=null)d[k]=o[k];
+      if(o.guard&&o.realm)try{applyRealmStats(d,o.realm);}catch(e){}
+      S.units.push(d);try{_g3rAsRecruit(d);}catch(e){}S.stats.recruited=(S.stats.recruited||0)+1;
+      toast(`「${d.name}」離開${v?v.name:'村莊'}，拜入宗門！`);floater(d.x,d.y,'入門！','#ffe27a');selOther=null;selUnits=[d.id];panelKeyCache=null;return d;}}catch(e){T.err++;T.last='do:'+(e&&e.message||e);}
+    return _rd.apply(this,arguments);};}
+  // 5) 面板：品質、境界、氣血條、數值、所屬村、招攬鈕（沒資質就灰掉並寫原因）
+  {const _wp=wandPanel;wandPanel=function(o){
+    try{if(isVN(o)){prof(o);const v=vById(o.vid),st=v?vStatus(v):'neutral',chk=recruitCheck(o),B=BODIES[o.body]||BODIES[0],R=REALMS[o.realm|0]||REALMS[0];
+      const col=st==='friendly'?'#9fd88a':st==='neutral'?'#ffe27a':'#ff8a6a',f=o.maxhp?Math.max(0,o.hp/o.maxhp):1;
+      const role=o.guard?'村衛':'村民',ok=apt(o);
+      return `<h4>${role}・${esc(o.name)}<span class="tag" style="background:${B.col}">${B.n}</span>${xnGradeTag(o)}<span class="dim sm">境界</span><span class="tag" style="background:#9fe8ff">${R.n}</span></h4>`+
+        `<div class="bar" style="height:6px;background:#2a1d10;border:1px solid #5a4828;margin:3px 0"><div id="vn1hp" style="height:100%;width:${Math.round(f*100)}%;background:#e05a4a"></div></div>`+
+        `<div class="pdesc" style="color:#e8dcc0">氣血 <b id="vn1hpt">${Math.ceil(o.hp)}/${o.maxhp}</b>｜攻擊 ${o.atk}｜悟性 ${o.wu}｜仙緣 ${o.xy}｜氣運 ${o.luck}</div>`+
+        `<div class="pdesc g3rbelong" style="color:#cdbb92">所屬：${v?esc(v.name):'不明'}<span class="tag" style="background:${col}">${v?VSTAT_NAME[st]:'不明'}</span>｜關係 ${v?Math.round(v.rel):'—'}</div>`+
+        `<div class="pdesc" style="color:#d8c9a6">${o.guard?'守村的村衛，會迎擊闖進村子的妖獸與山賊。':'村裡的凡人。'}${ok?'有修行資質：村莊「友好」時走到身邊可以招攬入門。':'資質平平，不是修行的料，無法招攬。'}</div>`+
+        `<div class="jobs"><button class="btn pri" data-act="g3rec" ${chk.ok?'':'disabled'} title="${esc(chk.why||'')}">招攬入門</button></div>${chk.ok?'':`<div class="phint">${esc(chk.why)}</div>`}`;}}catch(e){T.err++;T.last='panel:'+(e&&e.message||e);}
+    return _wp.apply(this,arguments);};}
+  {const _pk=panelKey;panelKey=function(){const r=_pk.apply(this,arguments);
+    try{if(selOther&&selOther.k==='w'){const o=wandById(selOther.id);if(isVN(o))return r+'vn'+Math.ceil(o.hp||0)+recruitCheck(o).code;}}catch(e){}return r;};}
+  // 6) 頭上血條：選取中或受傷時顯示
+  {const _dv=drawVillager;drawVillager=function(n){const r=_dv.apply(this,arguments);
+    try{const sel=selOther&&selOther.k==='w'&&selOther.id===n.id;if(sel||(n.maxhp&&n.hp<n.maxhp)){const p=P(n.x,n.y,40);bar(p.x,p.y,28,n.maxhp?n.hp/n.maxhp:1,n.guard?'#7fd0ff':'#9fd88a');}
+      if(sel){ctx.save();ctx.strokeStyle='#ffe27a';ctx.lineWidth=1.5;const b=P(n.x,n.y);ctx.beginPath();ctx.ellipse(b.x,b.y,12,6,0,0,Math.PI*2);ctx.stroke();ctx.restore();}}catch(e){}
+    return r;};}
+  try{window.XW=window.XW||{};XW.vnpc1=T;}catch(e){}
+  return T;
+})();
+
+// ================== 2026-12-08 PAT1：巡邏修士變成真的單位（使用者：「巡邏修士套用村民的村衛，一樣會自動攻擊敵人」）==================
+// 使用者定案：1) 打妖獸和山賊；玩家打他們會反擊，並降低他們出發村莊的友好度。
+// 代為決定的預設（已告知使用者，可改 PAT1.cfg）：被打倒後 180 秒才補回這一隊；不掉落物品（被打倒只是撤走）；
+// 不特別幫玩家打（但玩家旁邊的妖獸、山賊在他們範圍內一樣會打）；商隊護衛不變；反擊時打到對方剩三成氣血就收手（不追殺）。
+// 做法：每支巡邏隊（原本 MAP_CHUNK._pat 的 3 個方塊小人）在玩家附近時換成 3 名真單位（militia 敵人、不帶 camp＝友軍：弟子不會打、他們不鎖定宗門的人），
+// 照原本的巡邏路線走；附近有妖獸／山賊就上前攻擊；被主角或弟子打到就反擊 20 秒、整隊一起上，並扣出發村莊關係。?pat1=0 關閉
+const PAT1=(function(){
+  const C={on:true,aggro:6,leash:14,atkCd:1.3,retSec:20,rel:-10,relCd:20,respawn:180,minRealm:4,mercy:0.3,err:0,last:''};
+  try{if(new URLSearchParams(location.search).get('pat1')==='0')C.on=false;}catch(e){}
+  if(!C.on)return C;
+  const live=new Map(); // key -> [e,e,e]
+  const deadT={};      // key -> S.time 可補回
+  const isP=e=>!!(e&&e._pat1);
+  function homeOf(sl){
+    try{const p=sl.sg.p[0],wx=p[0],wy=p[1];let b=null,bd=1e9;for(const v of S.villages){if(!v||v.type==='bandit'||v._mapPlayerBase||v.destroyed||v._mapCity||v._wx==null)continue;const d=Math.hypot(v._wx-wx,v._wy-wy);if(d<bd){bd=d;b=v;}}return b;}catch(e){return null;}
+  }
+  function slotMap(){const m=new Map();try{for(const sl of mapPatSlots())m.set('p'+sl.id,sl);}catch(e){}return m;}
+  function reg(){try{const D=MAP_CHUNK._sent||(MAP_CHUNK._sent={});const all=[];for(const L of live.values())for(const e of L)all.push(e);D.__pat1=all;}catch(e){}}
+  function spawn(c,sl){
+    const oI=MAP_CHUNK.originI|0,oJ=MAP_CHUNK.originJ|0,v=homeOf(sl);
+    const realm=Math.max(C.minRealm,((typeof mapWild2RealmAt==='function'?mapWild2RealmAt(c.x,c.y):1)|0));
+    const px=-c.dy,py=c.dx,offs=[[0,0,'巡邏領隊'],[-c.dx*1.2+px*0.9,-c.dy*1.2+py*0.9,'巡邏修士'],[-c.dx*1.2-px*0.9,-c.dy*1.2-py*0.9,'巡邏修士']],L=[];
+    offs.forEach((o,k)=>{const e=makeEnemy('militia',0,0,{realm});if(!e)return;
+      e.realm=realm;e._mapChunk=1;e._nameOv=o[2];e._pat1={key:c.key,k,off:[o[0],o[1]],home:v?v.id:null};
+      e._wx=c.x+o[0];e._wy=c.y+o[1];e.x=e._wx-oI;e.y=e._wy-oJ;e.home={x:e.x,y:e.y};e.patrol=null;e.robe='#4a5a72';
+      S.enemies.push(e);L.push(e);});
+    if(L.length)live.set(c.key,L);
+  }
+  function sync(){
+    if(typeof S==='undefined'||!S||!mapChunkActive()||mapChunkInDungeon()||S.interior)return;
+    const now=+S.time||0,vis=new Map();for(const c of (MAP_CHUNK._pat||[]))vis.set(c.key,c);
+    // 清掉已死／離開的
+    for(const [k,L] of live){const al=L.filter(e=>e&&!e.dead&&e.hp>0&&S.enemies.includes(e));
+      if(!al.length){live.delete(k);deadT[k]=now+C.respawn;continue;}
+      const fighting=al.some(e=>e._p1t);
+      if(!vis.has(k)&&!fighting){for(const e of al){const i=S.enemies.indexOf(e);if(i>=0)S.enemies.splice(i,1);}live.delete(k);continue;}
+      live.set(k,al);}
+    if(mapBudgetOk&&!mapBudgetOk()){reg();return;}
+    const sm=slotMap();
+    for(const [k,c] of vis){if(live.has(k)||(deadT[k]&&now<deadT[k]))continue;const sl=sm.get(k);if(sl)spawn(c,sl);}
+    reg();
+  }
+  C.sync=sync;C.live=live;
+  {const _pt=mapPatrolTick;mapPatrolTick=function(){const r=_pt.apply(this,arguments);try{sync();}catch(e){C.err++;C.last='sync:'+(e&&e.message||e);}return r;};}
+  // 有真單位的巡邏隊不再畫舊的方塊小人
+  {const _lv=mapLifeVisible;mapLifeVisible=function(){const a=_lv.apply(this,arguments);try{if(live.size)return a.filter(o=>o.kind!=='pat');}catch(e){}return a;};}
+  // 目標：妖獸（非人形）與山賊（含寨裡的）
+  function foe(o){if(!o||o.dead||!(o.hp>0)||isP(o))return false;if(o.type==='bandit'||o.type==='chief')return true;
+    if(typeof mapFriendlyMob==='function'&&mapFriendlyMob(o))return false;const D=ENEMY[o.type];return !!(D&&!D.human&&o.type!=='yuanshen');}
+  function routePt(e){try{const c=(MAP_CHUNK._pat||[]).find(x=>x.key===e._pat1.key);if(!c)return null;const oI=MAP_CHUNK.originI|0,oJ=MAP_CHUNK.originJ|0;return {x:c.x+e._pat1.off[0]-oI,y:c.y+e._pat1.off[1]-oJ};}catch(x){return null;}}
+  function steer(e,dt,tx,ty,stop,mul){const dx=tx-e.x,dy=ty-e.y,d=Math.hypot(dx,dy);if(d<=stop){e.dvx=e.dvy=0;return true;}const sp=(e.speed||2.5)*(mul||1);e.dvx=dx/d*sp;e.dvy=dy/d*sp;faceTo(e,tx,ty);return false;}
+  function tick(e,dt){
+    const now=+S.time||0;e.target=null;
+    if(e.stun>0){e.stun-=dt;e.dvx=e.dvy=0;moveEntity(e,dt);return;}
+    if(e.cd>0)e.cd-=dt;if(e.anim>0)e.anim=Math.max(0,e.anim-dt);
+    let tgt=null,isU=false;
+    if(e._p1t&&now<e._p1t.t){const u=unitById(e._p1t.id);
+      // 留手（預設）：對方氣血掉到三成以下就收手，整隊停止反擊（只是教訓，不追殺）
+      if(u&&!u.dead&&u.maxhp&&u.hp<u.maxhp*C.mercy){for(const o of (live.get(e._pat1.key)||[e]))if(o)o._p1t=null;try{floater(e.x,e.y-1.2,'看在同道份上，饒你這次','#cfe8ff');}catch(x){}}
+      else if(u&&!u.dead&&!u.inside&&dist(u.x,u.y,e.x,e.y)<C.leash+6){tgt=u;isU=true;}else e._p1t=null;}
+    else if(e._p1t){e._p1t=null;try{floater(e.x,e.y-1.2,'哼，下不為例','#cfe8ff');}catch(x){}}
+    const rp=routePt(e)||e.home;
+    if(!tgt){let bd=C.aggro;for(const o of S.enemies){if(!foe(o))continue;const d=dist(o.x,o.y,e.x,e.y);if(d<bd&&(!rp||dist(o.x,o.y,rp.x,rp.y)<C.leash)){bd=d;tgt=o;}}}
+    if(tgt){const reach=(e.r||0.27)+(tgt.r||0.3)+0.45;
+      if(steer(e,dt,tgt.x,tgt.y,reach,1.15)){faceTo(e,tgt.x,tgt.y);if(e.cd<=0){e.cd=C.atkCd;e.anim=0.25;const amt=e.atk*(0.8+Math.random()*0.4);
+        try{if(isU)dmgUnit(e,tgt,amt);else dmgEnemy(e,tgt,amt,'#cfe8ff');}catch(x){C.err++;C.last='hit:'+(x&&x.message||x);}}}}
+    else if(rp){steer(e,dt,rp.x,rp.y,0.35,dist(rp.x,rp.y,e.x,e.y)>3?1.3:1);}
+    else{e.dvx=e.dvy=0;}
+    moveEntity(e,dt);
+    try{e._wx=(MAP_CHUNK.originI|0)+e.x;e._wy=(MAP_CHUNK.originJ|0)+e.y;}catch(x){}
+  }
+  {const _ue=updateEnemy;updateEnemy=function(e,dt,ct){if(isP(e)&&!e.dead&&!S.dg){try{tick(e,dt||0.05);}catch(x){C.err++;C.last='tick:'+(x&&x.message||x);}return;}return _ue.apply(this,arguments);};}
+  // 被主角／弟子打：整隊反擊 20 秒，出發村莊關係下降
+  function provoke(e,src){const now=+S.time||0,L=live.get(e._pat1.key)||[e];const fresh=!(e._p1t&&now<e._p1t.t);
+    for(const o of L)if(o&&!o.dead)o._p1t={id:src.id,t:now+C.retSec};
+    if(fresh){try{floater(e.x,e.y-1.2,'大膽！竟敢襲擊巡邏修士！','#ffb0a0');}catch(x){}
+      const v=e._pat1.home!=null?vById(e._pat1.home):null;
+      if(v&&!(v._p1relT>now-C.relCd)){v._p1relT=now;try{setRel(v,C.rel);}catch(x){v.rel=Math.max(-100,(+v.rel||0)+C.rel);}try{floater(src.x,src.y-0.8,v.name+' 關係 '+C.rel,'#ffb0a0');}catch(x){}}}}
+  {const _de=dmgEnemy;dmgEnemy=function(src,e,amt,col){const r=_de.apply(this,arguments);
+    try{if(isP(e)&&src&&(src.kind==='player'||src.kind==='disciple')&&!e.dead)provoke(e,src);}catch(x){}return r;};}
+  C.dmg=function(a,b,c){return dmgEnemy(a,b,c);}; // 測試用
+  try{window.XW=window.XW||{};XW.pat1=C;}catch(e){}
+  return C;
 })();
 // ================== RPZ1：遺跡解謎與尋寶（2026-12-08，使用者：遺跡互動、解謎機關、取寶物，打破大地圖空曠感）==================
 // 每塊九板塊地圖 2 處「上古陣跡」（依種子＋世代決定位置，不存位置），三種機關輪流出現：

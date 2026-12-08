@@ -10,8 +10,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="仙武之體">
 <meta name="format-detection" content="telephone=no">
-<meta name="description" content="仙武之體 原型 Demo v0.7.6：修仙宗門經營＋即時戰略，大地圖、修煉境界、友好村莊與山賊寨，手機與電腦皆可玩。">
-<title>仙武之體 · 原型 Demo v0.7.6</title>
+<meta name="description" content="仙武之體 原型 Demo v0.7.7：修仙宗門經營＋即時戰略，大地圖、修煉境界、友好村莊與山賊寨，手機與電腦皆可玩。">
+<title>仙武之體 · 原型 Demo v0.7.7</title>
 <meta name="robots" content="noindex, nofollow, noarchive">
 <script>window.__XW_PWA__=false;</script>
 <style>
@@ -835,7 +835,7 @@ const TUNE={
   }
 };
 const XW_VER='0.4.6';   // v0.4.9 起：只當「存檔格式／app 標記」（寫進存檔 app 與欄位 ver），凍結不改；畫面顯示的版本用 xwDispVer()
-function xwDispVer(){return '0.7.6';}   // 畫面顯示的版本（2026-12-07 v0.7.4 記憶體／室內 NPC／突破鈕；12-04 為 0.7.3）；存檔格式仍用 XW_VER（凍結 0.4.6），不參與相容判斷
+function xwDispVer(){return '0.7.7';}   // 畫面顯示的版本（2026-12-07 v0.7.4 記憶體／室內 NPC／突破鈕；12-04 為 0.7.3）；存檔格式仍用 XW_VER（凍結 0.4.6），不參與相容判斷
 const RES_KEYS=['wood','stone','fiber','food','iron','herb','lingshi'];
 const RES_NAMES={wood:'木材',stone:'石材',fiber:'纖維',food:'食物',iron:'鐵礦',herb:'藥草',lingshi:'靈石'};
 const RES_COL={wood:'#e0a86a',stone:'#d6dde4',fiber:'#cfe98a',food:'#ff8a8a',iron:'#e8a27a',herb:'#7fe0b0',lingshi:'#8fe8ff'};
@@ -48109,6 +48109,11 @@ SYS_TXT.push(['總倉',TXT171.s,()=>`<span class="tg">弟子自行領裝備：�
 const XW_PREFS={get(k,d){try{const v=localStorage.getItem('xw_'+k);return v==null?d:v;}catch(e){return d;}},set(k,v){try{localStorage.setItem('xw_'+k,String(v));}catch(e){}},has(k){try{return localStorage.getItem('xw_'+k)!=null;}catch(e){return false;}}};
 // 更新紀錄（每次發版在最前面加一筆；文字集中於此，方便日後翻譯）
 const CHANGELOG=[
+ {v:'0.7.7',title:'v0.7.7 更新內容',g:[
+  ['修正與畫面',[
+   '修正進入遊戲時地面一直閃動、道路邊忽然變成鋸齒格子的問題。',
+   '修正換新畫風後村莊圍牆歪斜、斷成一節一節的問題；各等級木欄、木樁、石牆、白牆都接成筆直連續的牆。',
+   '人物改回最初版的 Q 版小人。']]]},
  {v:'0.7.6',title:'v0.7.6 更新內容',g:[
   ['畫面',[
    '地圖、地面、樹木岩石、村莊、建築、圖示與特效全面改為平塗畫風。',
@@ -76673,17 +76678,21 @@ try{if(typeof XW045==='function'){const _x=XW045;XW045=function(){const o=_x.app
 // UI_NOTICE_CACHE 換新值，玩家第一次開新版會再自動跳一次；部署時 service-worker 的 CACHE 請照部署流程另外對齊。
 (function(){
   // 00:00 建置請與 service-worker CACHE 對齊；23:40 勿掛本檔
-  const UI_NOTICE_CACHE='xianwu-v0.7.6-20261208';
+  const UI_NOTICE_CACHE='xianwu-v0.7.7-20261208';
   const PREF_KEY='lastSeenCache';
   const TXT={
     head:'📯 更新公告',
-    sub:'v0.7.6 更新重點（12/8）',
+    sub:'v0.7.7 更新重點（12/8）',
     close:'知道了',
     x:'關閉',
     reopen:'📯 公告',
     tip:'可在「設定」再次開啟'
   };
   const GROUPS=[
+    ['v0.7.7 修正',[
+     '進入遊戲時地面不再閃動（道路邊不會忽然變成鋸齒格子）。',
+     '村莊圍牆在新畫風下重新對齊：各等級木欄、木樁、石牆、白牆都接成筆直連續的牆。',
+     '人物改回最初版的 Q 版小人。']],
     ['畫面',[
      '地圖、地面、樹木岩石、村莊、建築、圖示與特效全面改為平塗畫風。',
      '宗門建築每個等級外觀不同：等級越高，屋簷層數、平台欄杆、屋瓦顏色與光暈越華麗。',
@@ -100164,7 +100173,8 @@ setInterval(wtEnsure,TUNE.wt51.every);
 // 不改任何數值；圖沒載入完（或 ?chars52=0）就整個走原本的色塊畫法。8 fps＝125 毫秒一格。
 // 只接：主角、本宗弟子（依職位 office/econOffice，無職位＝雜役）、村民、流浪者／候選。AI 宗門人物、怪物、傳送門尚未接。
 TUNE.ch52={on:true,scale:0.16,fps:8,hurtMs:500,base:248};
-try{if(new URLSearchParams(location.search).get('chars52')==='0')TUNE.ch52.on=false;}catch(e){}
+// 2026-12-08 QCHAR1：使用者「角色用最初版的角色，就是Q版小人」→ 貼圖人物預設關閉，走原本程式畫的 Q 版小人；網址 ?chars52=1 可開回貼圖
+try{TUNE.ch52.on=(new URLSearchParams(location.search).get('chars52')==='1');}catch(e){TUNE.ch52.on=false;}
 var CH52={img:{},st:new Map(),err:0,used:0};
 function ch52Img(name){
   let o=CH52.img[name];
@@ -100265,7 +100275,8 @@ if(typeof drawWander==='function'){
 // 12 種不變。縮放係數：king 2、chief 1.2、tiger 1.25、boar 1.1、golem 1.5（2026-11-29 創意家：石甲妖太小隻，先放大至當時的 1.5 倍，只改繪圖不改碰撞／戰鬥數值）。其餘係數不變。
 // 疊在 drawBeast／drawBandit 最外層：圖沒載入或 ?mobs53=0 → 走原本畫法。名牌文字、血條照原樣（名稱取 enemyName／dgName／ENEMY[t].n）。
 TUNE.mb53={on:true,scale:0.16,fps:8,hurtMs:500,base:248};
-try{if(new URLSearchParams(location.search).get('mobs53')==='0')TUNE.mb53.on=false;}catch(e){}
+// 2026-12-08 QCHAR1：使用者「角色用最初版的角色，就是Q版小人」→ 貼圖人物預設關閉，走原本程式畫的 Q 版小人；網址 ?mobs53=1 可開回貼圖
+try{TUNE.mb53.on=(new URLSearchParams(location.search).get('mobs53')==='1');}catch(e){TUNE.mb53.on=false;}
 var MB53={img:{},st:new Map(),err:0,used:0,types:['wolf','boar','tiger','king','bandit','chief','militia','golem','wisp','warden','xfguard','xfboss']};
 var MB53_D8={wolf:1,bandit:1,golem:1};
 var MB53_DN=['e','se','s','sw','w','nw','n','ne'];
@@ -101798,7 +101809,8 @@ if(typeof computeComp==='function'&&!computeComp._wl66){
 // 播放 8 fps；沒在動＝待機、位置在動＝行走。攻擊／受傷列目前用不到：和平時的行商與商隊不會戰鬥，護衛劫鏢開戰後是別的敵人物件（不走這兩個繪圖函式）。
 // 朝向沿用 g52 的做法：圖本身朝左，往畫面右走（世界 x−y 增加）才水平翻轉。圖沒載好或 ?npc67=0 就走原本的色塊畫法。
 TUNE.np67={on:true,scale:0.16,fps:8,base:248};
-try{if(new URLSearchParams(location.search).get('npc67')==='0')TUNE.np67.on=false;}catch(e){}
+// 2026-12-08 QCHAR1：使用者「角色用最初版的角色，就是Q版小人」→ 貼圖人物預設關閉，走原本程式畫的 Q 版小人；網址 ?npc67=1 可開回貼圖
+try{TUNE.np67.on=(new URLSearchParams(location.search).get('npc67')==='1');}catch(e){TUNE.np67.on=false;}
 var NP67={img:{},st:new Map(),err:0,used:0};
 function np67Img(file){
   let o=NP67.img[file];
@@ -113956,7 +113968,8 @@ function fx1204NodeCovered(n){
 //   化神符環、地仙光環環繞身體直接疊；合體＝身體鍍金光；宗師／煉氣＝淡色護體氣。
 // 只換主角（含聯機客人化身）的身體與護盾畫法；不改任何數值、存檔。圖沒載入完或 ?pd89=0 → 走原本 g52 單向圖。
 TUNE.pd89={on:true,scale:0.415,atkMs:420,hitMs:480,guardMs:800,deathMs:900};
-try{if(new URLSearchParams(location.search).get('pd89')==='0')TUNE.pd89.on=false;}catch(e){}
+// 2026-12-08 QCHAR1：使用者「角色用最初版的角色，就是Q版小人」→ 貼圖人物預設關閉，走原本程式畫的 Q 版小人；網址 ?pd89=1 可開回貼圖
+try{TUNE.pd89.on=(new URLSearchParams(location.search).get('pd89')==='1');}catch(e){TUNE.pd89.on=false;}
 var PD89={img:{},st:new Map(),src:new Map(),err:0,used:0,shDrawn:false,dead:null,
   ROW:{idle:0,walk:1,hit:2,death:3,sword:4,fist:5,saber:6,spear:7,faqi:8,guard:9},N:[4,8,6,7,8,8,8,8,8,8],
   FXROW:{zhuji:0,jindan:1,yuanying:2,dixian:3},FXOFF:{zhuji:[29,-35],jindan:[20,-53],yuanying:[23,-37]},
@@ -117033,10 +117046,27 @@ setTimeout(()=>{try{window.XW=window.XW||{};XW.dun={DUN:DUN,store:dunStore,kinds
   // 這裡改成「剪切」對應：貼圖落腳線對準該格牆中線（同一條等距直線），貼圖的垂直方向保持垂直，柱子都是直的。
   // 一張貼圖連續攤在 K 格上（K 依貼圖寬度算，不壓扁不拉長），每格只畫自己那一片，相鄰格在同一點相接。
   // 貼圖選法跟原本相同：art171 依村莊等級的 rail_q*，沒有就用 rail_y，再沒有就用 walls/stake.png。
+  // 2026-12-08 VWALL2：v0.7.6 平塗版圍欄圖（rail_y／rail_q*）每張底下多了一大片半透明橢圓地面陰影（alpha≈66），
+  //   meas 用 alpha>60 當「有東西」→ 把陰影當成圍欄：下緣斜率、柱腳、高度全量錯，牆整圈歪掉、斷成一節一節，
+  //   陰影也被一格一格切片重複疊成一串黑橢圓。這裡改用「去掉半透明陰影」的同一張圖（alpha<100 的像素清掉），
+  //   量尺寸和畫牆都用它；圖還是遊戲原本的圍欄貼圖，只是不帶那片地面陰影。舊版（無陰影）的圖不受影響。
+  function clean(im){
+    if(!im)return null;
+    if(im._vw2c)return im._vw2c;
+    const w=im.naturalWidth|0,h=im.naturalHeight|0;if(!(w>0&&h>0))return null;
+    let out=im;
+    try{
+      const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.drawImage(im,0,0);
+      const id=g.getImageData(0,0,w,h),d=id.data;let n=0;
+      for(let k=3;k<d.length;k+=4){const a=d[k];if(a>0&&a<100){d[k]=0;n++;}}
+      if(n>w*h*0.02){g.putImageData(id,0,0);c.naturalWidth=w;c.naturalHeight=h;out=c;}
+    }catch(e){VW1.err++;VW1.last='clean:'+String(e&&e.message||e).slice(0,80);}
+    return im._vw2c=out;
+  }
   function wallImg(v){
-    try{if(typeof a171On==='function'&&a171On()&&v){const q=a171Q(v),key=q>=2?a171Pick('rail_q',q,2):null,im=key&&a171Img(key);if(im)return im;}}catch(e){}
-    try{const e=vsRailImg();if(e&&e.im)return e.im;}catch(e){}
-    try{const e=wl66Img('stake');if(e&&e.ok&&e.im&&e.im.naturalWidth>0)return e.im;}catch(e){}
+    try{if(typeof a171On==='function'&&a171On()&&v){const q=a171Q(v),key=q>=2?a171Pick('rail_q',q,2):null,im=key&&a171Img(key);if(im)return clean(im);}}catch(e){}
+    try{const e=vsRailImg();if(e&&e.im)return clean(e.im);}catch(e){}
+    try{const e=wl66Img('stake');if(e&&e.ok&&e.im&&e.im.naturalWidth>0)return clean(e.im);}catch(e){}
     return null;
   }
   function info(s){
@@ -117069,8 +117099,32 @@ setTimeout(()=>{try{window.XW=window.XW||{};XW.dun={DUN:DUN,store:dunStore,kinds
         let off=0;for(let x=0;x<w;x++)if(bot[x]>=0)off=Math.max(off,bot[x]-(b0+gs*x));
         r.gs=gs;r.g0=b0+off;
       }
+      // VWALL2：整面牆（平塗版 rail_q4～q7 每欄都又高又實心）上面的回歸會沒有樣本 → 改用中段所有欄
+      if(n<=10){
+        n=0;sx=0;sy=0;sxx=0;sxy=0;
+        for(let x=Math.floor(w*0.3);x<w*0.7;x++){if(top[x]<0)continue;n++;sx+=x;sy+=bot[x];sxx+=x*x;sxy+=x*bot[x];}
+        if(n>10){const gs=(n*sxy-sx*sy)/((n*sxx-sx*sx)||1),b0=(sy-gs*sx)/n;let off=0;for(let x=0;x<w;x++)if(bot[x]>=0)off=Math.max(off,bot[x]-(b0+gs*x));r.gs=gs;r.g0=b0+off;}
+      }
+      // VWALL2：找「可以接續」的中段：下緣貼著落腳線、上緣貼著平行線（容許垛口／尖樁的起伏），
+      //   把兩端的收頭（牆端側面、屋簷出挑、只有石座沒有木樁的部分）排除，接起來才不會一節一節斷開或有缺口。
+      let ua=-1,ub=-1;
+      try{
+        const fit=(arr,a,b)=>{let n2=0,X=0,Y=0,XX=0,XY=0;for(let x=a;x<b;x++){if(arr[x]<0)continue;n2++;X+=x;Y+=arr[x];XX+=x*x;XY+=x*arr[x];}if(n2<5)return null;const k=(n2*XY-X*Y)/((n2*XX-X*X)||1);return {k,b:(Y-k*X)/n2};};
+        const m0=Math.floor(w*0.3),m1=Math.ceil(w*0.7),fb=fit(bot,m0,m1),ft=fit(top,m0,m1);
+        if(fb&&ft){
+          const rt=[];for(let x=m0;x<m1;x++)if(top[x]>=0)rt.push(Math.abs(top[x]-(ft.b+ft.k*x)));rt.sort((a,b)=>a-b);
+          const tolT=Math.max(4,3*(rt[rt.length>>1]||0)),ok=x=>top[x]>=0&&Math.abs(bot[x]-(fb.b+fb.k*x))<=4&&Math.abs(top[x]-(ft.b+ft.k*x))<=tolT;
+          const c=w>>1;let a=c,b=c,miss=0;
+          for(let x=c;x>=0;x--){if(ok(x)){a=x;miss=0;}else if(++miss>3)break;}
+          miss=0;for(let x=c;x<w;x++){if(ok(x)){b=x;miss=0;}else if(++miss>3)break;}
+          if(b-a>w*0.25){ua=a;ub=b;r.gs=fb.k;r._b0=fb.b;}
+        }
+      }catch(e){}
       if(cl.length>=2&&cl[0].a<w*0.3&&cl[cl.length-1].b>w*0.7){r.x0=(cl[0].a+cl[0].b)/2;r.x1=(cl[cl.length-1].a+cl[cl.length-1].b)/2;r.pw=((cl[0].b-cl[0].a)/2+0.5)/((r.x1-r.x0)||1);}
+      else if(ua>=0){r.x0=ua+2;r.x1=ub-2;r.pw=0.02;}
       else{let L=0,R=w-1;while(L<w&&top[L]<0)L++;while(R>0&&top[R]<0)R--;r.x0=L+(R-L)*0.05;r.x1=R-(R-L)*0.05;}
+      if(r._b0!=null){let off=0;const xa=Math.max(0,Math.floor(Math.min(r.x0,ua)-3)),xb=Math.min(w-1,Math.ceil(Math.max(r.x1,ub)+3));for(let x=xa;x<=xb;x++)if(bot[x]>=0)off=Math.max(off,bot[x]-(r._b0+r.gs*x));r.g0=r._b0+off;}
+      r.ua=ua;r.ub=ub;r.ncl=cl.length;
       r.ph=Math.max(8,mx);
     }catch(e){VW1.err++;VW1.last='meas:'+String(e&&e.message||e).slice(0,80);}
     return im._vw1m=r;
@@ -117153,6 +117207,113 @@ setTimeout(()=>{try{window.XW=window.XW||{};XW.dun={DUN:DUN,store:dunStore,kinds
     drawStruct._vw1=1;
   }
   try{if(window.XW){XW.vwall1=VW1;XW.vsGatePlan=vsGatePlan;}}catch(e){}
+})();
+// 2026-12-08 TSTAB1：進遊戲時地面一直「抖」（使用者：進入遊戲時地形會抖動，之前就有）
+// 原因：進場後約 15～20 秒內，各種補地形的程序（官道 rnetTick、br50PatchDirt、wtEnsure、vw71Patch、hl63Patch、遺跡…）
+//   每改幾格就呼叫 mapChunkBlit → chunkReset，把整個地面區塊快取丟掉（實測 16 秒內 20 次以上）。
+//   重畫的區塊是「先畫沒有融合的格子底圖、再分幀補融合」（GB82 第 5 版），所以每次重設都會有 0.2～0.5 秒
+//   看到鋸齒狀的格子地面、道路邊變成階梯，然後再變回柔和版本 → 畫面整片閃一下，看起來就是地形在抖。
+// 做法（雙緩衝）：快取被換掉時，把舊快取裡「已經融合完成」的區塊留著當備用；新區塊還沒畫好、或融合還沒補完之前，
+//   畫面先貼舊的完成版，新的那塊融合完才換上去。整個畫面都換成新版後就丟掉備用。
+//   視窗原點（MAP_CHUNK.originI/J）、副本、室內、存檔（S 物件）或 RX0／N 有變就不用備用（位置對不上）。
+//   只影響畫面，不改地形、碰撞、尋路、存檔。?tstab1=0 關閉。
+(function(){
+  let on=true;try{if(new URLSearchParams(location.search).get('tstab1')==='0')on=false;}catch(e){}
+  if(!on)return;
+  const TS={err:0,last:'',swaps:0,staleFrames:0,used:0,sync:0};
+  let CUR=null,CURSIG=null,STALE=new Map(),STALESIG=null,usedThis=false,staleT=0,freshT=0,syncMs=0;
+  // 沒有舊版可用時（剛進遊戲、傳送、視窗換位置後 5 秒內），看得到的新區塊當場把融合補完再貼（每幀最多約 30ms），
+  // 不讓玩家先看到鋸齒格子地面再變柔和（那一下也像在抖）；其他時候維持原本的分幀補融合。
+  function finish(e){
+    if(!e||e._ts1||!e.can||e._tsP)return;
+    if(performance.now()-freshT>5000||syncMs>30)return;
+    const J=GB82.jobs;let k=-1;for(let n=0;n<J.length;n++)if(J[n]&&J[n].c===e.can){k=n;break;}
+    if(k<0){e._ts1=1;return;}
+    if(typeof gbOn==='function'&&!gbOn())return;
+    const t0=performance.now(),jb=J[k],g=jb.c.getContext('2d'),save=ctx;
+    try{
+      if(typeof gbSliceBegin==='function')gbSliceBegin();
+      g.setTransform(jb.lod,0,0,jb.lod,-jb.x0*jb.lod,-jb.y0*jb.lod);ctx=g;
+      const q=jb.q;while(jb.k<q.length){try{gbBlendTile(q[jb.k],q[jb.k+1]);}catch(x){}jb.k+=2;}
+      J.splice(k,1);e._ts1=1;TS.sync++;
+    }finally{ctx=save;syncMs+=performance.now()-t0;}
+  }
+  function sig(){
+    let oi=0,oj=0,sd=0;try{oi=MAP_CHUNK.originI|0;oj=MAP_CHUNK.originJ|0;sd=MAP_CHUNK.seed|0;}catch(e){}
+    let s=null,dg=null,it=null;try{s=S;dg=S&&S.dg||null;it=S&&S.interior||null;}catch(e){}
+    return {oi,oj,sd,s,dg,it,rx0:RX0,n:N};
+  }
+  function same(a,b){return !!(a&&b)&&a.oi===b.oi&&a.oj===b.oj&&a.sd===b.sd&&a.s===b.s&&a.dg===b.dg&&a.it===b.it&&a.rx0===b.rx0&&a.n===b.n;}
+  function pendingSet(){const st=new Set();try{for(const j of GB82.jobs)if(j&&j.c)st.add(j.c);}catch(e){}return st;}
+  function frameTop(){
+    const now=sig();
+    if(chunkCache!==CUR){
+      // 快取換新：把上一份裡融合完成的區塊收進備用（同一位置有更舊的完成版就覆蓋；沒完成的只在沒有備用時才放）
+      if(CUR&&CUR.size&&CURSIG&&same(CURSIG,now)){
+        if(!STALESIG||!same(STALESIG,CURSIG)){STALE=new Map();STALESIG=CURSIG;}
+        for(const [k,e] of CUR){if(!e||!e.can)continue;if(e._ts1)STALE.set(k,e);else if(!STALE.has(k))STALE.set(k,e);}
+        TS.swaps++;staleT=performance.now();
+      }else{STALE=new Map();STALESIG=null;}
+      if(!CURSIG||!same(CURSIG,now))freshT=performance.now();
+      CUR=chunkCache;CURSIG=now;
+    }
+    if(STALESIG&&!same(STALESIG,now)){STALE=new Map();STALESIG=null;}
+    // 標記目前快取中已融合完成的區塊（不在待處理的融合工作裡）
+    const pend=pendingSet();
+    for(const e of chunkCache.values()){if(!e||e._ts1||!e.can)continue;stamp(e);if(!e._tsP&&!pend.has(e.can))e._ts1=1;}
+  }
+  // 官道網路還在背景計算（RNET.pending）時畫的區塊，官道格會暫時畫成一般灰路面，算完又整片重畫成石板路
+  //   → 這種區塊不算「完成版」，有舊版就繼續顯示舊版，等官道算完重畫的那一份。
+  function rnPend(){try{return !!(typeof RNET!=='undefined'&&RNET&&RNET.pending);}catch(x){return false;}}
+  function stamp(e){if(e&&e._tsP===undefined)e._tsP=rnPend()?1:0;}
+  function staleFor(rx,ry,lod){
+    if(!STALE.size)return null;
+    const s=STALE.get(rectKey(rx,ry,lod));if(!s)return null;
+    s.used=chunkFrame;usedThis=true;TS.used++;return s;
+  }
+  if(typeof chunkGet==='function'&&!chunkGet._ts1){
+    const _g=chunkGet;
+    chunkGet=function(rx,ry,lod){
+      const e=_g.apply(this,arguments);
+      try{if(STALE.size&&(!e||!e._ts1)){const s=staleFor(rx,ry,lod);if(s)return s;}}catch(x){TS.err++;}
+      try{if(e&&!e._ts1)finish(e);}catch(x){TS.err++;}
+      return e;
+    };
+    chunkGet._ts1=1;
+  }
+  if(typeof chunkMake==='function'&&!chunkMake._ts1){
+    const _m=chunkMake;
+    chunkMake=function(rx,ry,lod){
+      const before=chunkCache;
+      const e=_m.apply(this,arguments);
+      try{stamp(e);}catch(x){}
+      // 官道視窗更新會在 renderRect 裡直接換掉 chunkCache：當場就把舊快取收進備用，這一幀就不會露出沒融合的區塊
+      try{if(chunkCache!==before&&CUR===before)frameTop();}catch(x){TS.err++;}
+      try{if(STALE.size&&e&&!e._ts1){const s=staleFor(rx,ry,lod);if(s)return s;}}catch(x){TS.err++;}
+      try{if(e&&!e._ts1)finish(e);}catch(x){TS.err++;}
+      return e;
+    };
+    chunkMake._ts1=1;
+  }
+  if(typeof drawTerrain==='function'&&!drawTerrain._ts1){
+    const _d=drawTerrain;
+    drawTerrain=function(){
+      try{frameTop();}catch(x){TS.err++;TS.last=String(x&&x.message||x).slice(0,100);}
+      usedThis=false;syncMs=0;
+      const r=_d.apply(this,arguments);
+      try{for(const e of chunkCache.values())stamp(e);}catch(x){}
+      try{
+        if(usedThis)TS.staleFrames++;
+        // 整個畫面都換成新版（這一幀完全沒用到備用）或已超過 20 秒 → 丟掉備用
+        else if(STALE.size){STALE=new Map();STALESIG=null;}
+        if(STALE.size&&performance.now()-staleT>20000){STALE=new Map();STALESIG=null;}
+      }catch(x){TS.err++;}
+      return r;
+    };
+    for(const k in _d)if(Object.prototype.hasOwnProperty.call(_d,k))drawTerrain[k]=_d[k];
+    drawTerrain._ts1=1;
+  }
+  try{if(window.XW)XW.tstab1=TS;}catch(e){}
 })();
 // 2026-12-08 VFILL1：村莊內部（使用者：建築太少可用空間太多；村莊內部不能生長礦石）
 // 1) 補民居：gen3 只替大村（牆半邊 ≥ TUNE.gen3.house.minH＝17）沿街補屋，小村／村落（半邊 10～13）與經典村（青禾、柳溪）一直只有開局 5 棟。

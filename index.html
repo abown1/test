@@ -10,8 +10,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="仙武之體">
 <meta name="format-detection" content="telephone=no">
-<meta name="description" content="仙武之體 原型 Demo v0.7.5：修仙宗門經營＋即時戰略，大地圖、修煉境界、友好村莊與山賊寨，手機與電腦皆可玩。">
-<title>仙武之體 · 原型 Demo v0.7.5</title>
+<meta name="description" content="仙武之體 原型 Demo v0.7.6：修仙宗門經營＋即時戰略，大地圖、修煉境界、友好村莊與山賊寨，手機與電腦皆可玩。">
+<title>仙武之體 · 原型 Demo v0.7.6</title>
 <meta name="robots" content="noindex, nofollow, noarchive">
 <script>window.__XW_PWA__=false;</script>
 <style>
@@ -835,7 +835,7 @@ const TUNE={
   }
 };
 const XW_VER='0.4.6';   // v0.4.9 起：只當「存檔格式／app 標記」（寫進存檔 app 與欄位 ver），凍結不改；畫面顯示的版本用 xwDispVer()
-function xwDispVer(){return '0.7.5';}   // 畫面顯示的版本（2026-12-07 v0.7.4 記憶體／室內 NPC／突破鈕；12-04 為 0.7.3）；存檔格式仍用 XW_VER（凍結 0.4.6），不參與相容判斷
+function xwDispVer(){return '0.7.6';}   // 畫面顯示的版本（2026-12-07 v0.7.4 記憶體／室內 NPC／突破鈕；12-04 為 0.7.3）；存檔格式仍用 XW_VER（凍結 0.4.6），不參與相容判斷
 const RES_KEYS=['wood','stone','fiber','food','iron','herb','lingshi'];
 const RES_NAMES={wood:'木材',stone:'石材',fiber:'纖維',food:'食物',iron:'鐵礦',herb:'藥草',lingshi:'靈石'};
 const RES_COL={wood:'#e0a86a',stone:'#d6dde4',fiber:'#cfe98a',food:'#ff8a8a',iron:'#e8a27a',herb:'#7fe0b0',lingshi:'#8fe8ff'};
@@ -48109,6 +48109,11 @@ SYS_TXT.push(['總倉',TXT171.s,()=>`<span class="tg">弟子自行領裝備：�
 const XW_PREFS={get(k,d){try{const v=localStorage.getItem('xw_'+k);return v==null?d:v;}catch(e){return d;}},set(k,v){try{localStorage.setItem('xw_'+k,String(v));}catch(e){}},has(k){try{return localStorage.getItem('xw_'+k)!=null;}catch(e){return false;}}};
 // 更新紀錄（每次發版在最前面加一筆；文字集中於此，方便日後翻譯）
 const CHANGELOG=[
+ {v:'0.7.6',title:'v0.7.6 更新內容',g:[
+  ['畫面',[
+   '地圖、地面、樹木岩石、村莊、建築、圖示與特效全面改為平塗畫風。',
+   '宗門建築每個等級外觀不同：等級越高，屋簷層數、平台欄杆、屋瓦顏色與光暈越華麗。',
+   '進屋位置重新對準新建築圖上的門與台階。']]]},
  {v:'0.7.5',title:'v0.7.5 更新內容',g:[
   ['地圖與村莊',[
    '新遊戲的大地圖改為隨機：每局宗門位置、城鎮位置、地形分區與周邊板塊排列都不同（中州固定）。',
@@ -76668,17 +76673,21 @@ try{if(typeof XW045==='function'){const _x=XW045;XW045=function(){const o=_x.app
 // UI_NOTICE_CACHE 換新值，玩家第一次開新版會再自動跳一次；部署時 service-worker 的 CACHE 請照部署流程另外對齊。
 (function(){
   // 00:00 建置請與 service-worker CACHE 對齊；23:40 勿掛本檔
-  const UI_NOTICE_CACHE='xianwu-v0.7.5-20261208';
+  const UI_NOTICE_CACHE='xianwu-v0.7.6-20261208';
   const PREF_KEY='lastSeenCache';
   const TXT={
     head:'📯 更新公告',
-    sub:'v0.7.5 更新重點（12/8）',
+    sub:'v0.7.6 更新重點（12/8）',
     close:'知道了',
     x:'關閉',
     reopen:'📯 公告',
     tip:'可在「設定」再次開啟'
   };
   const GROUPS=[
+    ['畫面',[
+     '地圖、地面、樹木岩石、村莊、建築、圖示與特效全面改為平塗畫風。',
+     '宗門建築每個等級外觀不同：等級越高，屋簷層數、平台欄杆、屋瓦顏色與光暈越華麗。',
+     '進屋位置重新對準新建築圖上的門與台階。']],
     ['地圖與村莊',[
      '新遊戲的大地圖改為隨機：每局宗門位置、城鎮位置、地形分區與周邊板塊排列都不同（中州固定）。',
      '村莊數量減少、分布更分散，靠近道路的村莊會建在路旁；山寨與村莊、道路保持距離。',
@@ -116840,22 +116849,37 @@ setTimeout(()=>{try{window.XW=window.XW||{};XW.dun={DUN:DUN,store:dunStore,kinds
   if(typeof doorPt!=='function'||typeof BUILD==='undefined')return;
   let on=true;try{if(new URLSearchParams(location.search).get('doorspr')==='0')on=false;}catch(e){}
   if(!on)return;
+  // 2026-12-08 v0.7.6 平塗美術：全部建築重新量過（門在左下面 L）。量法：遊戲內截圖，有門的以門底、沒門的（涼亭、擂台、天劫台、悟道台）以台階底，沿 +y 方向投影回門線 y=j+s+0.45。
   // 原圖（Lv1；BLD321 沒有新圖的等級也用這張）
   const L1={
-    wudao:['L',2.1],lianwu:['L',0.75],house:['L',0.95],hall:['R',1.25],library:['R',0.9],xianyuan:['L',0.9],gongfage:['L',0.4],
-    forge:['L',0.7],alchemy:['R',1.1],cangku:['R',0.55],zongcang:['L',0.7],shitang:['L',1.0],tianjietai:['L',0.9],biwutai:['R',1.0],
-    altar:['L',0.75],renwutang:['R',0.65],zhifatang:['L',0.6],waishitang:['L',0.5],qingxinge:['R',0.45],chuangong:['L',1.35],
-    huanjingta:['L',0.55],yinglieci:['R',1.3],laozu:['L',2.3],fuluge:['L',0.6],
-    shop:['L',0.85],shop_baicao:['L',0.85],shop_shenbing:['L',0.85],shop_tianbao:['L',0.85],shop_qianji:['L',0.85],shop_paimai:['L',0.85]
+    alchemy:['L',0.7], altar:['L',0.8], biwutai:['L',1.25], cangku:['L',0.75], chuangong:['L',1.1], forge:['L',0.85],
+    fuluge:['L',0.55], gongfage:['L',0.7], hall:['L',1.35], house:['L',1.35], huanjingta:['L',1.35], laozu:['L',1.2],
+    lianwu:['L',0.7], library:['L',0.8], lingshou:['L',0.4], qingxinge:['L',0.7], renwutang:['L',0.75], shitang:['L',1.05],
+    shop:['L',0.9], shop_baicao:['L',0.9], shop_paimai:['L',0.9], shop_qianji:['L',0.9], shop_shenbing:['L',0.9], shop_tianbao:['L',0.9],
+    tianjietai:['L',1.25], waishitang:['L',0.7], wudao:['L',2.3], xianyuan:['L',0.7], yinglieci:['L',0.75], zhifatang:['L',0.75],
+    zongcang:['L',0.75]
   };
-  // Lv2–Lv6 新圖：同一套模板，台階在左下面靠左（約 0.4×占地）；有量到差異的逐級列出
+  // Lv2–Lv6 新圖逐級
   const LV={
-    hall:{2:['L',2.0],3:['L',1.8],4:['L',2.3],5:['L',2.4],6:['L',2.6]},
-    wudao:{2:['L',2.7],3:['L',1.05],4:['L',2.7],5:['L',2.8],6:['L',2.8]},
-    house:{2:['L',1.2],3:['L',1.2],4:['L',1.15],5:['L',1.1],6:['L',1.1]},
-    cangku:{2:['L',1.0],3:['L',0.9],4:['L',0.9],5:['L',0.85],6:['L',0.85]},
-    shitang:{2:['L',1.3],3:['L',1.3],4:['L',1.4],5:['L',1.5],6:['L',1.5]},
-    altar:{2:['L',0.9],3:['L',0.8],4:['L',0.8],5:['L',0.75],6:['L',0.75]}
+    alchemy:{2:['L',0.75],3:['L',0.7],4:['L',0.6],5:['L',0.4],6:['L',0.45]},
+    altar:{2:['L',0.8],3:['L',0.8],4:['L',0.8],5:['L',0.8],6:['L',0.8]},
+    biwutai:{2:['L',1.25],3:['L',1.25],4:['L',1.25],5:['L',1.25],6:['L',1.25]},
+    cangku:{2:['L',0.75],3:['L',0.65],4:['L',0.6],5:['L',0.4],6:['L',0.5]},
+    chuangong:{2:['L',1.15],3:['L',1.1],4:['L',0.95],5:['L',0.6],6:['L',0.7]},
+    forge:{2:['L',0.7],3:['L',0.7],4:['L',0.6],5:['L',0.4],6:['L',0.45]},
+    hall:{2:['L',1.9],3:['L',1.9],4:['L',1.65],5:['L',1.1],6:['L',1.15]},
+    house:{2:['L',1.25],3:['L',1.15],4:['L',0.95],5:['L',0.6],6:['L',0.65]},
+    huanjingta:{2:['L',1.35],3:['L',1.75]},
+    lianwu:{2:['L',0.75],3:['L',0.7],4:['L',0.6],5:['L',0.4],6:['L',0.4]},
+    library:{2:['L',0.75],3:['L',0.75],4:['L',0.6],5:['L',0.4],6:['L',0.4]},
+    lingshou:{2:['L',0.4],3:['L',0.45],4:['L',0.35],5:['L',0.4],6:['L',0.5]},
+    renwutang:{2:['L',0.8],3:['L',0.75],4:['L',0.65],5:['L',0.4],6:['L',0.5]},
+    shitang:{2:['L',1.15],3:['L',1.1],4:['L',0.95],5:['L',0.65],6:['L',0.6]},
+    tianjietai:{2:['L',1.25],3:['L',1.25],4:['L',1.25],5:['L',1.25],6:['L',1.25]},
+    waishitang:{2:['L',0.75],3:['L',0.75],4:['L',0.65],5:['L',0.4],6:['L',0.45]},
+    wudao:{2:['L',2.3],3:['L',2.3],4:['L',2.3],5:['L',2.3],6:['L',2.3]},
+    zhifatang:{2:['L',0.8],3:['L',0.75],4:['L',0.65],5:['L',0.4],6:['L',0.4]},
+    zongcang:{2:['L',0.75],3:['L',0.75],4:['L',0.6],5:['L',0.45],6:['L',0.45]}
   };
   function artLv(b){
     try{

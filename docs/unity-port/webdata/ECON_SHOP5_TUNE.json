@@ -1,0 +1,1 @@
+{"priceAdjMax":0.1,"expPerLv":0.001,"expCap":0.1,"expMaxLv":100,"saleIntervalMs":120000,"keeperFaster":0.1,"keeperMinPost":"neimen","goldPerLing":1000,"aucEverySec":300,"aucCut":{"common":0.1,"rare":0.15,"top":0.2},"goldOn":true,"aucHouseOn":false,"lotSize":10,"upkeepXia":4,"catFilterOn":true}

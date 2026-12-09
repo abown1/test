@@ -1,0 +1,1 @@
+{"img":{},"st":{},"src":{},"err":0,"used":0,"shDrawn":false,"dead":null,"ROW":{"idle":0,"walk":1,"hit":2,"death":3,"sword":4,"fist":5,"saber":6,"spear":7,"faqi":8,"guard":9},"N":[4,8,6,7,8,8,8,8,8,8],"FXROW":{"zhuji":0,"jindan":1,"yuanying":2,"dixian":3},"FXOFF":{"zhuji":[29,-35],"jindan":[20,-53],"yuanying":[23,-37]},"PORT":"assets/art/chars/player_portrait.webp"}

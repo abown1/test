@@ -1,0 +1,1 @@
+{"every":2,"acc":0.7332999999999993,"maxTrips":1,"maxMembers":4,"minMembers":2,"perKindDay":2,"baseSec":120,"perRoomSec":40,"pBase":0.4,"pRange":0.45,"pParty":0.03,"minP":0.55,"hpOk":0.8,"hpWin":0.7,"hpLose":0.2,"resMul":0.5,"rooms":5,"force":false}

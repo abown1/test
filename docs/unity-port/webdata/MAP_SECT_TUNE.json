@@ -1,0 +1,1 @@
+{"tickAcc":5,"dailyRefresh":40,"outingDur":[25,45],"relDrift":0.15,"raidRel":-12,"claimRel":-6,"escortRel":2,"diploCd":90,"npcsPerSect":[8,10],"realmElder":[5,7],"realmDisc":[3,5],"weights":{"farm":1.2,"mine":0.9,"refine":0.85,"patrol":1,"guard":1.1,"claim_mount":1.4,"escort":0.7,"raid":1,"contest":0.8}}

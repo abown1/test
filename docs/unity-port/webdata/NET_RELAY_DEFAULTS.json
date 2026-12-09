@@ -1,0 +1,1 @@
+{"on":true,"url":"wss://xianwu-relay.wan219794.workers.dev","directMs":8000,"joinMs":12000,"openMs":10000,"hostRetryMs":[1000,2000,4000,8000,16000,30000],"mtu":60000,"pingMs":20000,"iceTxt":"直連不通，改走中繼連線…"}

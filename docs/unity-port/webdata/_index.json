@@ -4230,7 +4230,8 @@
 "name": "sfx",
 "line": 44086,
 "bytes": 2,
-"note": ""
+"note": "（檔名加 _lower：與 SFX.json 只差大小寫，Windows 會互相覆蓋）",
+"file": "sfx_lower.json"
 },
 {
 "name": "slotMemo",

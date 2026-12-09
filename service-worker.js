@@ -3,7 +3,7 @@
 // v0.2.2 起：主頁（index.html）改為「先連網、失敗才用快取」，之後改版更容易拿到新檔。
 // v0.7.4 起：預快取涵蓋 assets/ 全部檔案（角色、地面、節點、圖示等），不再只有建築圖。
 //   新增或刪除美術檔後，執行 `python3 gen_precache.py <遊戲根目錄>` 重新產生 ASSET_FILES。
-const CACHE = 'xianwu-v0.7.6-20261208';
+const CACHE = 'xianwu-v0.7.9-20261208';
 // 核心檔：缺一不可，任何一個失敗就讓這次安裝失敗（下次開啟會重試）
 const CORE = [
   './',
@@ -80,6 +80,22 @@ const ASSET_FILES = [
   "./assets/art/fx/dgate_xf_sheet.png",
   "./assets/art/fx/portal_boss_sheet.png",
   "./assets/art/fx/portal_xingyun_sheet.png",
+  "./assets/art/ruin/rpz_broken_0.webp",
+  "./assets/art/ruin/rpz_broken_1.webp",
+  "./assets/art/ruin/rpz_broken_2.webp",
+  "./assets/art/ruin/rpz_chest_closed.webp",
+  "./assets/art/ruin/rpz_chest_open.webp",
+  "./assets/art/ruin/rpz_disk.webp",
+  "./assets/art/ruin/rpz_pillar_huo.webp",
+  "./assets/art/ruin/rpz_pillar_jin.webp",
+  "./assets/art/ruin/rpz_pillar_mu.webp",
+  "./assets/art/ruin/rpz_pillar_shui.webp",
+  "./assets/art/ruin/rpz_pillar_tu.webp",
+  "./assets/art/ruin/rpz_plate_off.webp",
+  "./assets/art/ruin/rpz_plate_on.webp",
+  "./assets/art/ruin/rpz_tomb_closed.webp",
+  "./assets/art/ruin/rpz_tomb_open.webp",
+  "./assets/art/ruin/rpz_turtle.webp",
   "./assets/art/walls/cgate.png",
   "./assets/art/walls/ctower.png",
   "./assets/art/walls/cwall_h.png",

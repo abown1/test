@@ -1,0 +1,1 @@
+[{"give":{"food":12},"get":{"iron":4}},{"give":{"stone":15},"get":{"iron":4}},{"give":{"wood":15},"get":{"herb":3}},{"give":{"fiber":10},"get":{"food":12}},{"give":{"herb":4},"get":{"food":20}},{"give":{"iron":10,"food":20},"get":{"lingshi":3},"rel":50,"xnVal":12},{"give":{"food":15},"get":{"hide":3},"only":"柳溪村"}]

@@ -1,0 +1,4308 @@
+{
+"source": "index.html v0.7.9 (branch claude/project-thread-wpv7a2, commit 48fca9a)",
+"dumped": "runtime, after new game start (all patches applied)",
+"tables": [
+{
+"name": "A171",
+"line": 109905,
+"bytes": 28,
+"note": ""
+},
+{
+"name": "A171V",
+"line": 109952,
+"bytes": 150354,
+"note": ""
+},
+{
+"name": "A321",
+"line": 110280,
+"bytes": 92,
+"note": ""
+},
+{
+"name": "A321V",
+"line": 110303,
+"bytes": 150354,
+"note": ""
+},
+{
+"name": "ABIL",
+"line": 891,
+"bytes": 830,
+"note": ""
+},
+{
+"name": "AB_EL",
+"line": 45292,
+"bytes": 69,
+"note": "======================= 6. 功法連招疊層 ======================="
+},
+{
+"name": "ACT173",
+"line": 48559,
+"bytes": 931,
+"note": "可綁定動作：[id, 名稱, 預設 code]"
+},
+{
+"name": "AI68",
+"line": 102035,
+"bytes": 35,
+"note": ""
+},
+{
+"name": "AI69",
+"line": 102121,
+"bytes": 144,
+"note": ""
+},
+{
+"name": "AI70",
+"line": 102289,
+"bytes": 72,
+"note": ""
+},
+{
+"name": "AI_ICON",
+"line": 43324,
+"bytes": 284,
+"note": "---------- 弟子自主行動 ----------"
+},
+{
+"name": "AI_NAME",
+"line": 43325,
+"bytes": 199,
+"note": ""
+},
+{
+"name": "ALC_PH",
+"line": 45270,
+"bytes": 73,
+"note": "======================= 5. 煉丹火候 + 丹毒 ======================="
+},
+{
+"name": "ALL",
+"line": 103396,
+"bytes": 58808,
+"note": "================== 主迴圈 =================="
+},
+{
+"name": "ALLOC_RES",
+"line": 43373,
+"bytes": 55,
+"note": "---------- 智能分配採集 ----------"
+},
+{
+"name": "APT",
+"line": 43375,
+"bytes": 130,
+"note": ""
+},
+{
+"name": "ART",
+"line": 38897,
+"bytes": 43,
+"note": "ART.cache：靜止／行走姿勢的人物預先畫到離屏畫布（依外觀＋縮放分組），攻擊／工作姿勢即時繪製"
+},
+{
+"name": "ART_HAIR",
+"line": 38900,
+"bytes": 51,
+"note": ""
+},
+{
+"name": "ART_SKIN",
+"line": 38901,
+"bytes": 41,
+"note": ""
+},
+{
+"name": "AUC_LOTS",
+"line": 45367,
+"bytes": 436,
+"note": "======================= 3. 拍賣會 ======================="
+},
+{
+"name": "B49",
+"line": 45695,
+"bytes": 392,
+"note": "---------- #92 建築專屬加成（同類取最高等級）----------"
+},
+{
+"name": "BB190",
+"line": 50045,
+"bytes": 25,
+"note": "---------- #189／#190 建造列：電腦版可收合成「建造（B）」小分頁（記住設定）；手機版打開建造清單時蓋住弟子列與其他面板 ----------"
+},
+{
+"name": "BDESC",
+"line": 44941,
+"bytes": 4061,
+"note": "---------- #42/#27 建築描述：一行重點＋標籤＋詳情 ----------"
+},
+{
+"name": "BI",
+"line": 851,
+"bytes": 40,
+"note": ""
+},
+{
+"name": "BIOME_NAME",
+"line": 852,
+"bytes": 43,
+"note": ""
+},
+{
+"name": "BLD1703",
+"line": 113848,
+"bytes": 216,
+"note": "佔地改在 g1／g22（大殿／武道館 3→5，住房／食堂／民居 2→3）。本檔只處理：舊位置放不下時移位或保留並清軟阻擋，讀檔不得卡死；不改 map_gen3。"
+},
+{
+"name": "BLD321",
+"line": 110282,
+"bytes": 452,
+"note": ""
+},
+{
+"name": "BLD_GLYPH",
+"line": 37518,
+"bytes": 590,
+"note": ""
+},
+{
+"name": "BLD_ROOF",
+"line": 36884,
+"bytes": 1002,
+"note": ""
+},
+{
+"name": "BLD_SPR",
+"line": 37643,
+"bytes": 11802,
+"note": ""
+},
+{
+"name": "BLD_SPRITE_TYPES",
+"line": 37642,
+"bytes": 300,
+"note": ""
+},
+{
+"name": "BLD_SPR_FIT",
+"line": 37673,
+"bytes": 436,
+"note": "Per-type sprite draw fit (scale/anchor). Only lianwu for now — keep v3 art, fit 2×2 at render time."
+},
+{
+"name": "BN",
+"line": 35361,
+"bytes": 21,
+"note": "【item1 建築受襲通知】只放記憶體（不進存檔、不改建築資料）：BN.hit＝每座建築上次「正在攻擊」提示時間；BN.raids＝每波襲擊打壞的建築 id"
+},
+{
+"name": "BODIES",
+"line": 866,
+"bytes": 969,
+"note": ""
+},
+{
+"name": "BOSSCAP",
+"line": 78818,
+"bytes": 248,
+"note": ""
+},
+{
+"name": "BOSS_STD_BASE",
+"line": 78817,
+"bytes": 19,
+"note": "掛點：makeEnemy／dgMob／dgSpawnRoom／spawnKing／mapEnemyDecorate 的最外層＋每 0.5 秒補掃（涵蓋讀檔、後續改境界、敵人裝備／至寶）。"
+},
+{
+"name": "BP_UI",
+"line": 115057,
+"bytes": 26,
+"note": "econ_shop econCommission／econPlayerOrder／econCommissionPlace、g18 連續打造、g38 研習代打／任務堂、map_city_look 代工。"
+},
+{
+"name": "BR50",
+"line": 99701,
+"bytes": 83,
+"note": ""
+},
+{
+"name": "BRT85",
+"line": 110242,
+"bytes": 38,
+"note": "---- GB-65 後續：極暗資源圖（黑曜碎岩等，亮度均值<60）在暗區會變成一坨黑藍塊，看起來像壞圖 → 只在畫出來時提亮＋淺色描邊（不改 png；?brt85=0 可關閉）----"
+},
+{
+"name": "BSIZE1",
+"line": 119304,
+"bytes": 45,
+"note": "宗門大殿、武道館原本 5×5 → 4×4；之後才登記的建築（秘境、功法閣等）也一併夾到 ≤4。?bsize1=0 關閉"
+},
+{
+"name": "BTN",
+"line": 103196,
+"bytes": 2,
+"note": ""
+},
+{
+"name": "BUILD",
+"line": 853,
+"bytes": 11053,
+"note": ""
+},
+{
+"name": "BUILD_ORDER",
+"line": 864,
+"bytes": 406,
+"note": ""
+},
+{
+"name": "CAMP321",
+"line": 110284,
+"bytes": 235,
+"note": "FIX-1204-3：chief_gate_3 圖本身畫了一組木門框，畫在寨心大帳上就像「孤立的寨門門柱」插在大帳前 → 寨門 Lv3 大帳改用 Lv2 圖"
+},
+{
+"name": "CAMP_TIER",
+"line": 989,
+"bytes": 144,
+"note": "程式原本沒有山寨等級欄位 → 新生成的寨由配置寫入 tier／lv（寨門／寨莊等級隨機 1～5，新手村區寨莊固定 Lv5）；舊存檔的寨沒有 tier → 一律依「小據點＝寨門、新手村＝寨莊 Lv5、其他＝寨莊」推得，等級"
+},
+{
+"name": "CB173",
+"line": 48598,
+"bytes": 81,
+"note": ""
+},
+{
+"name": "CBLD",
+"line": 96863,
+"bytes": 338,
+"note": "不改任何既有數值／價格表／雷劫／野怪；貨架與候選人由 S.time＋城 id 算出（不存檔），只有「已買／冷卻」存在 S.flags.cbld。"
+},
+{
+"name": "CBLD_LABEL",
+"line": 97001,
+"bytes": 322,
+"note": "---- 大城可互動建築名牌（2026-11-22 使用者：顯示能互動的建築、賣什麼）：只畫字，不改互動／數值 ----"
+},
+{
+"name": "CH52",
+"line": 100303,
+"bytes": 44,
+"note": "2026-12-08 QCHAR1：使用者「角色用最初版的角色，就是Q版小人」→ 貼圖人物預設關閉，走原本程式畫的 Q 版小人；網址 ?chars52=1 可開回貼圖"
+},
+{
+"name": "CHANGELOG",
+"line": 48161,
+"bytes": 37014,
+"note": "更新紀錄（每次發版在最前面加一筆；文字集中於此，方便日後翻譯）"
+},
+{
+"name": "CITY_FUNC",
+"line": 96791,
+"bytes": 164,
+"note": "城心「交易所」維持完整面板。距離判定改成「走到你點的那棟建築旁 8 格」。"
+},
+{
+"name": "CITY_LOOK",
+"line": 96465,
+"bytes": 352,
+"note": "城內野怪移到城外；城內的生態資源點（樹石）移除。地形由種子決定（包 mapChunkTileOf），不存額外狀態。"
+},
+{
+"name": "CONTRACT1",
+"line": 119222,
+"bytes": 41,
+"note": "信任度＝弟子的「忠誠」(loyal)。每 5 分鐘（遊戲時間，暫停不算）從宗門金庫付一次合約金（食物合約從食物扣）；付不出：忠誠 −3；忠誠 ≤0：自行離開宗門（成為流浪者）。"
+},
+{
+"name": "CR",
+"line": 115947,
+"bytes": 174,
+"note": "修繕木材採預付制（每 10 點耐久先扣 1 木材，木材不足就停，不會變負數、不重複扣）。"
+},
+{
+"name": "CR_ORI",
+"line": 115954,
+"bytes": 205,
+"note": ""
+},
+{
+"name": "CULT_CFG",
+"line": 58150,
+"bytes": 1242,
+"note": "所有「待確認」與規格預設值集中於此，改這裡即可調平衡"
+},
+{
+"name": "CULT_ENEMY_CFG",
+"line": 68581,
+"bytes": 50,
+"note": ""
+},
+{
+"name": "CULT_EN_FIELDS",
+"line": 58692,
+"bytes": 89,
+"note": ""
+},
+{
+"name": "CULT_FLAGS",
+"line": 58136,
+"bytes": 281,
+"note": "由 integrator 插入 build.py：放在 net19_map.js 之後、g7.js 之前（仍在 g1 IIFE 內）。"
+},
+{
+"name": "CULT_HALL_CFG",
+"line": 68870,
+"bytes": 318,
+"note": "待確認：各境界聽道費用（對齊 REALMS 下標；0–3 武徒～宗師免費）。煉氣 8 約一次易階任務貢獻量級，其後每境約 ×1.4～1.5。"
+},
+{
+"name": "CULT_LIFE_CFG",
+"line": 67859,
+"bytes": 428,
+"note": ""
+},
+{
+"name": "CULT_UNIT_FIELDS",
+"line": 58691,
+"bytes": 283,
+"note": ""
+},
+{
+"name": "Cult",
+"line": 58207,
+"bytes": 20599,
+"note": ""
+},
+{
+"name": "CultAI",
+"line": 61137,
+"bytes": 646,
+"note": ""
+},
+{
+"name": "CultAICombat",
+"line": 61544,
+"bytes": 270,
+"note": ""
+},
+{
+"name": "CultBibi",
+"line": 61757,
+"bytes": 156,
+"note": ""
+},
+{
+"name": "CultFX",
+"line": 62068,
+"bytes": 208,
+"note": ""
+},
+{
+"name": "CultGF",
+"line": 64586,
+"bytes": 97513,
+"note": ""
+},
+{
+"name": "CultHall",
+"line": 69529,
+"bytes": 326,
+"note": ""
+},
+{
+"name": "CultLife",
+"line": 68533,
+"bytes": 436,
+"note": ""
+},
+{
+"name": "DEATH_GEAR_SAFE_SLOTS",
+"line": 39549,
+"bytes": 36,
+"note": ""
+},
+{
+"name": "DEATH_GEAR_SLOT_ORDER",
+"line": 39550,
+"bytes": 53,
+"note": ""
+},
+{
+"name": "DGI",
+"line": 78442,
+"bytes": 50,
+"note": "不改 econ*/cult*/net*/map*：只包 dgatePanel／renderPanel／x47Dlg／x47DgEnterAsk，並以 CSS 重新定位。"
+},
+{
+"name": "DGI_GEAR_P",
+"line": 78445,
+"bytes": 83,
+"note": ""
+},
+{
+"name": "DGS",
+"line": 42482,
+"bytes": 6483,
+"note": "================== v0.4.5：可重複挑戰的副本（獨立小地圖、波次、首領） =================="
+},
+{
+"name": "DG_FIXED_TIER",
+"line": 42514,
+"bytes": 35,
+"note": "經典三本沒有表定境界，依地點與敵人定為：妖獸洞窟＝武師、山賊地牢＝大武師、上古遺跡＝宗師（TUNE.dgFixedTier 可調）。"
+},
+{
+"name": "DG_ORDER",
+"line": 42488,
+"bytes": 248,
+"note": ""
+},
+{
+"name": "DG_SNAP_KEYS",
+"line": 42821,
+"bytes": 290,
+"note": ""
+},
+{
+"name": "DISC_COPY",
+"line": 40952,
+"bytes": 258,
+"note": "================== v0.4.0：逐出弟子／流浪者／求武台候選人／世界刷新 =================="
+},
+{
+"name": "DISP",
+"line": 115295,
+"bytes": 96,
+"note": "5) 離宗門太遠（宗門不在窗內／超過 60 格）時，滿袋就地入總倉（主角採集本來就直接入總倉），不必穿過危險區回大殿。"
+},
+{
+"name": "DISP_BASIC",
+"line": 115296,
+"bytes": 55,
+"note": "5) 離宗門太遠（宗門不在窗內／超過 60 格）時，滿袋就地入總倉（主角採集本來就直接入總倉），不必穿過危險區回大殿。"
+},
+{
+"name": "DLQ1204",
+"line": 114069,
+"bytes": 29,
+"note": "傳送陣／傳送門名牌：畫完整個副本後才補畫在最上層（原本被後畫的撤離陣石盤、門框蓋住半截）"
+},
+{
+"name": "DOOR_I",
+"line": 39718,
+"bytes": 413,
+"note": ""
+},
+{
+"name": "DROPS",
+"line": 41787,
+"bytes": 472,
+"note": "擊殺掉落材料／裝備（副本內改進入副本戰利品）"
+},
+{
+"name": "DT",
+"line": 115661,
+"bytes": 210,
+"note": "4) 拒絕派遣只出一則合併提示（g7.js 不再補通用那則）。"
+},
+{
+"name": "DUN",
+"line": 116231,
+"bytes": 249,
+"note": "這裡在副本內每 2 秒暫時換回世界清單，用既有的背景結算（CR／DT 的 force 旗標：一律當離屏）跑一輪再換回去。"
+},
+{
+"name": "DX",
+"line": 35085,
+"bytes": 20,
+"note": ""
+},
+{
+"name": "E2RES",
+"line": 99165,
+"bytes": 66,
+"note": ""
+},
+{
+"name": "EA_SONG",
+"line": 26676,
+"bytes": 142,
+"note": ""
+},
+{
+"name": "EA_TANG",
+"line": 26675,
+"bytes": 142,
+"note": ""
+},
+{
+"name": "ECO1",
+"line": 119377,
+"bytes": 104,
+"note": "只在主機、大世界（副本內不做）；首領、遺跡守衛、襲擊隊（專心打宗門）不主動找別人，但被打會還手。?eco1=0 關閉。"
+},
+{
+"name": "ECON_AB_CLASS_FALLBACK",
+"line": 34465,
+"bytes": 430,
+"note": "B 類對照（與 g30_bldtable.js BT_CLASS 相同；執行時優先讀 XW.bt.status(type).cls）"
+},
+{
+"name": "ECON_AB_RT",
+"line": 34731,
+"bytes": 335602,
+"note": ""
+},
+{
+"name": "ECON_ART_FLAGS",
+"line": 26467,
+"bytes": 16,
+"note": "================== 仙武經濟：建築造型（唐殿／宋閣，程序化自繪） ==================="
+},
+{
+"name": "ECON_ART_TYPES",
+"line": 26468,
+"bytes": 1244,
+"note": "================== 仙武經濟：建築造型（唐殿／宋閣，程序化自繪） ==================="
+},
+{
+"name": "ECON_AUC_LOT_TIER",
+"line": 19321,
+"bytes": 167,
+"note": "對應裝備品階 QN（g12.js 凡品～法寶，g22.js 再加仙器）。使用者示例 普通5／稀有10／珍貴20／至寶35 映到前三階＋其餘線性插值至 35%。"
+},
+{
+"name": "ECON_AUC_TIER_USER",
+"line": 19320,
+"bytes": 19,
+"note": "對應裝備品階 QN（g12.js 凡品～法寶，g22.js 再加仙器）。使用者示例 普通5／稀有10／珍貴20／至寶35 映到前三階＋其餘線性插值至 35%。"
+},
+{
+"name": "ECON_AUTOBUILD_TUNE",
+"line": 34451,
+"bytes": 173,
+"note": "聯機：只在房主／單機執行；客機不跑。"
+},
+{
+"name": "ECON_BIWU_CFG",
+"line": 27112,
+"bytes": 192,
+"note": "大武師建築。沿用 cult_ai_combat 切磋、cult_bibi 宗門大比、g19 比武大會，改入口與集合點。"
+},
+{
+"name": "ECON_BQ_TUNE",
+"line": 22616,
+"bytes": 25,
+"note": "面板顯示的百分比就是這個函式的回傳值，兩邊同一來源。不寫存檔。"
+},
+{
+"name": "ECON_BUILD_UNLOCK_REALM",
+"line": 21534,
+"bytes": 385,
+"note": "11:17 定案：31 棟解鎖表。武道館改武師；天劫台維持金丹。其餘照建議表（含 ⚠ 建議值）。"
+},
+{
+"name": "ECON_BUILD_UNLOCK_REALM_KEY",
+"line": 21545,
+"bytes": 83,
+"note": ""
+},
+{
+"name": "ECON_COMMISSION_TUNE",
+"line": 20533,
+"bytes": 124,
+"note": "製作弟子：不得為玩家手令鎖定、主角、修煉豁免、出行中；每人同時最多 1 筆。委託進行中狀態為 'making'（不與舊 econOnCraftFinished 的 'open' 混用）。"
+},
+{
+"name": "ECON_CQUI",
+"line": 30633,
+"bytes": 61,
+"note": ""
+},
+{
+"name": "ECON_CQUI_KEYS",
+"line": 30634,
+"bytes": 70,
+"note": ""
+},
+{
+"name": "ECON_CRAFTQ_REG",
+"line": 30387,
+"bytes": 134,
+"note": ""
+},
+{
+"name": "ECON_CRAFTQ_WRAPPED",
+"line": 30388,
+"bytes": 2,
+"note": ""
+},
+{
+"name": "ECON_ELDER_TRADE_TUNE",
+"line": 24870,
+"bytes": 25,
+"note": "外事堂買賣加成由 econTradeUnitPrice→econTradeBldMul 自動套用（第③輪規則；拆除／損壞即失效）。"
+},
+{
+"name": "ECON_ELDER_TUNE",
+"line": 24633,
+"bytes": 397,
+"note": "================== 仙武經濟：長老 AI＋自動招募 ==================="
+},
+{
+"name": "ECON_EVENTS",
+"line": 16290,
+"bytes": 102,
+"note": ""
+},
+{
+"name": "ECON_FEE_REG",
+"line": 16527,
+"bytes": 1587,
+"note": ""
+},
+{
+"name": "ECON_FLAGS_DEFAULT",
+"line": 16055,
+"bytes": 264,
+"note": ""
+},
+{
+"name": "ECON_FLAGS_ON_1121",
+"line": 16094,
+"bytes": 118,
+"note": "之後若再被明確關掉就不再動（標記 S.econ.flagsOn1121）。逐一試過才加進清單；退回的旗標與原因見 ECON_SCHEMA.md。"
+},
+{
+"name": "ECON_GEARV2_DATA",
+"line": 32651,
+"bytes": 12708,
+"note": "11-14 匯入覆核：「荒古」（網文常用語）→「遠古」：飾品42、武器61、套29與件名（SPEC 第5節可換清單；只改顯示名，物品 id 不變，舊存檔名稱自動跟著換）。對照表 xianwu_records/specs/"
+},
+{
+"name": "ECON_GEAR_WRAPPED",
+"line": 31065,
+"bytes": 560,
+"note": "舊寫法就會再包第二次（吸血、暴擊等變兩倍）。改用模組層登記，每個函式只包一次。"
+},
+{
+"name": "ECON_GF_BUILD",
+"line": 25793,
+"bytes": 471,
+"note": ""
+},
+{
+"name": "ECON_GF_FALLBACK",
+"line": 25799,
+"bytes": 414,
+"note": ""
+},
+{
+"name": "ECON_GF_FLAGS",
+"line": 25765,
+"bytes": 11,
+"note": "旗 gf 預設 ON。功法內容與熟練度歸仙武修煉（XW_GF）；本檔只管卷軸庫存、權限、借閱費、研習席位與速度。"
+},
+{
+"name": "ECON_GF_POSTS",
+"line": 25766,
+"bytes": 226,
+"note": "旗 gf 預設 ON。功法內容與熟練度歸仙武修煉（XW_GF）；本檔只管卷軸庫存、權限、借閱費、研習席位與速度。"
+},
+{
+"name": "ECON_GF_TUNE",
+"line": 25770,
+"bytes": 570,
+"note": ""
+},
+{
+"name": "ECON_GMAT_LIST",
+"line": 22966,
+"bytes": 39217,
+"note": "驗證規則（使用者 14:25 轉述答4）：walkable、非水、離傳送門>=8、同類間距>=18。村區半徑維持40。"
+},
+{
+"name": "ECON_GMAT_PRICE",
+"line": 23041,
+"bytes": 21517,
+"note": "查價：econGmatPrice(k)、econGmatPriceReady(k,field)"
+},
+{
+"name": "ECON_GMAT_SPAWN",
+"line": 23124,
+"bytes": 20889,
+"note": "舊存檔若無 gmatSnap 不依本表重生。C 類群怪數只作掉落對應，不改大世界怪數量／刷新。D 類跟副本冷卻，未給秒數者不自編。"
+},
+{
+"name": "ECON_GMAT_TAG",
+"line": 23247,
+"bytes": 300061,
+"note": "場上的境界材料點清單（0.5 秒重掃一次，繪製時只處理這份清單）"
+},
+{
+"name": "ECON_GOLD_PRICE",
+"line": 20912,
+"bytes": 435,
+"note": "鍵：資源用原鍵；材料 m:鍵；丹藥 p:鍵；物品 i:鍵；坊市買賣可用「鍵:buy」「鍵:sell」。沒寫的＝靈石價×goldPerLing。"
+},
+{
+"name": "ECON_GOODS",
+"line": 19052,
+"bytes": 181,
+"note": ""
+},
+{
+"name": "ECON_GRADES",
+"line": 16052,
+"bytes": 28,
+"note": "凡人弟子每年金幣（2026-11-29 創意家採 Gemini；煉氣起仍用 ECON_TUNE.stipend 靈石表）"
+},
+{
+"name": "ECON_GRADE_NAME",
+"line": 16053,
+"bytes": 88,
+"note": ""
+},
+{
+"name": "ECON_HELPERFEE_RATE",
+"line": 30741,
+"bytes": 254,
+"note": "「一次」＝做出一件裝備／煉一爐丹／一名務農弟子一次收成。費率見 ECON_SCHEMA.md「弟子幫忙費」。"
+},
+{
+"name": "ECON_HF_WRAPPED",
+"line": 30750,
+"bytes": 126,
+"note": ""
+},
+{
+"name": "ECON_LEDGER_LABEL",
+"line": 17883,
+"bytes": 1260,
+"note": "最近交易：把內部代碼轉成玩家看得懂的文字（t1184）"
+},
+{
+"name": "ECON_LIBRES_RT",
+"line": 34134,
+"bytes": 51,
+"note": ""
+},
+{
+"name": "ECON_LIBRES_TUNE",
+"line": 34132,
+"bytes": 104,
+"note": "只用包裝：updateSect（最外層，只包一次）、renderInPanel（在長書閣室內附加 #econLibresBox）。不改任何 g*.js。"
+},
+{
+"name": "ECON_LIBRES_WHY",
+"line": 34173,
+"bytes": 208,
+"note": ""
+},
+{
+"name": "ECON_LIBRES_WRAPPED",
+"line": 34133,
+"bytes": 33,
+"note": ""
+},
+{
+"name": "ECON_MINE_BUILD",
+"line": 18760,
+"bytes": 231,
+"note": "================== 仙武經濟：礦場＋靈石脈採集 ==================="
+},
+{
+"name": "ECON_MINE_TUNE",
+"line": 18767,
+"bytes": 80,
+"note": ""
+},
+{
+"name": "ECON_NEWMAT",
+"line": 22671,
+"bytes": 5106,
+"note": "新功能不放在開關後面。地圖節點帶 _mapMat（map_data_chunk.js 的 mats[].id），本段把它對到下列鍵。"
+},
+{
+"name": "ECON_NEWMAT_RULE",
+"line": 22683,
+"bytes": 227,
+"note": ""
+},
+{
+"name": "ECON_NEW_BUILDS",
+"line": 21546,
+"bytes": 7111,
+"note": ""
+},
+{
+"name": "ECON_OFFICE_NAME",
+"line": 16067,
+"bytes": 128,
+"note": ""
+},
+{
+"name": "ECON_PAY_ORDER_DEF",
+"line": 16846,
+"bytes": 63,
+"note": ""
+},
+{
+"name": "ECON_PAY_ORDER_NAME",
+"line": 16847,
+"bytes": 152,
+"note": ""
+},
+{
+"name": "ECON_POSTREF",
+"line": 24550,
+"bytes": 55,
+"note": ""
+},
+{
+"name": "ECON_POSTS",
+"line": 23754,
+"bytes": 420,
+"note": "================== 仙武經濟：宗門職位＋篩選＋俸祿／稅連動 ==================="
+},
+{
+"name": "ECON_POST_CAP",
+"line": 23763,
+"bytes": 82,
+"note": ""
+},
+{
+"name": "ECON_PRICE_ITEMS",
+"line": 21058,
+"bytes": 32,
+"note": "物品：g19.js AUC_LOTS 拍賣會底價（武學秘籍 36、上古功法 60、仙凡令 90）"
+},
+{
+"name": "ECON_PRICE_ITEM_NAMES",
+"line": 21059,
+"bytes": 65,
+"note": "物品：g19.js AUC_LOTS 拍賣會底價（武學秘籍 36、上古功法 60、仙凡令 90）"
+},
+{
+"name": "ECON_PRICE_UNIT",
+"line": 21056,
+"bytes": 146,
+"note": "獸皮、獸骨 1（經25 A 使用者定：比照基本資源）；靈芝 24/2、玄鐵 34/2、妖丹 16/4（g19.js AUC_LOTS 拍賣會底價）。"
+},
+{
+"name": "ECON_PROF100",
+"line": 27902,
+"bytes": 297,
+"note": "⑤ A：g18 職業同曲線、同上限；每次動作給多少經驗、各職業上限未有來源 → 參數留空、jobsOn=false，等使用者核准（見 PROF100_PLAN.md 提案表）。"
+},
+{
+"name": "ECON_RANK_FLAGS",
+"line": 23753,
+"bytes": 48,
+"note": "================== 仙武經濟：宗門職位＋篩選＋俸祿／稅連動 ==================="
+},
+{
+"name": "ECON_RANK_TUNE",
+"line": 23764,
+"bytes": 149,
+"note": ""
+},
+{
+"name": "ECON_REALM_KEY",
+"line": 21530,
+"bytes": 101,
+"note": "升級走共用 6 級、費用 ×3、受大殿等級上限（econ_build.js）。"
+},
+{
+"name": "ECON_REALM_LV_CAP",
+"line": 18346,
+"bytes": 25,
+"note": "武徒→Lv2、武師→Lv3、大武師→Lv4、宗師→Lv5、煉氣+→Lv6"
+},
+{
+"name": "ECON_RECRUIT_THRESH_NAMES",
+"line": 24065,
+"bytes": 46,
+"note": "---- 求武台：長老自動收上品以上；無上品不遣散、連續落空要提示；神識探查揭露真實資質 ----"
+},
+{
+"name": "ECON_RING_CAP",
+"line": 18575,
+"bytes": 42,
+"note": "納海戒：原創名。獨立隨身空間，不做遠端存取；認主；元嬰後死亡可掉落。"
+},
+{
+"name": "ECON_SA_DEFAULT",
+"line": 18090,
+"bytes": 56,
+"note": ""
+},
+{
+"name": "ECON_SHOP5_TUNE",
+"line": 20871,
+"bytes": 294,
+"note": "拍賣品「普通／稀有／極品」怎麼對應現有物品品級、金幣存放與發俸祿的方式（見回報的待問清單）。"
+},
+{
+"name": "ECON_SHOPBLD_CATS",
+"line": 21264,
+"bytes": 1059,
+"note": "已上架但不屬本店類別的舊貨：留在貨架照常賣（不刪、不退），下架時照舊退回總倉；只擋新的上架。"
+},
+{
+"name": "ECON_SHOPBLD_DESC",
+"line": 21200,
+"bytes": 179,
+"note": ""
+},
+{
+"name": "ECON_SHOPBLD_MSG",
+"line": 21485,
+"bytes": 445,
+"note": ""
+},
+{
+"name": "ECON_SHOPBLD_TYPES",
+"line": 21193,
+"bytes": 284,
+"note": ""
+},
+{
+"name": "ECON_SHOP_TUNE",
+"line": 18914,
+"bytes": 98,
+"note": ""
+},
+{
+"name": "ECON_SLOT16_BY_TYPE",
+"line": 33823,
+"bytes": 136,
+"note": ""
+},
+{
+"name": "ECON_SLOT16_KEYS",
+"line": 33821,
+"bytes": 78,
+"note": ""
+},
+{
+"name": "ECON_SLOT16_LOGICAL",
+"line": 33822,
+"bytes": 222,
+"note": ""
+},
+{
+"name": "ECON_SLOT16_NAMES",
+"line": 33824,
+"bytes": 263,
+"note": ""
+},
+{
+"name": "ECON_STIPEND_BASE",
+"line": 16049,
+"bytes": 82,
+"note": ""
+},
+{
+"name": "ECON_STIPEND_GOLD",
+"line": 16051,
+"bytes": 90,
+"note": "凡人弟子每年金幣（2026-11-29 創意家採 Gemini；煉氣起仍用 ECON_TUNE.stipend 靈石表）"
+},
+{
+"name": "ECON_STORE_TUNE",
+"line": 18576,
+"bytes": 139,
+"note": ""
+},
+{
+"name": "ECON_SUCC_RT",
+"line": 34896,
+"bytes": 50,
+"note": ""
+},
+{
+"name": "ECON_SUCC_TUNE",
+"line": 34807,
+"bytes": 97,
+"note": "狀態：交接紀錄 S.econ.succLog（最多 20 筆，S.econ 隨存檔整包保存）；其餘不存檔。聯機：只在房主／單機執行。"
+},
+{
+"name": "ECON_TASK_FLAGS",
+"line": 24965,
+"bytes": 18,
+"note": "================== 仙武經濟：任務境界＋易／中／難 ==================="
+},
+{
+"name": "ECON_TASK_HALLAI",
+"line": 25606,
+"bytes": 37,
+"note": "每次接取寫入 S.flags.econTaskTakes（時間、弟子、事務），任務面板（g22 y47EvHtml，現掛任務堂）本來就列出成員名字。"
+},
+{
+"name": "ECON_TASK_POST_ORDER",
+"line": 25675,
+"bytes": 58,
+"note": "由一位空閒的有職位弟子發佈一件（每秒檢查一次）。旗標 taskAutoPost 預設開（?taskpost=0 或 S.econ.flags.taskAutoPost=false 關）。"
+},
+{
+"name": "ECON_TASK_POST_RT",
+"line": 25676,
+"bytes": 39,
+"note": ""
+},
+{
+"name": "ECON_TASK_POST_TUNE",
+"line": 25674,
+"bytes": 30,
+"note": "由一位空閒的有職位弟子發佈一件（每秒檢查一次）。旗標 taskAutoPost 預設開（?taskpost=0 或 S.econ.flags.taskAutoPost=false 關）。"
+},
+{
+"name": "ECON_TASK_TIERS",
+"line": 24966,
+"bytes": 108,
+"note": "================== 仙武經濟：任務境界＋易／中／難 ==================="
+},
+{
+"name": "ECON_TRADE_ST",
+"line": 19323,
+"bytes": 88,
+"note": ""
+},
+{
+"name": "ECON_TRADE_TUNE",
+"line": 19309,
+"bytes": 119,
+"note": ""
+},
+{
+"name": "ECON_TUNE",
+"line": 16071,
+"bytes": 793,
+"note": ""
+},
+{
+"name": "ECON_WB_PEND_TUNE",
+"line": 19108,
+"bytes": 31,
+"note": "經過真實時間 5～10 分鐘（隨機）後才入帳。待售清單存在 S.econ.wbPend（存檔相容：舊檔沒有此欄位時視為空）。"
+},
+{
+"name": "ECON_WB_REASON",
+"line": 19235,
+"bytes": 141,
+"note": ""
+},
+{
+"name": "ECON_WOO_TUNE",
+"line": 24806,
+"bytes": 26,
+"note": "以「弟子身邊」判斷距離，不會把主角拉去流浪者那裡；不改玩家目前的選取。計時只在執行期，不寫存檔。"
+},
+{
+"name": "ECON_XN_PCT",
+"line": 24357,
+"bytes": 16,
+"note": "無第 6／第 7 階，剩餘 0.3+0.2 併入下品 → 下品實際 90.5%。真機率、每次獨立、無保底；不套用求武台 altarMul。"
+},
+{
+"name": "ECON_XN_WANT",
+"line": 24356,
+"bytes": 22,
+"note": "無第 6／第 7 階，剩餘 0.3+0.2 併入下品 → 下品實際 90.5%。真機率、每次獨立、無保底；不套用求武台 altarMul。"
+},
+{
+"name": "EL64",
+"line": 101306,
+"bytes": 107141,
+"note": ""
+},
+{
+"name": "EL_COL",
+"line": 41443,
+"bytes": 51,
+"note": ""
+},
+{
+"name": "ENEMY",
+"line": 977,
+"bytes": 1458,
+"note": ""
+},
+{
+"name": "ENI",
+"line": 35673,
+"bytes": 51370,
+"note": ""
+},
+{
+"name": "EN_KEEP",
+"line": 36399,
+"bytes": 469,
+"note": ""
+},
+{
+"name": "EVENTS",
+"line": 43236,
+"bytes": 4409,
+"note": ""
+},
+{
+"name": "EVIL",
+"line": 44032,
+"bytes": 10,
+"note": "(EL_COL 沿用 g12) const EL_COL_16=['#ffe9a0','#7fe07a','#6fc8ff','#ff8a3a','#c8a060'];"
+},
+{
+"name": "EVTOP1",
+"line": 119283,
+"bytes": 19,
+"note": "v0.7.9 續：紅色警報橫幅（#v47ban，例如「警報：黑風寨山賊集結中」）也移到正上方置中；三者由上往下疊：警報橫幅 → 倒數標籤 → 奇遇。"
+},
+{
+"name": "EXTRA_ST",
+"line": 41290,
+"bytes": 238,
+"note": "室內：等級越高座位與擺設越多"
+},
+{
+"name": "FIT321",
+"line": 110281,
+"bytes": 4126,
+"note": ""
+},
+{
+"name": "FLOOR_THEME",
+"line": 36640,
+"bytes": 52,
+"note": "邊板塊用各自的兩種材質（約 65%／35%），其餘（中州、四角）用草／平原／深林／泥土四段。水、懸崖、山岩、遺跡、石板路照原樣。"
+},
+{
+"name": "FS_OPT",
+"line": 45469,
+"bytes": 68,
+"note": "fs_board（2026-11-22 使用者要求文字調大約 30%）：小＝原大小、中 1.15、大 1.3（預設）、特大 1.5"
+},
+{
+"name": "FX1204",
+"line": 113974,
+"bytes": 135,
+"note": "① 大村民居重疊：新局由 map_chunk 的 3×3 專用格位排；舊存檔（已存下重疊位置）在這裡搬到不重疊的格位（只動座標，不增刪建物）。"
+},
+{
+"name": "FX1204_BIG",
+"line": 113978,
+"bytes": 91,
+"note": "小村／村落：原本 (3,2) 的民居正好在交易所＋委託版正前方（畫面下方），屋頂把它們下半截蓋住 → 改到 (6,0)（新局由 map_chunk／g2 直接排，舊存檔在這裡搬）"
+},
+{
+"name": "FX1204_COVER_SKIP",
+"line": 114107,
+"bytes": 83,
+"note": "建築外形取「地面菱形往上拉高 h」的六邊形（世界像素），資源圖示取格心往上約 34px 的小框；四角都在六邊形內、且資源在建築後方（先畫）才算蓋住。"
+},
+{
+"name": "FX1204_SMALL",
+"line": 113977,
+"bytes": 49,
+"note": "小村／村落：原本 (3,2) 的民居正好在交易所＋委託版正前方（畫面下方），屋頂把它們下半截蓋住 → 改到 (6,0)（新局由 map_chunk／g2 直接排，舊存檔在這裡搬）"
+},
+{
+"name": "G36_SIDE_MODALS",
+"line": 84672,
+"bytes": 15,
+"note": "現在：這兩個面板開著時，把橫幅與通知排到面板旁邊較寬的一側空白（小地圖下方）；空間不夠才改排到畫面底部。"
+},
+{
+"name": "GAIT",
+"line": 44153,
+"bytes": 28,
+"note": ""
+},
+{
+"name": "GATE2",
+"line": 119356,
+"bytes": 24,
+"note": "錨點＝地面菱形中心，寬度讓長邊剛好蓋住牆缺口，高度等比縮放（不再變形）。?gate2=0 關閉。"
+},
+{
+"name": "GB82",
+"line": 109345,
+"bytes": 108648,
+"note": ""
+},
+{
+"name": "GB82_DIRS",
+"line": 109349,
+"bytes": 55,
+"note": ""
+},
+{
+"name": "GCALL",
+"line": 89514,
+"bytes": 94,
+"note": ""
+},
+{
+"name": "GCLR1",
+"line": 119453,
+"bytes": 51,
+"note": "補的民居（_vf1）找不到空位就拆掉。每 2 秒檢查一次（村莊升級牆變大、門換位置後也會再清）。?gclr1=0 關閉。"
+},
+{
+"name": "GEAR",
+"line": 41559,
+"bytes": 331090,
+"note": ""
+},
+{
+"name": "GEAR_ORDER",
+"line": 41570,
+"bytes": 74,
+"note": ""
+},
+{
+"name": "GEN3",
+"line": 110540,
+"bytes": 584,
+"note": ""
+},
+{
+"name": "GEN3_NOVS",
+"line": 111198,
+"bytes": 2,
+"note": "---- 依村分桶的 vstruct 清單（修正 M2；只給繪製路徑用）----"
+},
+{
+"name": "GEN3_OCC",
+"line": 113302,
+"bytes": 23,
+"note": ""
+},
+{
+"name": "GEN3_VSPR",
+"line": 113135,
+"bytes": 58,
+"note": ""
+},
+{
+"name": "GFIT1",
+"line": 119316,
+"bytes": 35,
+"note": "門點相對建築原點 (t, s+0.45) → 鏡像後 (s+0.45, t)。放在 GFIT1 之前，讓 GFIT1 的貼地縮放再套在鏡像後的門點上。"
+},
+{
+"name": "GF_CATALOG",
+"line": 62099,
+"bytes": 95667,
+"note": ""
+},
+{
+"name": "GF_CFG",
+"line": 62417,
+"bytes": 883,
+"note": ""
+},
+{
+"name": "GF_SCHOOLS",
+"line": 62097,
+"bytes": 112,
+"note": "================== cult_gf_data.js：功法目錄（一列一門；加列即可擴充）=================="
+},
+{
+"name": "GF_TIERS",
+"line": 62098,
+"bytes": 163,
+"note": "================== cult_gf_data.js：功法目錄（一列一門；加列即可擴充）=================="
+},
+{
+"name": "GRADE_FORMAL",
+"line": 56733,
+"bytes": 20,
+"note": ""
+},
+{
+"name": "GRND",
+"line": 36615,
+"bytes": 581,
+"note": "BUG-01（2026-12-03）：1 號地形是「深林」（可走、長樹、有路），原本的 tile_deep.png 是深海水面 → 樹長在海裡、人走在水上；改用 tile_forest.png（深綠林地）。tile_de"
+},
+{
+"name": "GRND_FILES",
+"line": 36616,
+"bytes": 136,
+"note": "BUG-01（2026-12-03）：1 號地形是「深林」（可走、長樹、有路），原本的 tile_deep.png 是深海水面 → 樹長在海裡、人走在水上；改用 tile_forest.png（深綠林地）。tile_de"
+},
+{
+"name": "GROUND_FAM",
+"line": 36639,
+"bytes": 32,
+"note": "邊板塊用各自的兩種材質（約 65%／35%），其餘（中州、四角）用草／平原／深林／泥土四段。水、懸崖、山岩、遺跡、石板路照原樣。"
+},
+{
+"name": "GSHOW",
+"line": 36641,
+"bytes": 87,
+"note": ""
+},
+{
+"name": "GT",
+"line": 56323,
+"bytes": 42,
+"note": ""
+},
+{
+"name": "GT_ATOMIC_RAW",
+"line": 56575,
+"bytes": 2,
+"note": "既有本機 UI／自主逛店沿同一原子核心，不改付款人與價規；net wrapper 在 client 端仍只送 intent。"
+},
+{
+"name": "GUARD1",
+"line": 119438,
+"bytes": 17,
+"note": "這裡統一判定：村莊不是敵對、也沒在打我方的人或建築 → 友方村衛。自動選上的攻擊任務若指向友方村衛就取消；玩家手動下令（task.man）不擋。"
+},
+{
+"name": "GUIDE_CATS",
+"line": 41371,
+"bytes": 313,
+"note": ""
+},
+{
+"name": "HABS",
+"line": 43323,
+"bytes": 55,
+"note": "---------- 弟子自主行動 ----------"
+},
+{
+"name": "HAB_W",
+"line": 43326,
+"bytes": 276,
+"note": ""
+},
+{
+"name": "HB48",
+"line": 38573,
+"bytes": 1485,
+"note": "v0.4.8 頭頂條由上到下：氣血 → 靈氣 → 護體 → 修為（HB48 由外層依照有沒有靈氣／護體算好位置）"
+},
+{
+"name": "HINTS_PC",
+"line": 102985,
+"bytes": 1573,
+"note": "---- 目標與提示 ----"
+},
+{
+"name": "HINTS_TOUCH",
+"line": 102989,
+"bytes": 1482,
+"note": ""
+},
+{
+"name": "HL63",
+"line": 100959,
+"bytes": 88621,
+"note": ""
+},
+{
+"name": "HL63GC",
+"line": 101111,
+"bytes": 88615,
+"note": "hl63Geom＝hl63GeomRaw 加上直接映射結果快取（說明見檔頭「第7項-A」註解）"
+},
+{
+"name": "HL63_NOCELL",
+"line": 101065,
+"bytes": 2,
+"note": "opt-20261202：每格（300×300）的「九宮格候選山」算一次記在索引物件上（順序同原本 a,b 迴圈），原本每次查都組 9 次字串"
+},
+{
+"name": "INJ",
+"line": 44753,
+"bytes": 165,
+"note": ""
+},
+{
+"name": "INJOB",
+"line": 39697,
+"bytes": 576,
+"note": "================== v0.3.3：可進入的建築（室內）、館內弟子、外觀變化 =================="
+},
+{
+"name": "IT",
+"line": 39895,
+"bytes": 21,
+"note": "---- 室內：座標換算與點擊 ----"
+},
+{
+"name": "JINDAN_MUL_BY_REALM",
+"line": 900,
+"bytes": 45,
+"note": "威壓：技能鍵固定 jindan（存檔／聯機／快捷鍵不變）；顯示名與傷害倍率隨施放者境界（弟子同規則）"
+},
+{
+"name": "JOB_NAME",
+"line": 102690,
+"bytes": 285,
+"note": ""
+},
+{
+"name": "JOB_OF",
+"line": 39704,
+"bytes": 143,
+"note": ""
+},
+{
+"name": "JOB_SLOTS",
+"line": 39705,
+"bytes": 90,
+"note": ""
+},
+{
+"name": "JOB_TELL",
+"line": 35660,
+"bytes": 2,
+"note": ""
+},
+{
+"name": "KE",
+"line": 41441,
+"bytes": 31,
+"note": ""
+},
+{
+"name": "KPATH",
+"line": 45194,
+"bytes": 146,
+"note": ""
+},
+{
+"name": "KPERK",
+"line": 45202,
+"bytes": 472,
+"note": "聲望帶來的功法／被動"
+},
+{
+"name": "LBL1204",
+"line": 114067,
+"bytes": 8,
+"note": "⑤ 副本裡撤離陣／試煉門／首領傳送門被好幾層畫法各畫一次名牌（兩行重複）→ 同一格畫面內、同字、位置相近（60px 內）只畫第一次"
+},
+{
+"name": "LBLQ",
+"line": 112457,
+"bytes": 1047,
+"note": "室內／副本在 draw 前段就 return，不會呼叫 wtPathDraw。"
+},
+{
+"name": "LBLQ_F1",
+"line": 112467,
+"bytes": 253,
+"note": ""
+},
+{
+"name": "LBLQ_UNDO",
+"line": 112460,
+"bytes": 2,
+"note": ""
+},
+{
+"name": "LD62",
+"line": 100877,
+"bytes": 88,
+"note": ""
+},
+{
+"name": "LG_EL",
+"line": 976,
+"bytes": 31,
+"note": ""
+},
+{
+"name": "LV_SLOT_ADD",
+"line": 41172,
+"bytes": 75,
+"note": ""
+},
+{
+"name": "MAPHINT",
+"line": 96261,
+"bytes": 673678,
+"note": "只讀既有互動資料，不改任何數值與點擊行為。開關：MAP_TUNE.hint.on；網址 ?hint=0。存檔只多 S.flags.mapHintSeen。"
+},
+{
+"name": "MAPHINT_COL",
+"line": 96315,
+"bytes": 103,
+"note": "---- 小地圖／大地圖圖示 ----"
+},
+{
+"name": "MAP_AI_MIRROR_LOCK",
+"line": 14694,
+"bytes": 102,
+"note": ""
+},
+{
+"name": "MAP_AI_MIRROR_PERSONA",
+"line": 14734,
+"bytes": 863,
+"note": ""
+},
+{
+"name": "MAP_BANDIT_CAPS",
+"line": 2128,
+"bytes": 448,
+"note": "山賊境界：散兵≤大武師(2)、頭目≤宗師(3)；罕見具名寨主≤煉氣一層(4,0)"
+},
+{
+"name": "MAP_BOSS_VARIANTS",
+"line": 2446,
+"bytes": 315,
+"note": "type: dungeon|maze|ruin|forbid|mystic ；各 2–3；不改 g13，由 map_dungeons 掛到 DGS 物件屬性"
+},
+{
+"name": "MAP_CAVE",
+"line": 12685,
+"bytes": 65,
+"note": "client（v49Client）沿用原 tick 的早退，不觸發；不碰 net*.js 流程。"
+},
+{
+"name": "MAP_CHUNK",
+"line": 90097,
+"bytes": 306068,
+"note": "預設啟動（MAP_TUNE.chunk.on／MAP_CHUNK_DATA.on）；網址參數 =0／off／false 關閉。所有包裝皆 try/catch。不改 g*／net*／econ*／組裝腳本。"
+},
+{
+"name": "MAP_CHUNK_AXIS",
+"line": 1899,
+"bytes": 715,
+"note": "回傳的陣列與板塊物件是共用的，一律唯讀（全專案查過沒有人寫入）。"
+},
+{
+"name": "MAP_CHUNK_DATA",
+"line": 1793,
+"bytes": 4178,
+"note": "中州四座板塊傳送門與對向回程門見 portals（草案 §5.2）。"
+},
+{
+"name": "MAP_CITIES",
+"line": 1950,
+"bytes": 758,
+"note": "錨點必須在中央矩形 [80,208)×[80,208) 之外"
+},
+{
+"name": "MAP_CITY_SERVICE_STUB",
+"line": 1960,
+"bytes": 293,
+"note": ""
+},
+{
+"name": "MAP_COOP_RNG_KEYS",
+"line": 3504,
+"bytes": 39,
+"note": "用語對齊 NET_DESIGN／net2：pkey、房主權威、snapshot／netShareWorld、S.flags.netOwner／netWv"
+},
+{
+"name": "MAP_DGART",
+"line": 10903,
+"bytes": 149,
+"note": "載入：g13 drawDungeon 之後（見 MAP_SCHEMA §14）；本檔可延遲安裝。"
+},
+{
+"name": "MAP_DGART_THEMES",
+"line": 11096,
+"bytes": 2513,
+"note": "五境：dungeon 副本／maze 迷宮／ruin 遺跡／forbid 禁地／mystic 玄境"
+},
+{
+"name": "MAP_DGS",
+"line": 2452,
+"bytes": 4713,
+"note": ""
+},
+{
+"name": "MAP_DG_GATES",
+"line": 2479,
+"bytes": 972,
+"note": "入口錨（N_MAP 288，中央 128 外）"
+},
+{
+"name": "MAP_DG_LOOT",
+"line": 2533,
+"bytes": 33263,
+"note": ""
+},
+{
+"name": "MAP_DG_LOOT_BOSS_RATES",
+"line": 2508,
+"bytes": 34,
+"note": "type：gear＝裝備／gongfa＝功法／treasure＝至寶。本檔由 map_dg_loot.js 讀取；副本介紹請用 mapDgLootList(kind)。"
+},
+{
+"name": "MAP_DG_LOOT_NEW_GEAR",
+"line": 2513,
+"bytes": 3324,
+"note": "元嬰／化神裝備（econ 目錄只到金丹，缺的才新增；名稱原創；數值＝金丹套 ×1.27／境，只由副本掉落、不進鍛造坊）"
+},
+{
+"name": "MAP_DG_LOOT_QI_TIER",
+"line": 2509,
+"bytes": 96,
+"note": ""
+},
+{
+"name": "MAP_DG_LOOT_RATES",
+"line": 2507,
+"bytes": 34,
+"note": "type：gear＝裝備／gongfa＝功法／treasure＝至寶。本檔由 map_dg_loot.js 讀取；副本介紹請用 mapDgLootList(kind)。"
+},
+{
+"name": "MAP_DG_LOOT_TIER_N",
+"line": 2511,
+"bytes": 38,
+"note": ""
+},
+{
+"name": "MAP_DG_LOOT_TYPE_N",
+"line": 2510,
+"bytes": 55,
+"note": ""
+},
+{
+"name": "MAP_DG_PARTY_PENDING",
+"line": 13397,
+"bytes": 2,
+"note": "key 用 'item:xfl'（對齊 XW_STORE.add／net35Legacy /^item:/）。靈石不在此入帳。失敗不結算。"
+},
+{
+"name": "MAP_DG_REALM_LIFT",
+"line": 2322,
+"bytes": 214,
+"note": "2026-11-21：解除烈焰／星海／潮生／寒溟／玄淵／寂照的金丹壓制，改依區帶出元嬰～地仙。預設開。"
+},
+{
+"name": "MAP_DIPLO_INIT",
+"line": 2007,
+"bytes": 447,
+"note": "可選覆寫對；未列出者由 align 推導"
+},
+{
+"name": "MAP_ENEMY_GEAR_TEMPLATES",
+"line": 2119,
+"bytes": 237,
+"note": ""
+},
+{
+"name": "MAP_ENEMY_TIERS",
+"line": 2105,
+"bytes": 418,
+"note": "同境基礎 ≈ 玩家 ±10%（對標 MAP_TUNE.npcBaseStatSlack）"
+},
+{
+"name": "MAP_ENEMY_TYPE_TIER",
+"line": 2114,
+"bytes": 183,
+"note": "類型 → 預設層級（可被 decorate opts.tier 覆寫）"
+},
+{
+"name": "MAP_EV",
+"line": 88749,
+"bytes": 57,
+"note": "只標記，下一次掃描重套（都只在數值真的被改過時才重套，不會疊加）。g33 enSpdSync 境界移速加成這類「加差值」的規則，掃描時差值也按同比例減。"
+},
+{
+"name": "MAP_EVENTS",
+"line": 12029,
+"bytes": 2824,
+"note": "輕量事件匯出（整合者可改接 UI／聯機）；PHASE1 只留陣列緩衝"
+},
+{
+"name": "MAP_EV_PREC",
+"line": 88772,
+"bytes": 31,
+"note": "各屬性的顯示精度：氣血整數、攻擊／防禦 0.1；移速、閃避、暴擊類不顯示或為比率，用 4 位小數"
+},
+{
+"name": "MAP_FLAGS_DEFAULT",
+"line": 1214,
+"bytes": 162,
+"note": "不穩功能一律 false；整合者／除錯才可改 S.map.flags"
+},
+{
+"name": "MAP_GEAR_FALLBACK",
+"line": 2095,
+"bytes": 487,
+"note": "GEAR 只讀：若主程式已載入 GEAR 則沿用；否則用同源結構回退表（不改 g12.js）"
+},
+{
+"name": "MAP_GEAR_ORDER_FALLBACK",
+"line": 2100,
+"bytes": 74,
+"note": ""
+},
+{
+"name": "MAP_GF_DROP",
+"line": 3227,
+"bytes": 290,
+"note": "來源機率（是否掉落由 map 決定；抽哪一卷交給 CultGF.rollDrop／XW_GF.list）"
+},
+{
+"name": "MAP_GF_FACTION_SCHOOL_W",
+"line": 3217,
+"bytes": 154,
+"note": "權重抽樣僅用 zheng／xie／xian；散修預設 正0.6／仙0.4，永不邪"
+},
+{
+"name": "MAP_GF_FACTION_TO_SCHOOL",
+"line": 3211,
+"bytes": 94,
+"note": "CultGF school 僅 zheng／xie／xian。faction→school 可調（MAP_TUNE.gf.schoolMap／schoolW）。"
+},
+{
+"name": "MAP_MOUNTS",
+"line": 1970,
+"bytes": 431,
+"note": "圓形區；錨在中央 128 之外或跨邊。ownerSect 解鎖時為 null"
+},
+{
+"name": "MAP_QMUL_FALLBACK",
+"line": 2103,
+"bytes": 19,
+"note": ""
+},
+{
+"name": "MAP_SAFE_LAND",
+"line": 12871,
+"bytes": 56,
+"note": ""
+},
+{
+"name": "MAP_SAFE_POLICY",
+"line": 12827,
+"bytes": 94,
+"note": "B-38 階段修正：全員預排成功才進原傳送／扣款流程；容量不足不降為重疊。"
+},
+{
+"name": "MAP_SAFE_UNIT_KEYS",
+"line": 12889,
+"bytes": 66,
+"note": "僅保存本次傳送會改的欄位，不複製／回滾整個 S；例外仍向呼叫者拋出。"
+},
+{
+"name": "MAP_SECTS",
+"line": 1997,
+"bytes": 973,
+"note": ""
+},
+{
+"name": "MAP_SECT_TUNE",
+"line": 1980,
+"bytes": 305,
+"note": "大殿錨在中央 128（off=80 → [80,208)）之外"
+},
+{
+"name": "MAP_SPDCAP",
+"line": 6959,
+"bytes": 73,
+"note": ""
+},
+{
+"name": "MAP_SPECIAL",
+"line": 3045,
+"bytes": 3162,
+"note": "新增下一本：在 MAP_SPECIAL 加一筆，並在 MAP_TUNE 放同名可調項；邏輯走 map_special.js。"
+},
+{
+"name": "MAP_STORY_CHAPS",
+"line": 3157,
+"bytes": 245,
+"note": "第二、三章預設開啟（2026-11-21）；旗沒開就不註冊 DGS／入口。機制見 map_special.js。"
+},
+{
+"name": "MAP_STORY_WX_EL",
+"line": 9634,
+"bytes": 39,
+"note": "---- 第三章：五行通天靈脈 ----"
+},
+{
+"name": "MAP_STP",
+"line": 12736,
+"bytes": 48,
+"note": "沿用既有 shrines()／shrFound()／xnLand()／xnPut()，不改原本石碑面板的單人傳送（仍免費）。"
+},
+{
+"name": "MAP_TRAVEL_ENC",
+"line": 2436,
+"bytes": 465,
+"note": ""
+},
+{
+"name": "MAP_TRAVEL_TUNE",
+"line": 2423,
+"bytes": 162,
+"note": "================== v0.4.x map PHASE5：途中遭遇權重／文案（原創）=================="
+},
+{
+"name": "MAP_TUNE",
+"line": 1243,
+"bytes": 7231,
+"note": ""
+},
+{
+"name": "MAP_VR",
+"line": 88892,
+"bytes": 127,
+"note": "玩家看到的位置只有一個：左上任務列下方的「村莊告急」卡（點一下鏡頭移到該村）；事件發生時另跳一則提示。"
+},
+{
+"name": "MAP_VR_PICK",
+"line": 89437,
+"bytes": 200,
+"note": ""
+},
+{
+"name": "MAP_VR_UI",
+"line": 89384,
+"bytes": 44,
+"note": "---------- 畫面：唯一的狀態位置「村莊告急」卡 ----------"
+},
+{
+"name": "MAP_ZB16_TUNE",
+"line": 13785,
+"bytes": 405,
+"note": "掛鉤（都在本檔 wrap，不改 g*／econ*）：mapZbLootToInv、econSlot16Migrate、econSlot16MigrateAll、itemName（至寶顯示「至寶・名」）。"
+},
+{
+"name": "MAP_ZB_REG_HS_DG",
+"line": 13960,
+"bytes": 30,
+"note": ""
+},
+{
+"name": "MAP_ZB_REG_HT_DG",
+"line": 13961,
+"bytes": 15,
+"note": ""
+},
+{
+"name": "MAP_ZB_REG_YY_DG",
+"line": 13959,
+"bytes": 69,
+"note": ""
+},
+{
+"name": "MAP_ZB_SLOTS",
+"line": 2034,
+"bytes": 107,
+"note": "MAP_ZB_SLOTS 為舊版（v0.4）六種部位，只留給舊檔搬移辨識用；body 僅作分類說明。"
+},
+{
+"name": "MAP_ZG",
+"line": 7131,
+"bytes": 124,
+"note": "佇列存在 S.flags.zg（隨存檔），讀檔後照原時間補。"
+},
+{
+"name": "MAP_ZHIBAO",
+"line": 2035,
+"bytes": 22104,
+"note": "MAP_ZB_SLOTS 為舊版（v0.4）六種部位，只留給舊檔搬移辨識用；body 僅作分類說明。"
+},
+{
+"name": "MAT_DESC",
+"line": 41547,
+"bytes": 10889,
+"note": ""
+},
+{
+"name": "MAT_NAMES",
+"line": 41538,
+"bytes": 1955,
+"note": "---- 材料、丹藥、丹方 ----"
+},
+{
+"name": "MAT_PRECIOUS",
+"line": 41545,
+"bytes": 255,
+"note": ""
+},
+{
+"name": "MB53",
+"line": 100405,
+"bytes": 144,
+"note": "2026-12-08 QCHAR1：使用者「角色用最初版的角色，就是Q版小人」→ 貼圖人物預設關閉，走原本程式畫的 Q 版小人；網址 ?mobs53=1 可開回貼圖"
+},
+{
+"name": "MB53_D8",
+"line": 100406,
+"bytes": 31,
+"note": ""
+},
+{
+"name": "MB53_DN",
+"line": 100407,
+"bytes": 37,
+"note": ""
+},
+{
+"name": "MB53_FL",
+"line": 100409,
+"bytes": 29,
+"note": ""
+},
+{
+"name": "MB53_UR",
+"line": 100408,
+"bytes": 33,
+"note": ""
+},
+{
+"name": "MEDG1",
+"line": 119449,
+"bytes": 7,
+"note": "v0.7.9 MEDGUARD1（使用者選「只有被打到才打斷」）：最後一道關卡——打坐／練功中的弟子，3 秒內沒被打到，就不接受自動派來的攻擊任務（玩家右鍵下令 XCO.man 或 t.man 照常）"
+},
+{
+"name": "MINE_GRADE",
+"line": 56639,
+"bytes": 43,
+"note": ""
+},
+{
+"name": "MINE_GRADE_P",
+"line": 56637,
+"bytes": 29,
+"note": "限制：僅在四品總庫啟用（treasury）時有分品級的庫存；關閉時舊 S.res.lingshi 只有單一數值，無處存中／上品 → 維持原樣全記下品（待權威帳本遷移）。"
+},
+{
+"name": "MMB",
+"line": 97565,
+"bytes": 500,
+"note": "標記（城、村寨、副本入口、傳送門、宗門山、玩家）用世界座標畫。不新增玩家可見文字（名稱全取自既有資料）。"
+},
+{
+"name": "MMB_RGB",
+"line": 97641,
+"bytes": 2,
+"note": ""
+},
+{
+"name": "N27_DIE_TXT",
+"line": 75184,
+"bytes": 90,
+"note": ""
+},
+{
+"name": "N50",
+"line": 98421,
+"bytes": 2,
+"note": ""
+},
+{
+"name": "N50DEB",
+"line": 98417,
+"bytes": 2,
+"note": "結果靠既有狀態包回到客機（S.res、單位、裝備欄位）＋ net20 的 n50 慢包（S.flags.cbld／board／merch／relic）。"
+},
+{
+"name": "N50UI",
+"line": 98455,
+"bytes": 23,
+"note": "客機收房主的回傳：候選人清單、定品視窗"
+},
+{
+"name": "NAMES",
+"line": 59949,
+"bytes": 8619,
+"note": ""
+},
+{
+"name": "NET",
+"line": 70843,
+"bytes": 714,
+"note": ""
+},
+{
+"name": "NET10",
+"line": 71894,
+"bytes": 14,
+"note": "全部以包裝實作，不改 g*.js。"
+},
+{
+"name": "NET13",
+"line": 72097,
+"bytes": 39,
+"note": "永不卡住：副本結束、斷線、回到隊伍、離開房間 → 面板自動關閉。"
+},
+{
+"name": "NET16",
+"line": 72466,
+"bytes": 269,
+"note": "副本進行中轉移：副本進度不保留，所有人回到宗門（世界副本）。"
+},
+{
+"name": "NET17",
+"line": 72584,
+"bytes": 29,
+"note": "旗標：NET_FLAGS.bossgate（?netexp=-bossgate 關閉 → 回到原本行為、沒有傳送點）。"
+},
+{
+"name": "NET18",
+"line": 72685,
+"bytes": 76,
+"note": "聯機玩家救援：其他玩家（成員化身）站在倒地者旁 3 秒就救起（主角原本就會救）；房主主角聯機時也會倒地（附近有同門或其他玩家才倒地，否則照舊直接身隕）。"
+},
+{
+"name": "NET18_VK",
+"line": 72689,
+"bytes": 79,
+"note": ""
+},
+{
+"name": "NET19",
+"line": 72750,
+"bytes": 37,
+"note": "旗標 netexp=gather（預設開）。成員端把採集意圖轉給主機；主機對該化身跑原本的 runTask 採集（g4：S.res++、floater、gainXiu），不走弟子 job／carry。"
+},
+{
+"name": "NET20",
+"line": 72802,
+"bytes": 70,
+"note": "石碑的靜坐／傳送只在成員本機改座標 → 下一包位置又被拉回去（橡皮筋）；成員走到石碑旁也不會「發現」石碑。"
+},
+{
+"name": "NET21",
+"line": 73527,
+"bytes": 108,
+"note": "host 驗權後硬寫 start(u,{netAuthorized:true})，不把 client 的 flag 往下傳。"
+},
+{
+"name": "NET22",
+"line": 73733,
+"bytes": 42,
+"note": "不改 cult_life.js／build.py／g*。成員 np 老化／到期等 owner 把 np 當 PC；此檔不另做第二套老化。"
+},
+{
+"name": "NET27",
+"line": 75093,
+"bytes": 191,
+"note": "客機防呆：cultStartBreak 改送 break 意圖、cultPayBreak 不在客機扣款（雙保險；正常點擊已由 net2 tryBreak 攔成意圖）。"
+},
+{
+"name": "NET28",
+"line": 75341,
+"bytes": 128,
+"note": "每個 st 封包夾帶 m.n28＝整張表（新進房成員第一個 st 就拿到）；畫面位置：v169Seats 依表把人放到他選的座位，原本佔那格的人挪到別的空格。"
+},
+{
+"name": "NET29",
+"line": 75469,
+"bytes": 43,
+"note": "客機收到 sectFounded 由 false→true：本地播儀式（光效＋toast），旗子由 g29 drawBuilding 依 S 欄位自己畫。"
+},
+{
+"name": "NET29_KEYS",
+"line": 75470,
+"bytes": 98,
+"note": "客機收到 sectFounded 由 false→true：本地播儀式（光效＋toast），旗子由 g29 drawBuilding 依 S 欄位自己畫。"
+},
+{
+"name": "NET30",
+"line": 75720,
+"bytes": 54,
+"note": "開關：NET_FLAGS.syncGuard 預設 true（安全檢查，正常封包不會被擋）；?netexp=-syncGuard 關閉，執行期 NET30.set(false)。"
+},
+{
+"name": "NET31",
+"line": 75757,
+"bytes": 68,
+"note": "開關：NET_FLAGS.commSync 預設 true；?netexp=-commSync 或 NET31.set(false) 關閉（回到只靠 net20 的舊行為）。"
+},
+{
+"name": "NET32",
+"line": 75797,
+"bytes": 71,
+"note": "開關：NET_FLAGS.craftqSync 預設 true；?netexp=-craftqSync 或 NET32.set(false)。不改存檔結構。"
+},
+{
+"name": "NET33",
+"line": 75852,
+"bytes": 35,
+"note": "開關：NET_FLAGS.tjtSync 預設 true；?netexp=-tjtSync 或 NET33.set(false)（回到舊行為）。不改存檔結構。"
+},
+{
+"name": "NET34",
+"line": 75883,
+"bytes": 149,
+"note": "4) 房主端直接寫 S.res 的 net 寫入點改走 XW_STORE：net4 netApplySell、net15 vote.ask、net18 netGatherFree（API 失敗時退回原寫法）。"
+},
+{
+"name": "NET34_KEYS",
+"line": 75888,
+"bytes": 55,
+"note": ""
+},
+{
+"name": "NET35",
+"line": 75977,
+"bytes": 153,
+"note": "開關：NET_FLAGS.dgPart 預設 true；?netexp=-dgPart 或 NET35.set(false) → 兩個函式回 null／{ok:false,reason:'off'}（地圖走舊的本機入帳）"
+},
+{
+"name": "NET36",
+"line": 76064,
+"bytes": 11,
+"note": "開關：NET_FLAGS.ownBag 預設 true；?netexp=-ownBag 或 NET36.set(false) 關閉（回到不傳化身行囊的舊行為）。不改存檔結構。"
+},
+{
+"name": "NET37",
+"line": 76091,
+"bytes": 52,
+"note": "?netexp=-taskSafe / -enterSync / -friendList（或 NET37.set({...})）回到舊行為。不改存檔結構。"
+},
+{
+"name": "NET38",
+"line": 76297,
+"bytes": 19,
+"note": "這裡：1) 提示改成玩家看得懂的一句；2) 在確認視窗之前就擋；3) 涵蓋存讀檔面板、快速讀檔、標題繼續、舊式讀檔。只包裝，不改存檔。"
+},
+{
+"name": "NET39",
+"line": 76321,
+"bytes": 34,
+"note": "修法（只包裝）：客人的室內同步一律走同步切換；化身已進到自己要進的那棟就立刻切畫面。單機淡出不變。"
+},
+{
+"name": "NET40",
+"line": 76333,
+"bytes": 11,
+"note": "室內面板開著且跟組隊小窗重疊時，小窗改放到室內面板下方（放不下就放右側），不覆寫玩家自己拖過的位置；離開室內後回原位。"
+},
+{
+"name": "NET9",
+"line": 71760,
+"bytes": 60,
+"note": "依賴：net2（NET、netHostTick、netPatch、netClientUpdate、netPlayerList、netHostDrop、netApplyIntent）、net3（netRender、netU"
+},
+{
+"name": "NETA",
+"line": 73155,
+"bytes": 3831,
+"note": "不重建 netHostSend；只 wrap netCast(st)。不接 xlodPack。"
+},
+{
+"name": "NETMAP",
+"line": 72885,
+"bytes": 212,
+"note": "聯機時 gate 不支援的 travel／多分區入口與 tick；不改使用者存檔 flags。單機（無 NET.role）不受影響。"
+},
+{
+"name": "NETMAP_UNIT",
+"line": 72886,
+"bytes": 16,
+"note": "聯機時 gate 不支援的 travel／多分區入口與 tick；不改使用者存檔 flags。單機（無 NET.role）不受影響。"
+},
+{
+"name": "NETXW",
+"line": 73106,
+"bytes": 90,
+"note": "· 主機轉移：最新世界副本與即時畫面的世界格不同 → 改用整份即時快照，避免座標被 g24 再轉一次。"
+},
+{
+"name": "NET_AUTH_LIVE_E",
+"line": 73157,
+"bytes": 118,
+"note": ""
+},
+{
+"name": "NET_AUTH_LIVE_U",
+"line": 73156,
+"bytes": 403,
+"note": "不重建 netHostSend；只 wrap netCast(st)。不接 xlodPack。"
+},
+{
+"name": "NET_CODE_RETRY",
+"line": 70848,
+"bytes": 15,
+"note": ""
+},
+{
+"name": "NET_DGASK",
+"line": 72644,
+"bytes": 9,
+"note": "按「離開秘境」才送 {a:'dgexit'}；房主再驗證一次距離後 netDgLeave。其他人完全不受影響。單機的 X47.dgAsk 關閉時沿用舊行為（直接離開）。"
+},
+{
+"name": "NET_ERR_MSG",
+"line": 70638,
+"bytes": 1067,
+"note": ""
+},
+{
+"name": "NET_FLAGS",
+"line": 72046,
+"bytes": 347,
+"note": "功能開關（net12 起的新功能）：?netexp=名稱 打開、?netexp=-名稱 關閉（逗號分隔）。預設值見下；未完成的功能預設 false。"
+},
+{
+"name": "NET_FWD",
+"line": 71292,
+"bytes": 1002,
+"note": "strict 回傳 null／undefined 也算失敗；after() 執行成功後；trim 成員端去掉尾端的 null 參數。"
+},
+{
+"name": "NET_G19_CHK",
+"line": 71702,
+"bytes": 2,
+"note": "依賴：net2（NET、netIntent、player 包裝）、net4（netFwd 登記表）、net5（netDgLeave、netClientRxExtra）。"
+},
+{
+"name": "NET_ICE",
+"line": 70612,
+"bytes": 295,
+"note": "（保留 sdpSemantics 等未知預設欄位與庫內 ICE，不把庫憑證抄進原始碼）。讀不到則沿用舊行為，不 throw。"
+},
+{
+"name": "NET_ICE_TXT",
+"line": 71260,
+"bytes": 261,
+"note": ""
+},
+{
+"name": "NET_LIFE_LIVE",
+"line": 73734,
+"bytes": 117,
+"note": "不改 cult_life.js／build.py／g*。成員 np 老化／到期等 owner 把 np 當 PC；此檔不另做第二套老化。"
+},
+{
+"name": "NET_LIVE_E",
+"line": 70863,
+"bytes": 274,
+"note": ""
+},
+{
+"name": "NET_LIVE_U",
+"line": 70859,
+"bytes": 1171,
+"note": "即時同步欄位（其餘欄位靠完整快照／世界副本）"
+},
+{
+"name": "NET_PC_STATS",
+"line": 72051,
+"bytes": 79,
+"note": ""
+},
+{
+"name": "NET_PEERJS_SRC",
+"line": 70562,
+"bytes": 132,
+"note": "先載入與遊戲同目錄的 vendored 副本（_dev/v45/vendor/peerjs.min.js，PeerJS 1.5.5），失敗才用 CDN"
+},
+{
+"name": "NET_PT",
+"line": 72153,
+"bytes": 50,
+"note": "主機為準：隊伍存在 S.flags.netPt（跟世界存檔走，以 pkey 綁定），變更時廣播 {t:'pt'}。開關：?netexp=-party"
+},
+{
+"name": "NET_RELAY",
+"line": 70745,
+"bytes": 96,
+"note": ""
+},
+{
+"name": "NET_RELAY_DEFAULTS",
+"line": 70734,
+"bytes": 229,
+"note": "localStorage.xw_relay 可放同樣的值。?net=bc / ?net=ws://… 等舊參數照舊，不經過這裡。"
+},
+{
+"name": "NET_RK",
+"line": 71367,
+"bytes": 165,
+"note": "---- 區域狀態 ----"
+},
+{
+"name": "NET_SIM",
+"line": 70847,
+"bytes": 11,
+"note": ""
+},
+{
+"name": "NET_SLOT_NAME",
+"line": 71666,
+"bytes": 179,
+"note": ""
+},
+{
+"name": "NET_TUNE",
+"line": 71961,
+"bytes": 37,
+"note": "- 不得佔用寶座、不享大殿閉關倍率；主人重新連線 → 立刻恢復全速、清掉離線狀態。"
+},
+{
+"name": "NET_TURN",
+"line": 70614,
+"bytes": 2,
+"note": ""
+},
+{
+"name": "NET_VOTE",
+"line": 72399,
+"bytes": 39,
+"note": "後加入的成員會收到進行中的議事。開關：?netexp=-vote"
+},
+{
+"name": "NET_XTL_LIVE",
+"line": 73528,
+"bytes": 26,
+"note": "host 驗權後硬寫 start(u,{netAuthorized:true})，不把 client 的 flag 往下傳。"
+},
+{
+"name": "NH",
+"line": 115543,
+"bytes": 3276,
+"note": "新局與舊存檔共用同一段（結構在載入窗口時才長出來，所以不能只在新局生成當下判斷）。"
+},
+{
+"name": "NODEIMG",
+"line": 36797,
+"bytes": 417,
+"note": "node_img（2026-11-22）：資源點貼圖 assets/nodes/*.png（72×96 透明；赤岸髓玉與靈石脈有 8 幀循環表 576×96）。圖沒載入或載入失敗就用原本程式畫的圖。"
+},
+{
+"name": "NODES",
+"line": 1078,
+"bytes": 14,
+"note": ""
+},
+{
+"name": "NODE_MAX",
+"line": 844,
+"bytes": 73,
+"note": ""
+},
+{
+"name": "NODE_MM",
+"line": 845,
+"bytes": 145,
+"note": ""
+},
+{
+"name": "NODE_NAME",
+"line": 843,
+"bytes": 127,
+"note": ""
+},
+{
+"name": "NODE_RES",
+"line": 842,
+"bytes": 106,
+"note": ""
+},
+{
+"name": "NP67",
+"line": 101939,
+"bytes": 35,
+"note": "2026-12-08 QCHAR1：使用者「角色用最初版的角色，就是Q版小人」→ 貼圖人物預設關閉，走原本程式畫的 Q 版小人；網址 ?npc67=1 可開回貼圖"
+},
+{
+"name": "NPC_NAMES",
+"line": 45378,
+"bytes": 142,
+"note": ""
+},
+{
+"name": "OBJ",
+"line": 1051,
+"bytes": 367,
+"note": ""
+},
+{
+"name": "OPT173",
+"line": 48538,
+"bytes": 4179,
+"note": ""
+},
+{
+"name": "P1B_CORE",
+"line": 114756,
+"bytes": 24,
+"note": "前期＝新手教學尚未結束／略過；或（教學已結束但）沒有任何升級過的大殿、且主角未達「大武師」。"
+},
+{
+"name": "P1D",
+"line": 114811,
+"bytes": 49,
+"note": "換房之後玩家另下的命令優先。狀態放 WeakMap，不進存檔。"
+},
+{
+"name": "PAD173",
+"line": 48623,
+"bytes": 162,
+"note": "---- 手把（Gamepad API）：每畫面輪詢，按鍵轉成同一套動作按鍵 ----"
+},
+{
+"name": "PAN",
+"line": 44697,
+"bytes": 56,
+"note": "設計：按下左鍵後「立刻拖動」＝平移視角；「按住不動約 0.2 秒再拖」或「按著 Shift／Ctrl 拖」＝框選。中鍵拖曳也能平移。"
+},
+{
+"name": "PAUSE2",
+"line": 119262,
+"bytes": 39,
+"note": "開暫停的當下把畫面上蓋過暫停的浮動介面先藏起來（visibility），關暫停再還原；暫停之後才從選單打開的視窗不受影響。"
+},
+{
+"name": "PB",
+"line": 45542,
+"bytes": 139,
+"note": ""
+},
+{
+"name": "PB_DEF",
+"line": 45540,
+"bytes": 52,
+"note": "======================= 9. 頭像列 #pbar 重製（可拖曳／收合／隱藏／大小／透明度） ======================="
+},
+{
+"name": "PB_OP",
+"line": 45541,
+"bytes": 49,
+"note": "======================= 9. 頭像列 #pbar 重製（可拖曳／收合／隱藏／大小／透明度） ======================="
+},
+{
+"name": "PB_SORT",
+"line": 46204,
+"bytes": 85,
+"note": "======================= #101 頭像列：寬度上限、避開目標／提示／小地圖、捲動箭頭、「+N」全員格、排序、直列 ======================="
+},
+{
+"name": "PD89",
+"line": 114133,
+"bytes": 367,
+"note": "2026-12-08 QCHAR1：使用者「角色用最初版的角色，就是Q版小人」→ 貼圖人物預設關閉，走原本程式畫的 Q 版小人；網址 ?pd89=1 可開回貼圖"
+},
+{
+"name": "PERSON",
+"line": 1050,
+"bytes": 73,
+"note": ""
+},
+{
+"name": "PF90",
+"line": 114319,
+"bytes": 22,
+"note": "戰利品、扣款、dgExit 本身都不動。聯機客機沿用原流程。"
+},
+{
+"name": "PILLS",
+"line": 41549,
+"bytes": 37794,
+"note": ""
+},
+{
+"name": "PILL_BF_KINDS",
+"line": 41886,
+"bytes": 615,
+"note": ""
+},
+{
+"name": "PILL_BF_TIERS",
+"line": 41897,
+"bytes": 1095,
+"note": ""
+},
+{
+"name": "PILL_HEAL_Q",
+"line": 41874,
+"bytes": 87,
+"note": "---- 築基之後的新丹藥、結嬰／渡劫、分境界加成丹（資料表產生）----"
+},
+{
+"name": "PILL_HEAL_QI",
+"line": 41875,
+"bytes": 80,
+"note": "---- 築基之後的新丹藥、結嬰／渡劫、分境界加成丹（資料表產生）----"
+},
+{
+"name": "PILL_ORDER",
+"line": 41557,
+"bytes": 814,
+"note": ""
+},
+{
+"name": "PQ",
+"line": 41548,
+"bytes": 28,
+"note": ""
+},
+{
+"name": "PROF",
+"line": 44844,
+"bytes": 1109,
+"note": "---------- #36 職業 ----------"
+},
+{
+"name": "PROF_ORDER",
+"line": 44851,
+"bytes": 51,
+"note": ""
+},
+{
+"name": "PT54",
+"line": 100490,
+"bytes": 106,
+"note": ""
+},
+{
+"name": "QN",
+"line": 41558,
+"bytes": 55,
+"note": ""
+},
+{
+"name": "RAR_COL",
+"line": 875,
+"bytes": 77,
+"note": ""
+},
+{
+"name": "RBAX",
+"line": 79143,
+"bytes": 34,
+"note": ""
+},
+{
+"name": "RBS",
+"line": 78910,
+"bytes": 20680,
+"note": ""
+},
+{
+"name": "RB_AXK",
+"line": 79142,
+"bytes": 18,
+"note": "cult*／econ* 由各自擁有者改（係數乘 rbAXk(u)：已換算單位＝0.1，其餘＝1）。"
+},
+{
+"name": "RB_BASEDEF",
+"line": 46653,
+"bytes": 38,
+"note": "大境界初期＝表值；境內小層線性遞增到下一境表值，第 i 層＝本境+(下境-本境)×i/N（最後一小層不到下一境）；地仙無下一境，固定 400。"
+},
+{
+"name": "RB_BP",
+"line": 78906,
+"bytes": 52,
+"note": "聯機客端不換算（數值以主機為準）。百分比屬性（閃避、暴擊、吸血…）不動。"
+},
+{
+"name": "RB_QI",
+"line": 78907,
+"bytes": 49,
+"note": "聯機客端不換算（數值以主機為準）。百分比屬性（閃避、暴擊、吸血…）不動。"
+},
+{
+"name": "REALMS",
+"line": 877,
+"bytes": 832,
+"note": "境界：need＝在此境界要累積的修為，圓滿後才能突破到下一境界"
+},
+{
+"name": "REALM_AURA",
+"line": 38556,
+"bytes": 276,
+"note": "================== 人物與妖獸 =================="
+},
+{
+"name": "RECRUIT_HOOK",
+"line": 113514,
+"bytes": 36,
+"note": ""
+},
+{
+"name": "RECRUIT_TBL",
+"line": 113502,
+"bytes": 367,
+"note": "開關與修正值只放在下方 ECON_TUNE.recruit 預設表（ECON_TUNE 在 econ_core.js，這裡只補沒有的欄位，不覆蓋既有值）。"
+},
+{
+"name": "REGION_AT",
+"line": 39250,
+"bytes": 212,
+"note": ""
+},
+{
+"name": "RESEARCH_COST",
+"line": 36046,
+"bytes": 31,
+"note": ""
+},
+{
+"name": "RES_COL",
+"line": 841,
+"bytes": 1167,
+"note": ""
+},
+{
+"name": "RES_KEYS",
+"line": 839,
+"bytes": 557,
+"note": ""
+},
+{
+"name": "RES_NAMES",
+"line": 840,
+"bytes": 1466,
+"note": ""
+},
+{
+"name": "RL65",
+"line": 101799,
+"bytes": 183,
+"note": ""
+},
+{
+"name": "RMAP",
+"line": 117939,
+"bytes": 7065,
+"note": ""
+},
+{
+"name": "RMAP_TUNE",
+"line": 117937,
+"bytes": 149,
+"note": "隨機結果完全由地圖種子算出（不另存），讀檔與聯機客機算出同一張圖。房主狀態包多帶 rm 標記。"
+},
+{
+"name": "RNET",
+"line": 97075,
+"bytes": 219139,
+"note": "依種子決定，只存記憶體（不寫存檔）；舊存檔讀檔自動有路。路上的野外樹木／礦點（_mapEco）移除，避免擋路。"
+},
+{
+"name": "RNET_STONE",
+"line": 97388,
+"bytes": 51,
+"note": ""
+},
+{
+"name": "ROOM",
+"line": 39708,
+"bytes": 4059,
+"note": "室內格局：R＝房間邊長（格）；門在前方（j＝R 那一邊）的中央"
+},
+{
+"name": "ROOM_SOLID",
+"line": 39776,
+"bytes": 2088,
+"note": "---- 室內：主角移動 ----"
+},
+{
+"name": "ROOT_E",
+"line": 44030,
+"bytes": 82,
+"note": ""
+},
+{
+"name": "ROSTER_FILTERS",
+"line": 40099,
+"bytes": 290,
+"note": "================== v0.3.3：弟子總表 =================="
+},
+{
+"name": "ROT85",
+"line": 110180,
+"bytes": 2408,
+"note": "作法：在 bldDrawSprite 這個總出口依「這張圖畫在誰身上」決定要不要水平鏡像（村莊民居／裝備店＝座標雜湊 wtHouseFace；玩家建築＝b.face；放置預覽＝buildFace）。"
+},
+{
+"name": "RREC_COST",
+"line": 41855,
+"bytes": 31,
+"note": ""
+},
+{
+"name": "RT",
+"line": 44012,
+"bytes": 4527,
+"note": "靈根表：s＝一行說明（≤20字），tags＝數值標籤，cult＝修煉倍率，brk＝突破失敗率加減（煉氣前），brkL＝煉氣後，late＝煉氣後每大境界額外屬性，spM＝法術倍率"
+},
+{
+"name": "SECT1",
+"line": 119425,
+"bytes": 28,
+"note": "改成：玩家宗門建築要離每個村莊／山寨的圍牆外 4 格，也不能建在鏡像 AI 宗門的山門範圍內（那是 AI 自己的）。?sect1=0 關閉。"
+},
+{
+"name": "SETTLE2",
+"line": 93495,
+"bytes": 90,
+"note": "村莊附近不要有水；新手村（中州）山寨最高煉氣、大村一帶最高築基（境界沿用 v1 數字）。城、宗門山位置照舊。"
+},
+{
+"name": "SF",
+"line": 79685,
+"bytes": 104,
+"note": "聯機：開立只由房主執行，客機只顯示。新增欄位見文末「需聯機同步」。"
+},
+{
+"name": "SF72",
+"line": 102513,
+"bytes": 80,
+"note": ""
+},
+{
+"name": "SFX",
+"line": 44722,
+"bytes": 10,
+"note": "---------- 音效（WebAudio，無音檔；首次操作後才啟用）----------"
+},
+{
+"name": "SF_ST",
+"line": 79693,
+"bytes": 42,
+"note": ""
+},
+{
+"name": "SHENG",
+"line": 43857,
+"bytes": 31,
+"note": "================== v0.4.5：道侶與雙修（含蓄呈現：靈氣交融的打坐） =================="
+},
+{
+"name": "SHRINE_DEF",
+"line": 39489,
+"bytes": 164,
+"note": "---- 靈脈石碑 ----"
+},
+{
+"name": "SKILL_MUL",
+"line": 931,
+"bytes": 180,
+"note": "草案完整公式（再乘功法／裝備技能增傷、境界壓制、暴擊、1−目標減傷）預設關閉：後三段已在 dmgEnemy 後續包裝裡套用，再開會疊乘。"
+},
+{
+"name": "SKILL_MUL_EXTRA",
+"line": 936,
+"bytes": 68,
+"note": ""
+},
+{
+"name": "SLOT_AUTO",
+"line": 39197,
+"bytes": 25,
+"note": "================== v0.3.1：存檔欄位、自動存檔、靈脈石碑、標題畫面、身隕畫面 =================="
+},
+{
+"name": "SLOT_NAMES",
+"line": 41571,
+"bytes": 263,
+"note": ""
+},
+{
+"name": "SPELL",
+"line": 44083,
+"bytes": 528,
+"note": "---- 元素法術（煉氣以上自動施放）----"
+},
+{
+"name": "SQ_NAMES",
+"line": 43391,
+"bytes": 25,
+"note": "---------- 隊伍（甲乙丙丁）與全體指令 ----------"
+},
+{
+"name": "SUB",
+"line": 890,
+"bytes": 37,
+"note": "下一境名稱。天仙（陣列最後一格）或壞掉的境界索引沒有下一項，讀 .n 會丟例外。"
+},
+{
+"name": "SYS_TXT",
+"line": 44980,
+"bytes": 5886,
+"note": "---------- 暫停畫面 ----------"
+},
+{
+"name": "T",
+"line": 850,
+"bytes": 109,
+"note": ""
+},
+{
+"name": "TCOL",
+"line": 36603,
+"bytes": 111,
+"note": "================== 地形區塊快取（16×16 格一塊，只畫鏡頭附近）=================="
+},
+{
+"name": "TF",
+"line": 41330,
+"bytes": 54,
+"note": ""
+},
+{
+"name": "TIPS",
+"line": 41400,
+"bytes": 3175,
+"note": "================== 長按／滑鼠停留說明 =================="
+},
+{
+"name": "TOPZ",
+"line": 41271,
+"bytes": 83,
+"note": "外觀：Lv2 燈籠柱＋金頂；Lv3 再加一層樓閣、旗幟與石基"
+},
+{
+"name": "TOP_ROOT",
+"line": 44904,
+"bytes": 40,
+"note": "---------- #66 仙武之體與頂級靈根更突出 ----------"
+},
+{
+"name": "TOUR_FAC",
+"line": 45415,
+"bytes": 100,
+"note": "======================= 4. 比武大會 ======================="
+},
+{
+"name": "TOX_ADD",
+"line": 45280,
+"bytes": 106,
+"note": ""
+},
+{
+"name": "TRADES",
+"line": 1039,
+"bytes": 322,
+"note": ""
+},
+{
+"name": "TUNE",
+"line": 772,
+"bytes": 16180,
+"note": "================== v0.3.3 平衡調整（集中在這裡，方便之後再調）=================="
+},
+{
+"name": "TUNE_VS64",
+"line": 37745,
+"bytes": 299,
+"note": "佔格／碰撞／錨點不變：貼圖沿用 bldDrawSprite（占地菱形寬×1.08、底角中心對齊）；木柵一格一段，畫在該格中心。貼圖沒載好、耐久受損的木柵、已倒塌的都走原本程序畫法。?vs64=0 全關。"
+},
+{
+"name": "TUT",
+"line": 41302,
+"bytes": 3437,
+"note": ""
+},
+{
+"name": "TUT_GEAR_SET",
+"line": 114727,
+"bytes": 98,
+"note": "全套精品：實測只有劍＋甲、或整套凡品，打 5 隻救村野獸仍會身隕。"
+},
+{
+"name": "TXT171",
+"line": 48074,
+"bytes": 693,
+"note": "文字集中（日後在地化）"
+},
+{
+"name": "TXT173",
+"line": 48534,
+"bytes": 736,
+"note": ""
+},
+{
+"name": "TXT175",
+"line": 48495,
+"bytes": 109,
+"note": ""
+},
+{
+"name": "UNIT_KEEP",
+"line": 36398,
+"bytes": 1555,
+"note": "================== 存讀檔（v3）與舊存檔轉換 =================="
+},
+{
+"name": "V138",
+"line": 47471,
+"bytes": 55,
+"note": "======================= #138 觸控／滑鼠切換時不要在按下的瞬間重建面板（否則這一下點擊會落空） ======================="
+},
+{
+"name": "V149",
+"line": 47487,
+"bytes": 13,
+"note": "靈氣歸零後技能被靈氣不足擋下，失敗提示卻寫成「距離不合」。修正：副本內同樣每 0.25 秒回復（只跑回復，不跑宗門建築相關邏輯）。"
+},
+{
+"name": "V149_R",
+"line": 47491,
+"bytes": 165,
+"note": "技能失敗提示：說清楚是冷卻、靈氣不足、距離、還是視線被擋（護體罡氣已改為被動，不再列出）"
+},
+{
+"name": "V156",
+"line": 47628,
+"bytes": 7,
+"note": "======================= #156 仙凡之門：一般房宗師級、只有首領房是煉氣；首領房 5 倍大；進房封鎖 ======================="
+},
+{
+"name": "V157",
+"line": 47606,
+"bytes": 37,
+"note": "======================= #157 受擊反應：技能命中→小跳＋擊退 0.3–0.6 格（不穿牆）；普攻只有退縮；受擊閃白 ======================="
+},
+{
+"name": "V158",
+"line": 47747,
+"bytes": 65,
+"note": "======================= #158 技能列 Q W E R：四格、自動選目標、距離不夠先靠近；可點選／拖曳換技能；存檔；手機四顆圓鈕 ======================="
+},
+{
+"name": "V158IC",
+"line": 47748,
+"bytes": 90,
+"note": "======================= #158 技能列 Q W E R：四格、自動選目標、距離不夠先靠近；可點選／拖曳換技能；存檔；手機四顆圓鈕 ======================="
+},
+{
+"name": "V158PAD",
+"line": 47841,
+"bytes": 43,
+"note": ""
+},
+{
+"name": "V159",
+"line": 47690,
+"bytes": 10,
+"note": "小怪招式：依強弱給 1～2 招（原本只有 4 種精英有招）"
+},
+{
+"name": "V160C",
+"line": 47593,
+"bytes": 32,
+"note": "======================= #160 頭頂靈氣條（淺藍、細）：在護盾條上方；主角與弟子 ======================="
+},
+{
+"name": "V164",
+"line": 46411,
+"bytes": 55,
+"note": "#164 宗門防衛調度（只在主機）：建築受襲或敵人進入宗門範圍 → 估算威脅，派出最近、能打的弟子（守衛＞練武＞閒置），戰力達威脅 1.3 倍；威脅解除後回原工作"
+},
+{
+"name": "V165",
+"line": 47937,
+"bytes": 10,
+"note": "======================= #165 宗主寶座講道：坐上大殿寶座打坐 → 殿內聽道弟子修煉 max(宗主 1/3、自身 ×1.3) ======================="
+},
+{
+"name": "V168",
+"line": 47409,
+"bytes": 25,
+"note": "======================= #132 仙緣事件：忙碌時排隊，不打斷操作 ======================="
+},
+{
+"name": "V170",
+"line": 48007,
+"bytes": 79,
+"note": ""
+},
+{
+"name": "V171",
+"line": 48090,
+"bytes": 56,
+"note": ""
+},
+{
+"name": "V173",
+"line": 48564,
+"bytes": 154,
+"note": ""
+},
+{
+"name": "V173_B157",
+"line": 48576,
+"bytes": 28,
+"note": ""
+},
+{
+"name": "V175",
+"line": 48496,
+"bytes": 51,
+"note": ""
+},
+{
+"name": "V46",
+"line": 44302,
+"bytes": 53,
+"note": ""
+},
+{
+"name": "V47",
+"line": 44717,
+"bytes": 146,
+"note": "規則：頂層不碰 g7 的 const（$、JOB_NAME、HINTS…），DOM 相關放進 XW045 包裝內；用 $$ / document.getElementById。"
+},
+{
+"name": "V47R",
+"line": 44741,
+"bytes": 1409,
+"note": ""
+},
+{
+"name": "V48",
+"line": 45181,
+"bytes": 88,
+"note": "規則：頂層不碰 g7 的 const；DOM 放進 XW045 包裝；所有新狀態放 S.flags.v48（隨存檔／快照同步，房主權威）。"
+},
+{
+"name": "V49",
+"line": 45685,
+"bytes": 40549,
+"note": "================== v0.4.6g：大殿閉關、領悟／醍醐灌頂、罡氣／靈氣護體、建造工匠、批量鍛造／熔鍊、建築專屬加成、標題畫面 =================="
+},
+{
+"name": "V49BP",
+"line": 46078,
+"bytes": 482,
+"note": ""
+},
+{
+"name": "V49C",
+"line": 45976,
+"bytes": 81,
+"note": "======================= v0.4.6g 追加：#99 修為溢出條、#7 護盾條、#98 手機頂欄 ======================="
+},
+{
+"name": "V49ELITE",
+"line": 46083,
+"bytes": 128,
+"note": ""
+},
+{
+"name": "V49MV",
+"line": 46070,
+"bytes": 615,
+"note": "======================= #100 副本首領／菁英：不再發呆、招式組（預警範圍）、狂暴、煉氣首領 ======================="
+},
+{
+"name": "V50",
+"line": 46203,
+"bytes": 820,
+"note": "======================= #101 頭像列：寬度上限、避開目標／提示／小地圖、捲動箭頭、「+N」全員格、排序、直列 ======================="
+},
+{
+"name": "V50L",
+"line": 46334,
+"bytes": 2,
+"note": "======================= #106 建築面板倍率文字：一行一項、數字與單位分開 ======================="
+},
+{
+"name": "V50MM",
+"line": 46207,
+"bytes": 59,
+"note": "弟子列就在一排（寬）與三排（窄）之間來回跳。改成：小地圖一律用它平常在右上角的位置；教學泡泡、提示框不算（它們會自己出現又消失）。"
+},
+{
+"name": "V50_RN",
+"line": 46470,
+"bytes": 86,
+"note": "======================= #108 宗門目標面板：已完成收合、目前＋接下來 2 項、提示／進度／獎勵／📍前往、完成獎勵 ======================="
+},
+{
+"name": "V50_RW",
+"line": 46469,
+"bytes": 184,
+"note": "======================= #108 宗門目標面板：已完成收合、目前＋接下來 2 項、提示／進度／獎勵／📍前往、完成獎勵 ======================="
+},
+{
+"name": "V51",
+"line": 46553,
+"bytes": 3100,
+"note": ""
+},
+{
+"name": "V52",
+"line": 46741,
+"bytes": 9,
+"note": ""
+},
+{
+"name": "V52_CN",
+"line": 46647,
+"bytes": 55,
+"note": "凡人武道境界（武徒～宗師）維持 初期／中期／後期／圓滿。"
+},
+{
+"name": "V52_MAP",
+"line": 46781,
+"bytes": 9,
+"note": "舊存檔：煉氣以上 初期→一層、中期→四層、後期→七層、圓滿→大圓滿（屬性等價、修為按比例）"
+},
+{
+"name": "V53",
+"line": 46800,
+"bytes": 1391,
+"note": ""
+},
+{
+"name": "V55",
+"line": 46860,
+"bytes": 99,
+"note": "======================= #129 單人資訊面板：分頁（總覽／屬性／裝備／關係／歷練） ======================="
+},
+{
+"name": "V55_ATTR_AFF",
+"line": 47091,
+"bytes": 634,
+"note": ""
+},
+{
+"name": "V55_ATTR_CORE",
+"line": 47084,
+"bytes": 639,
+"note": ""
+},
+{
+"name": "V55_SET_KEYN",
+"line": 47134,
+"bytes": 405,
+"note": ""
+},
+{
+"name": "V55_SPELL_MUL",
+"line": 47758,
+"bytes": 127,
+"note": "法術主傷害倍率：優先 SPELL[key].mul／.pow；否則從 castSpell 本體的 hit(...) 讀出（各 case 不同）。備援表與 g16.js 現行 hit 係數一致，僅在解析失敗時使用，不改戰鬥"
+},
+{
+"name": "V55_TIP",
+"line": 46864,
+"bytes": 706,
+"note": ""
+},
+{
+"name": "V56",
+"line": 47329,
+"bytes": 10,
+"note": ""
+},
+{
+"name": "V57",
+"line": 47370,
+"bytes": 26,
+"note": ""
+},
+{
+"name": "V58",
+"line": 47410,
+"bytes": 51,
+"note": ""
+},
+{
+"name": "V58_DLG",
+"line": 47411,
+"bytes": 157,
+"note": ""
+},
+{
+"name": "V59_K",
+"line": 47440,
+"bytes": 34,
+"note": "======================= #133 技藝熟練度（鍛造／煉丹），每位弟子分開累積 ======================="
+},
+{
+"name": "V60",
+"line": 47317,
+"bytes": 10,
+"note": ""
+},
+{
+"name": "VAR_KEYS",
+"line": 44029,
+"bytes": 32,
+"note": ""
+},
+{
+"name": "VS",
+"line": 1034,
+"bytes": 545,
+"note": ""
+},
+{
+"name": "VSTAT_NAME",
+"line": 36068,
+"bytes": 77,
+"note": "================== 村莊 =================="
+},
+{
+"name": "VS_EX",
+"line": 37925,
+"bytes": 13370,
+"note": ""
+},
+{
+"name": "VS_LBL",
+"line": 37814,
+"bytes": 57,
+"note": "===== GB64e：設施名牌（交易市場／委託版／裝備店／水井／哨站）與村莊裝備店 ====="
+},
+{
+"name": "VS_SPR_FILES",
+"line": 37752,
+"bytes": 147,
+"note": ""
+},
+{
+"name": "VS_STK",
+"line": 37765,
+"bytes": 12444,
+"note": "---- 山寨木柵：沿寨圈理想圓每 1 格長放一段（段與段只相接一次，不再逐格重疊）；每段掛在最近的木柵格上，跟著該格的深度排序畫 ----"
+},
+{
+"name": "VS_WALLRUN",
+"line": 38129,
+"bytes": 24,
+"note": ""
+},
+{
+"name": "VW71",
+"line": 102410,
+"bytes": 70,
+"note": ""
+},
+{
+"name": "WILD2",
+"line": 92872,
+"bytes": 33522,
+"note": "地仙仍走既有 _mapDixian 規則（使用者規則每 24 小時一隻，未改）。不改怪物單體數值（makeEnemy 依境界）。"
+},
+{
+"name": "WL",
+"line": 116119,
+"bytes": 46,
+"note": "頂欄「用靈石換金幣」列隱藏（同一錢包不必兌換）。不改 clampXiu、EQ4 錢包圖示、SHOP 結帳幣別與凡品「靈石價×1000」標價。"
+},
+{
+"name": "WL66",
+"line": 101861,
+"bytes": 91,
+"note": ""
+},
+{
+"name": "WT",
+"line": 99871,
+"bytes": 360518,
+"note": "---------- 聚落索引（世界座標）----------"
+},
+{
+"name": "WT_CAMP",
+"line": 100079,
+"bytes": 37,
+"note": "---------- 瞭望塔位置（畫面後方的角落）與圍牆 ----------"
+},
+{
+"name": "WT_NOCELL",
+"line": 100025,
+"bytes": 2,
+"note": "原本逐格組 9 次字串查表，是開局／背景生成板塊最大的成本。"
+},
+{
+"name": "WT_VIL",
+"line": 100078,
+"bytes": 48,
+"note": "---------- 瞭望塔位置（畫面後方的角落）與圍牆 ----------"
+},
+{
+"name": "X47",
+"line": 48724,
+"bytes": 380,
+"note": "命名前綴 x47；所有平台相關行為（音訊）集中在 XW_AUDIO 轉接層，方便日後移植 Steam 版。"
+},
+{
+"name": "X47_AIM",
+"line": 48924,
+"bytes": 218,
+"note": "---------- #178 LoL／傳說對決式施放：拖曳瞄準、空放、取消；電腦 QWER 朝游標 ----------"
+},
+{
+"name": "X47_DBG",
+"line": 49039,
+"bytes": 952,
+"note": "---------- #119 金手指／除錯面板（設定 → 遊戲 → 除錯面板；聯機客機停用）----------"
+},
+{
+"name": "X47_FAN",
+"line": 49205,
+"bytes": 76,
+"note": "---------- #183 手機 HUD 重整：精簡單位條、指令收進「指令」扇形鈕、弟子列／小地圖可收合，直式橫式各自排版 ----------"
+},
+{
+"name": "X47_HS",
+"line": 48841,
+"bytes": 3068,
+"note": ""
+},
+{
+"name": "X47_MODALS",
+"line": 48731,
+"bytes": 222,
+"note": "作法：把這些浮動元件搬進 #root，並用同一套 z-index 分層。"
+},
+{
+"name": "X47_MOVE",
+"line": 48730,
+"bytes": 141,
+"note": "作法：把這些浮動元件搬進 #root，並用同一套 z-index 分層。"
+},
+{
+"name": "X47_SCALE",
+"line": 48859,
+"bytes": 11,
+"note": ""
+},
+{
+"name": "X47_SYSCAT",
+"line": 49150,
+"bytes": 625,
+"note": "---------- #182 主選單合併：⏸ 與 ☰ 開同一個選單；系統介紹改為可摺疊分類 ----------"
+},
+{
+"name": "XAQ",
+"line": 52092,
+"bytes": 7,
+"note": "聯機：只在房主端判定與發獎（成員端看同步結果；事件欄經房主事件同步給成員）。"
+},
+{
+"name": "XBF",
+"line": 51652,
+"bytes": 33,
+"note": "修正：三個函式改走 netFwd（房主驗證、扣共用材料、結果經同步回到雙方）；crafters() 把在爐邊／屋內的成員化身也算進去（只算推進進度，不給弟子職業經驗）。"
+},
+{
+"name": "XBO",
+"line": 52334,
+"bytes": 34,
+"note": "③宗主正在大殿講道且弟子能受益時，改到大殿聽道衝關（若加成更高）④突破面板顯示成功率與各項加成明細；結果記入事件欄。只限弟子。"
+},
+{
+"name": "XCAP",
+"line": 52391,
+"bytes": 99,
+"note": "======================= v0.4.10 (a) 屬性上限：攻擊／防禦等仍 10000；主角與弟子氣血（hp／maxhp）上限 50000（敵人不套） ======================="
+},
+{
+"name": "XCJ",
+"line": 52518,
+"bytes": 18,
+"note": "只限弟子（非玩家）。玩家指定的攻擊照打；判定「明顯較高」= 敵人境界 ≥ 弟子境界 + TUNE.xn.cj.gap。"
+},
+{
+"name": "XCO",
+"line": 52294,
+"bytes": 33,
+"note": "只作用於凡人弟子（非玩家化身）；聯機時由房主設定與判定，成員不顯示這一列。"
+},
+{
+"name": "XCO_ST",
+"line": 52315,
+"bytes": 63,
+"note": ""
+},
+{
+"name": "XDBL",
+"line": 52026,
+"bytes": 7,
+"note": ""
+},
+{
+"name": "XDC",
+"line": 52080,
+"bytes": 7,
+"note": "改為：每幀（房主與成員端各自）清掉「施放者已死亡／已不在」的預警圈、延遲傷害與正在詠唱的招式。"
+},
+{
+"name": "XDG",
+"line": 51628,
+"bytes": 38,
+"note": "2) 撤離陣（D.ent）落在可走、離牆最遠的格子（原本固定在 rooms[0] 中心上方 1.4 格，小房間時可能貼牆）；成員與房主都可走上去或按 HUD「撤離」離開。"
+},
+{
+"name": "XDM",
+"line": 52124,
+"bytes": 16,
+"note": "點小地圖＝鏡頭移過去（秘境裡不從地圖下移動指令）。"
+},
+{
+"name": "XEAT",
+"line": 52242,
+"bytes": 27,
+"note": "扣 1 份食物、飢餓歸零、心情加，然後回去原本的工作。沒有食堂就照舊在原地吃乾糧（現在會顯示「吃乾糧」）。只限弟子（u.np 玩家角色不受影響）；聯機時由房主決定。"
+},
+{
+"name": "XEN",
+"line": 51583,
+"bytes": 14,
+"note": ""
+},
+{
+"name": "XENL",
+"line": 52571,
+"bytes": 29184,
+"note": "BATCH2100_RAID_LBL：使用者回報「大武師×3 但畫面只有一個名牌」——根因是同名合併。改為每隻都畫名牌（仍遵守 ??? 觀察規則）。"
+},
+{
+"name": "XENP",
+"line": 52103,
+"bytes": 31,
+"note": "改為：最外層包住 drawBeast，畫名牌的第一個 label 若沒有「・境界」就補上（境界看不透時顯示「???」，和其他地方一致）。"
+},
+{
+"name": "XEV",
+"line": 51929,
+"bytes": 870,
+"note": "---- B2 事件欄：最近事件（時間＋內容），點一下鏡頭移過去；可關閉、可拖曳、記住位置；聯機成員也收到房主的事件 ----"
+},
+{
+"name": "XEVA",
+"line": 52498,
+"bytes": 41,
+"note": "每次成功閃避有 0.2% 機率「看破」：下一次普攻或技能造成 1.5 倍傷害（浮字提示）。由房主判定。"
+},
+{
+"name": "XEVP",
+"line": 51943,
+"bytes": 2,
+"note": ""
+},
+{
+"name": "XFX",
+"line": 51794,
+"bytes": 69,
+"note": "戰鬥特效與陣力同步：房主把 fx／floater／sfx／投射物以精簡事件附在 st 上（每包最多 XFX.max 筆，坐標取到 0.1），成員端照播"
+},
+{
+"name": "XGATE",
+"line": 52991,
+"bytes": 42,
+"note": "======================= dungeon/teleport gate visuals + click-to-enter ======================="
+},
+{
+"name": "XGATE_GC",
+"line": 53024,
+"bytes": 2864,
+"note": ""
+},
+{
+"name": "XGATE_HC",
+"line": 53023,
+"bytes": 344947,
+"note": "例外（被 try/catch 吞掉的情況）不寫入快取。"
+},
+{
+"name": "XGATE_PAL",
+"line": 52997,
+"bytes": 762,
+"note": ""
+},
+{
+"name": "XGF",
+"line": 51592,
+"bytes": 16,
+"note": "===== v0.4.9 Fix-GF：副本首領掉的「功法／武學秘籍／仙凡令」由主機在擊殺當下直接入宗門庫（存檔、同步），不再等最後一人離開／不因倒地、斷線、撤退而遺失 ====="
+},
+{
+"name": "XHB",
+"line": 51525,
+"bytes": 27,
+"note": "沿用 1.5 秒內的上一個值（以前條子會在 -38／-42.5／-47 之間上下跳＝「晃動、錯位」）====="
+},
+{
+"name": "XLB",
+"line": 51500,
+"bytes": 1991,
+"note": "聯機名牌（netDrawNames）再墊在自己那條標籤的上方，並把別人的標籤當障礙一起堆疊 ====="
+},
+{
+"name": "XLG",
+"line": 51537,
+"bytes": 18,
+"note": "真概率：依資質品階的最終獨立機率（無隱藏倍率／無 cap）。下品1%／中品3%／上品8%／極品·天品必有。舊存檔已有的靈根不動。"
+},
+{
+"name": "XLOD",
+"line": 53997,
+"bytes": 83,
+"note": ""
+},
+{
+"name": "XMM",
+"line": 55925,
+"bytes": 73,
+"note": "原因：setMMBig 把畫布固定成 660×348，再用 CSS 拉大，所以會糊；點擊一律走 y201 移鏡頭，圖示本身不能點。"
+},
+{
+"name": "XMOD_BTNS",
+"line": 53600,
+"bytes": 237,
+"note": ""
+},
+{
+"name": "XMOD_EXTRA_ECON",
+"line": 53430,
+"bytes": 46,
+"note": ""
+},
+{
+"name": "XMOD_GNAME",
+"line": 53429,
+"bytes": 84,
+"note": ""
+},
+{
+"name": "XMOD_SPEC",
+"line": 53386,
+"bytes": 2826,
+"note": "整合層覆寫（不改 map_flags.js／econ_core.js／cult.js 原始預設檔）"
+},
+{
+"name": "XMOD_TABS",
+"line": 53599,
+"bytes": 148,
+"note": ""
+},
+{
+"name": "XMP",
+"line": 51554,
+"bytes": 39,
+"note": "===== v0.4.9 Fix-MP：手機一次只開一個大面板；面板底色不透明；隊伍彈窗不遮按鈕 ====="
+},
+{
+"name": "XMV",
+"line": 52367,
+"bytes": 17,
+"note": "改為：玩家的移動／撤退／集合指令 → 清掉攻擊目標、退出防衛名單；之後到達目的地前（或最多 TUNE.xn.mvGrace 秒）不自動接戰（含「主動攻擊」姿態與防衛集結）。"
+},
+{
+"name": "XN",
+"line": 1140,
+"bytes": 4422,
+"note": "只放「資料＋純函式」，不碰遊戲狀態，可在任何檔案之前載入。"
+},
+{
+"name": "XN12",
+"line": 51159,
+"bytes": 35,
+"note": "原因：v47Banner 只寫入本機 V47.banners；比武／拍賣由主機觸發 → 成員端從未收到橫幅。另外室內時橫幅固定在畫面中上，窄螢幕會壓到室內面板。"
+},
+{
+"name": "XN14",
+"line": 51250,
+"bytes": 15,
+"note": ""
+},
+{
+"name": "XN14P",
+"line": 51132,
+"bytes": 41,
+"note": "成員端：等待房主確認的狀態（卡片顯示 ⏳；同步回來或 6 秒逾時就清掉）"
+},
+{
+"name": "XN8",
+"line": 51031,
+"bytes": 10,
+"note": "把 b.netSeats 改成離該位置最近的空蒲團（先坐先得；寶座、其他玩家已坐的不搶；弟子照 owner 規則找剩下的空位 → 不重複）。"
+},
+{
+"name": "XN8D",
+"line": 51197,
+"bytes": 54,
+"note": "成員端 v169Seats 直接採用房主的表，還沒收到的單位沿用上次的位子（不再本機重排）；畫面位置再做平滑插值。"
+},
+{
+"name": "XNA",
+"line": 51259,
+"bytes": 18,
+"note": ""
+},
+{
+"name": "XNB",
+"line": 51301,
+"bytes": 22,
+"note": "房主端自動處理（不跳確認），用共用宗門資源，失敗時把原因回給成員；升級改以成員身分執行，不再拉房主自己的選取／角色去施工。"
+},
+{
+"name": "XNC",
+"line": 51366,
+"bytes": 33,
+"note": "===== v0.4.9 點擊／點觸：左鍵／短點敵人＝只開觀察面板；右鍵／長按＝鎖定並自動追擊攻擊；加大命中半徑；沒選取時點空地＝移動自己 ====="
+},
+{
+"name": "XND",
+"line": 51272,
+"bytes": 86,
+"note": "===== v0.4.9 採集弟子回防：敵人靠近宗門／本人，或正在攻擊建築／同門 → 能戰者放下採集迎戰、打完回去採集；重傷（<40%）者逃往大殿（主機權威，成員畫面同步）====="
+},
+{
+"name": "XNF",
+"line": 51338,
+"bytes": 76,
+"note": "===== v0.4.9 山賊 ↔ 村衛 互為敵對：村衛迎擊靠近自己（或村莊）的山賊；山賊會反擊村衛，掠過村莊時也會砍村民；村衛有耐久，會倒下；村衛出槍有動作 ====="
+},
+{
+"name": "XNG",
+"line": 51065,
+"bytes": 13,
+"note": ""
+},
+{
+"name": "XNL",
+"line": 51222,
+"bytes": 40,
+"note": "由下往上逐一放置，碰到已放好的名牌或匾額就往上讓（最多 3 行高），名牌一律畫在最上層。"
+},
+{
+"name": "XNP",
+"line": 51323,
+"bytes": 32,
+"note": "===== v0.4.9 尋路：大門走不到時改找大門附近（再不行就建築外圍）可到達的格子；卡住（樹角、建築角）時先退回格子中心再重新尋路 ====="
+},
+{
+"name": "XNS",
+"line": 50675,
+"bytes": 34,
+"note": ""
+},
+{
+"name": "XNSH",
+"line": 51409,
+"bytes": 8,
+"note": "===== v0.4.9 石碑點擊：原本右鍵石碑只在「已選取自己角色」時才有效（剛點過建築／成員沒選取化身時會落到地面移動，走到旁邊也不開）；左鍵石碑完全沒反應。改成：沒有選取或選取含自己角色時，左右鍵／點觸石碑都走過去"
+},
+{
+"name": "XNVS",
+"line": 51398,
+"bytes": 42,
+"note": "===== v0.4.9 山寨建物耐久同步：主機每 0.4 秒把變動的 vstruct hp／倒塌 廣播給成員（成員攻擊走主機權威 astruct） ====="
+},
+{
+"name": "XN_BODY_RAR",
+"line": 51064,
+"bytes": 73,
+"note": ""
+},
+{
+"name": "XN_INJK",
+"line": 50690,
+"bytes": 44,
+"note": "突破失敗懲罰：把表的 loss／傷勢／掉階寫進既有的 V47R（g18 v47Fail 執行）"
+},
+{
+"name": "XOH",
+"line": 52196,
+"bytes": 7,
+"note": "隱藏＝不畫人物與名牌、不在小地圖、不能點選／框選、不參與推擠與鄰近查詢（敵人也不會找上它）。重新上線（netOff 清掉）立即恢復。組隊面板照常列為離線。"
+},
+{
+"name": "XP0",
+"line": 52536,
+"bytes": 84,
+"note": ""
+},
+{
+"name": "XPC",
+"line": 51430,
+"bytes": 18,
+"note": "不自衛反擊、不自動修繕、不接 aiJob／職務、不撤退療傷、不休整、不夜歸、不參加宗門事務、不被教習、不自動閉關；倒地／救援（y47dn/rs/dj）仍走原本的流程 ====="
+},
+{
+"name": "XPT",
+"line": 50873,
+"bytes": 18,
+"note": "---- 組隊視窗開關（記在本機；「重置版面」會清掉）----"
+},
+{
+"name": "XPV",
+"line": 52161,
+"bytes": 31,
+"note": "改為逐項檢查並說出第一個擋住的原因；同一句提示 1.2 秒內不重複跳出。"
+},
+{
+"name": "XPV_SOFT",
+"line": 52163,
+"bytes": 21,
+"note": "草叢、漿果叢在畫面上看起來就是一片草地（玩家也能直接走過去）→ 不再擋建造；蓋下去時順手清掉（樹木、石頭、靈草仍然擋）。"
+},
+{
+"name": "XPW",
+"line": 51603,
+"bytes": 25,
+"note": "===== v0.4.9 Fix-PW：隊伍視窗顯示每位隊友的位置與距離；點隊友＝鏡頭移過去；小地圖標出隊友 ====="
+},
+{
+"name": "XRC",
+"line": 51444,
+"bytes": 23,
+"note": "點到敵人／敵方建物仍是攻擊（交給原本流程）。另外：別的玩家角色永遠不能被選進 selUnits（以前左鍵／點一下選到隊友 → commandUnits 被濾成空 → 右鍵、點地都沒反應＝「卡住不能走」）====="
+},
+{
+"name": "XRL",
+"line": 51989,
+"bytes": 15,
+"note": "---- B3 護宗大陣被攻擊 → 附近能戰的弟子（含採集中）前往守陣；玩家不受影響 ----"
+},
+{
+"name": "XROUTE",
+"line": 114691,
+"bytes": 30,
+"note": "改為在可走格子上尋路（上下左右、格心到格心），從主角腳下沿房間與通道畫到首領房。"
+},
+{
+"name": "XSCH",
+"line": 52544,
+"bytes": 10,
+"note": ""
+},
+{
+"name": "XSLP",
+"line": 52271,
+"bytes": 17,
+"note": "守衛職務照常值夜不睡。沒有住房就原地打盹（💤）；睡飽（白天、精力 ≥98）後回到原本的職務。玩家下了新命令就以新命令為準。聯機時由房主決定。"
+},
+{
+"name": "XTB",
+"line": 52212,
+"bytes": 119,
+"note": "手機：上方圖示只留 ☁ 弟 修 ▦ ☰；⏸ 🌐 ? 已在 ☰ 選單裡（暫停／聯機／修仙指南），從上方列拿掉。"
+},
+{
+"name": "XTP",
+"line": 51462,
+"bytes": 38,
+"note": "不是牆／虛空、跟落點同一連通區」的格子；多人依序排開（彼此 ≥0.8 格）；本機主角傳送後鏡頭跟隨 ====="
+},
+{
+"name": "XU49",
+"line": 50852,
+"bytes": 2,
+"note": "======================= v0.4.9 手機版面修正（#183 延伸）＋ 角色卡不再重建 ＋ 電腦版「組隊」按鈕 ======================="
+},
+{
+"name": "XU49P",
+"line": 50946,
+"bytes": 41,
+"note": ""
+},
+{
+"name": "XVN",
+"line": 51886,
+"bytes": 30,
+"note": "原本只看宗門旗標 S.flags.xian（有人突破煉氣就全宗可採）→ 武徒圓滿的弟子也能採。玩家（房主／成員）照舊只受原本的宗門規則。"
+},
+{
+"name": "XW5",
+"line": 109201,
+"bytes": 123,
+"note": "#35 客機時鐘只前進：同一房間內小幅倒退（10 秒內）一律不採用"
+},
+{
+"name": "XWBB",
+"line": 54169,
+"bytes": 47,
+"note": "======================= 水墨卷軸建造面板（B／建造鈕）======================="
+},
+{
+"name": "XWBB_FIXED",
+"line": 54172,
+"bytes": 385,
+"note": ""
+},
+{
+"name": "XWBB_RES_COL",
+"line": 54171,
+"bytes": 125,
+"note": ""
+},
+{
+"name": "XWBB_RES_GLYPH",
+"line": 54170,
+"bytes": 97,
+"note": "======================= 水墨卷軸建造面板（B／建造鈕）======================="
+},
+{
+"name": "XWDrag",
+"line": 50343,
+"bytes": 182,
+"note": "視窗縮放／轉向時自動夾回畫面內；設定 →「↺ 重設版面」全部還原。拖曳不會點到底下的世界；拖過就吞掉那次點擊。"
+},
+{
+"name": "XWS",
+"line": 57590,
+"bytes": 202,
+"note": "不用 Proxy 的理由：econ_grade 的 grTransferLiveVault／GR_LIVE_LINK 以 S.res 物件身分與 lingshi descriptor 驗證，Proxy 會換掉身分讓轉帳全"
+},
+{
+"name": "XWS_AG",
+"line": 57915,
+"bytes": 40,
+"note": "鎖定：it.lock===true（穿著的那件不會被換掉；放在裝備庫的也不會被拿）、u.gearLock===true（整個人不自動換）或 u.gearLock={slot:true}。"
+},
+{
+"name": "XWS_P2",
+"line": 57599,
+"bytes": 24,
+"note": ""
+},
+{
+"name": "XWS_RES",
+"line": 57589,
+"bytes": 45,
+"note": "不用 Proxy 的理由：econ_grade 的 grTransferLiveVault／GR_LIVE_LINK 以 S.res 物件身分與 lingshi descriptor 驗證，Proxy 會換掉身分讓轉帳全"
+},
+{
+"name": "XWS_TUNE",
+"line": 57598,
+"bytes": 43,
+"note": ""
+},
+{
+"name": "XWW",
+"line": 77526,
+"bytes": 870,
+"note": "· 其他模組自己的座標用 xwWorldHookRegister(id,fn) 掛轉換；詳見 /workspace/xianwu_work_20261110/HOOKS_FOR_OWNERS.md"
+},
+{
+"name": "XW_AUDIO",
+"line": 48857,
+"bytes": 2,
+"note": "---------- 遺留：背景音樂（程序生成古琴／五聲音階，平台音訊轉接層）----------"
+},
+{
+"name": "XW_BP",
+"line": 115047,
+"bytes": 2,
+"note": ""
+},
+{
+"name": "XW_BP_STATE",
+"line": 114855,
+"bytes": 33,
+"note": "掉落掛點在原檔：map_dg_loot.js（分級表＋首領保底）、map_dungeons.js mapDgClear、g13.js、econ_drop.js、cult_death.js。"
+},
+{
+"name": "XW_CLOUD",
+"line": 72073,
+"bytes": 51,
+"note": ""
+},
+{
+"name": "XW_ENT_DENY",
+"line": 77550,
+"bytes": 115,
+"note": "---------------- 平移工具 ----------------"
+},
+{
+"name": "XW_GARR",
+"line": 109139,
+"bytes": 47,
+"note": "#33 黑風寨駐軍上限：以黑風寨為家的非出征山賊最多 5 人（含頭目）。超出的新增兵在 1 秒內移除，已在場的不動。"
+},
+{
+"name": "XW_HARDQ",
+"line": 108780,
+"bytes": 61,
+"note": "2026-11-28 創意家改定：接取後時限 limit＝600 秒（10 分鐘）；完成後重刷冷卻仍為 cd＝300。只套用 hardLs，普通委託時限不動。"
+},
+{
+"name": "XW_HIDE_TABLE",
+"line": 108732,
+"bytes": 158,
+"note": "其他皮的名稱與數量待創意家核准後只改這張表（新材料需同時加進 MAT_NAMES）。秘境沿用原本掉落表。"
+},
+{
+"name": "XW_IN_DESC",
+"line": 40217,
+"bytes": 833,
+"note": ""
+},
+{
+"name": "XW_IN_KEEP_ACT",
+"line": 40216,
+"bytes": 133,
+"note": ""
+},
+{
+"name": "XW_IN_OUTDOOR",
+"line": 40193,
+"bytes": 63,
+"note": ""
+},
+{
+"name": "XW_IN_TYPES",
+"line": 40187,
+"bytes": 377,
+"note": ""
+},
+{
+"name": "XW_LOAD_RAID",
+"line": 108649,
+"bytes": 22,
+"note": "#9 讀檔後的襲擊：襲擊者仍在主角身邊時清掉這一波，並暫緩下一波，避免讀檔就脫不了身"
+},
+{
+"name": "XW_LS_CODE",
+"line": 108678,
+"bytes": 613,
+"note": "原因文字：中文照用；程式代碼在這裡轉成玩家看得懂的字（新文字待核准）"
+},
+{
+"name": "XW_MMLAB",
+"line": 97677,
+"bytes": 48,
+"note": "同一幀共用一份已放置名稱的矩形；超過 80ms 視為上一幀的，不沿用。"
+},
+{
+"name": "XW_MP",
+"line": 108839,
+"bytes": 28,
+"note": ""
+},
+{
+"name": "XW_PLAT",
+"line": 48528,
+"bytes": 2,
+"note": "可攜性：瀏覽器專屬功能（全螢幕、手把、焦點）集中在 XW_PLAT；設定值走 XW_PREFS；文字集中在 TXT173／OPT173／ACT173。"
+},
+{
+"name": "XW_PREFS",
+"line": 48159,
+"bytes": 2,
+"note": "平台轉接：偏好設定儲存（日後換 Steam 只要換這裡）"
+},
+{
+"name": "XW_QMAP",
+"line": 53839,
+"bytes": 75,
+"note": "注意：v173Act('apply') 會先 v173Save() 再 v173Apply()，解析度／粒子必須在存檔前寫入 CFG173"
+},
+{
+"name": "XW_RAIDW",
+"line": 109167,
+"bytes": 335560,
+"note": "倒數橫幅沿用原有的來襲警報列（g18／g21），這裡只負責中斷打坐"
+},
+{
+"name": "XW_STORE",
+"line": 57766,
+"bytes": 208,
+"note": ""
+},
+{
+"name": "XW_TRAVEL",
+"line": 108907,
+"bytes": 30,
+"note": "#12 大地圖右鍵／長按到引擎窗外：記下世界座標，一段一段走過去（視窗會跟著平移）"
+},
+{
+"name": "XW_VR",
+"line": 1068,
+"bytes": 53,
+"note": ""
+},
+{
+"name": "Y193",
+"line": 50126,
+"bytes": 8,
+"note": "名牌：滑鼠指著、鏡頭拉很近，或正在迎敵且鏡頭夠近時才顯示，並且互相不重疊"
+},
+{
+"name": "Y194",
+"line": 50139,
+"bytes": 8,
+"note": "順序：任務提示 v58q → 事件橫幅 v47ban → 一般提示 toasts；需要選擇的對話框（事件選項、確認框）仍在畫面中央"
+},
+{
+"name": "Y197",
+"line": 50242,
+"bytes": 73,
+"note": "選取的弟子（沒選就是主角）會依序蓋完排隊的地基，地基上顯示順序編號。手機：確認列多一顆「🔁 連續放置」開關代替 Shift。"
+},
+{
+"name": "Y201",
+"line": 50208,
+"bytes": 18,
+"note": "事件在 window 捕獲階段攔下，不會變成世界點擊或框選。"
+},
+{
+"name": "Y205",
+"line": 50383,
+"bytes": 1226,
+"note": "目標更新時畫面上方短暫閃出提示。狀態記住（xw_q205）。標題列也是拖曳把手（#204）。"
+},
+{
+"name": "Y47",
+"line": 49306,
+"bytes": 164,
+"note": "自成一檔：只靠包裝既有函式掛勾，不被其他檔案引用（聯機建置漏掉本檔也不會壞）。前綴 y47。"
+},
+{
+"name": "Y47EV_CAT",
+"line": 49469,
+"bytes": 226,
+"note": "v0.4.7 #116：宗門事務 300 則（由 user_specs/sect_events_300.xlsx 轉出：id|名稱|分類|階段|人數|難度|地點|獎勵|描述）"
+},
+{
+"name": "Y47EV_RAW",
+"line": 49470,
+"bytes": 21206,
+"note": "v0.4.7 #116：宗門事務 300 則（由 user_specs/sect_events_300.xlsx 轉出：id|名稱|分類|階段|人數|難度|地點|獎勵|描述）"
+},
+{
+"name": "Y47EV_ST",
+"line": 49773,
+"bytes": 49,
+"note": ""
+},
+{
+"name": "Y48L",
+"line": 50440,
+"bytes": 13,
+"note": "角色／建築面板放在建造列上方、小地圖下方之間，不再蓋住建造列；聯機隊伍面板自動排在提示框下面。重置版面＝這套預設。"
+},
+{
+"name": "Y48N",
+"line": 50492,
+"bytes": 61,
+"note": "名字存在存檔（player.name），頭頂名牌、角色面板、頂欄、事件訊息都用它；跟聯機名號（xianwu_net_name）互相同步。"
+},
+{
+"name": "Y48N_GIV",
+"line": 50494,
+"bytes": 199,
+"note": ""
+},
+{
+"name": "Y48N_SUR",
+"line": 50493,
+"bytes": 157,
+"note": "名字存在存檔（player.name），頭頂名牌、角色面板、頂欄、事件訊息都用它；跟聯機名號（xianwu_net_name）互相同步。"
+},
+{
+"name": "Y48SK",
+"line": 50464,
+"bytes": 8,
+"note": "動作鈕列間距 12px；指令展開 8 顆鈕改 48px、間距 12px；角色面板寬度讓開技能列，不會疊到。"
+},
+{
+"name": "ZBFX",
+"line": 118199,
+"bytes": 208,
+"note": ""
+},
+{
+"name": "ZBFX_ACT",
+"line": 118246,
+"bytes": 532,
+"note": "每件：need(u,e) 回傳是否該放（自動施放用）；cast(u,e) 執行。e＝最近敵人（可能為 null）"
+},
+{
+"name": "ZBFX_NONCOMBAT",
+"line": 118198,
+"bytes": 468,
+"note": ""
+},
+{
+"name": "ZBFX_TUNE",
+"line": 118178,
+"bytes": 314,
+"note": "聯機：只在主機／單機跑（v49Client() 為真時不施放、不結算被動）。"
+},
+{
+"name": "ZONES",
+"line": 36195,
+"bytes": 2,
+"note": "================== 妖獸分布與山寨 =================="
+},
+{
+"name": "_econHfHintT",
+"line": 30821,
+"bytes": 2,
+"note": ""
+},
+{
+"name": "_xhzC",
+"line": 51699,
+"bytes": 14,
+"note": ""
+},
+{
+"name": "cam",
+"line": 1082,
+"bytes": 139,
+"note": ""
+},
+{
+"name": "corpses",
+"line": 44147,
+"bytes": 2,
+"note": "---- 動作：倒地、受擊、閃避、施法、慶祝、表情、睡覺、工具 ----"
+},
+{
+"name": "demos",
+"line": 41256,
+"bytes": 2,
+"note": ""
+},
+{
+"name": "duals",
+"line": 43883,
+"bytes": 2,
+"note": "S.duals=[{a,b,t,dur,mode:'player'|'ai'|'job'}]（不存檔；讀檔後重開）"
+},
+{
+"name": "econWooRT",
+"line": 24807,
+"bytes": 44,
+"note": "以「弟子身邊」判斷距離，不會把主角拉去流浪者那裡；不改玩家目前的選取。計時只在執行期，不寫存檔。"
+},
+{
+"name": "floaters",
+"line": 1090,
+"bytes": 190,
+"note": ""
+},
+{
+"name": "ghostAt",
+"line": 1085,
+"bytes": 17,
+"note": ""
+},
+{
+"name": "joy",
+"line": 1086,
+"bytes": 28,
+"note": ""
+},
+{
+"name": "keys",
+"line": 1083,
+"bytes": 2,
+"note": ""
+},
+{
+"name": "markersIn",
+"line": 39909,
+"bytes": 2,
+"note": ""
+},
+{
+"name": "mouse",
+"line": 1084,
+"bytes": 73,
+"note": ""
+},
+{
+"name": "radialFns",
+"line": 43417,
+"bytes": 2,
+"note": ""
+},
+{
+"name": "settings",
+"line": 39203,
+"bytes": 110,
+"note": ""
+},
+{
+"name": "sfx",
+"line": 44086,
+"bytes": 2,
+"note": "（檔名加 _lower：與 SFX.json 只差大小寫，Windows 會互相覆蓋）",
+"file": "sfx_lower.json"
+},
+{
+"name": "slotMemo",
+"line": 39235,
+"bytes": 2,
+"note": "字串長度、開頭（含名稱與存檔時間）、結尾（含檢查碼）都和上次一樣就沿用上次結果；清單只留摘要與縮圖，不把存檔本文留在記憶體。讀檔時仍完整解析與驗證。"
+},
+{
+"name": "status",
+"line": 75515,
+"bytes": 2,
+"note": ""
+}
+],
+"notDumped": [
+"AB_KIND",
+"AB_META",
+"AGGRO",
+"API",
+"ATTR",
+"BODY_SCHOOL",
+"BY",
+"C",
+"CAPS",
+"CFG",
+"CG_AFF",
+"COL10",
+"COLS",
+"COUNTER",
+"DIS",
+"EL_SCHOOL",
+"EXTRA",
+"F",
+"FEE_DEFAULT",
+"FX",
+"G",
+"GRADE_NAMES",
+"GRADE_STATS",
+"GROUPS",
+"GROUP_N",
+"HALL_CAP",
+"HALL_SAFE",
+"IM",
+"LIB_REASON",
+"LOCK_EV",
+"MIJIP",
+"MIJI_TXT",
+"MIJI_UI",
+"MSG",
+"MY_CAP",
+"NET25_LIVE",
+"NET26",
+"OLD",
+"REALM_ABS_FALLBACK",
+"REALM_FALL",
+"REASON_ZH",
+"RF",
+"ROWS",
+"RUNES",
+"SAY",
+"SCHEMA",
+"ST",
+"USE_MUL",
+"WORK_JOBS",
+"WORK_TASKS",
+"XWFIX2",
+"XWFIX3",
+"innateSources",
+"labels",
+"pend",
+"requestEpoch",
+"requests"
+]
+}

@@ -1,0 +1,1 @@
+{"on":true,"maxLv":100,"skillPerLv":0.003,"hitPerLv":0.0055,"shiftPerLv":0.2,"shiftCap":20,"oldLvMul":10,"jobsOn":true,"jobLv10":10,"jobs":{"miner":{"g":0.25},"lumber":{"g":0.25},"herbal":{"g":0.3,"skill":0.05},"farmer":{"g":0.25},"smith":{"skill":0.15,"spd":0.3},"alch":{"skill":0.15,"spd":0.3}}}

@@ -98633,7 +98633,7 @@ if(typeof netApplyIntent0==='function'){const _x=netApplyIntent0;netApplyIntent0
     netIntent=function(i){
       const r=_ni.apply(this,arguments);
       try{
-        if(net49Guest()&&i&&(i.a==='move'||i.a==='joy'||i.a==='atk'||i.a==='gather'))net49LockFollow();
+        if(net49Guest()&&i&&(i.a==='joy'||(i.a==='move'||i.a==='atk'||i.a==='gather')&&cam.follow))net49LockFollow(); // v0.7.9 RCAM2：自由視角下右鍵指令不拉回鏡頭（搖桿照舊回跟）
       }catch(e){}
       return r;
     };
@@ -98645,7 +98645,7 @@ if(typeof netApplyIntent0==='function'){const _x=netApplyIntent0;netApplyIntent0
       const r=_cm.apply(this,arguments);
       try{
         const me=net49Guest();
-        if(me&&(us||[]).some(u=>u&&u.id===me.id))net49LockFollow();
+        if(me&&cam.follow&&(us||[]).some(u=>u&&u.id===me.id))net49LockFollow(); // v0.7.9 RCAM2
       }catch(e){}
       return r;
     };
@@ -109080,7 +109080,7 @@ const XW_FAR_FOE=10;
   // 2026-12-08 RCAM1：使用者「離開主角畫面時點右鍵畫面會被強制招回」→ 只有主角本來就在畫面內時才恢復跟隨；鏡頭移到別處時右鍵不拉回
   try{const p=player();if(p&&!p.dead&&!S.interior&&!buildMode&&commandUnits().includes(p)){
     let onScr=true;try{onScr=worldToScreenCheck(iso(p.x,p.y));}catch(e0){}
-    if(cam.follow||onScr){cam.follow=true;cam.pan=0;}}}catch(e){}
+    if(cam.follow){cam.follow=true;cam.pan=0;}}}catch(e){} // v0.7.9 RCAM2（使用者 12/9：「自由視角點右鍵還是會回到主角身上」）：onScr 檢查實際上永遠成立 → 改成只有本來就在跟隨主角時才維持跟隨；自由視角（拖曳／方向鍵／點小地圖移開）右鍵一律不拉回，按空白鍵或「回到自己」才回來
   if(foe){
     for(const u of team){if(u.inside)exitBuilding(u);setTask(u,{type:'attack',eid:foe.id,man:1,pack:xwAttackPack(foe,u),ax:foe.x,ay:foe.y});u.path=[];}
     toast(`出戰弟子 ${team.length} 人一同迎敵`);

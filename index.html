@@ -47219,7 +47219,8 @@ function v55AttrFill(){
   for(const [k] of V55_ATTR_AFF){const s=grid.querySelector(':scope>span[data-attr="'+k+'"]');if(s)order.push(s);}
   extra.forEach(function(s){if(s)order.push(s);});
   if(alphaRow)order.push(alphaRow);
-  order.forEach(s=>grid.appendChild(s));
+  // v0.7.9 LAG2：後面的 applyAttr 會再改排成分組順序；這裡每幀整排重插會跟它互搶（每幀搬兩次、重新排版）。只有出現新欄位時才排一次
+  if(order.some(s=>s.parentNode!==grid))order.forEach(s=>grid.appendChild(s));
 }
 function v55GradeAlphaRow(grid,u){
   // 獨立於套裝列：不使用 v55gv2，以免 ?gearv2=0 清套裝時一併刪掉。
@@ -106319,14 +106320,23 @@ html body #bag.open,
     return [20,16,10,1];
   }
   const done=new WeakMap();
+  // v0.7.9 LAG2（使用者 12/9：「開啟其他欄位後還是很卡」）：面板開著時每次重繪都換一批新節點，每個字都要 getComputedStyle（逼瀏覽器重算樣式），面板開著時一幀 200～300ms。
+  // 改成用「元素與 6 層祖先的標籤／class／行內樣式」當簽名記住結論，同樣的字下次直接套用，不再量。
+  const CF_C=new Map();
+  function cfSig(el){let k='',e=el;for(let d=0;d<7&&e&&e.nodeType===1;d++){k+=e.tagName+'.'+(e.id||'')+'.'+(typeof e.className==='string'?e.className:'')+'.'+(e.getAttribute('style')||'')+'|';e=e.parentElement;}return k;}
   function fixEl(el){
+    const sig=cfSig(el);
+    if(CF_C.has(sig)){const v=CF_C.get(sig);if(v&&el.style.color!==v)CF_W.push([el,v]);return;}
+    const r=fixEl0(el);if(CF_C.size>6000)CF_C.clear();CF_C.set(sig,r||null);
+  }
+  function fixEl0(el){
     const cs=getComputedStyle(el);
-    const prev=done.get(el);if(prev&&prev===cs.color)return;
-    let c=parse(cs.color);if(!c){done.set(el,cs.color);return;}
+    const prev=done.get(el);if(prev&&prev===cs.color)return null;
+    let c=parse(cs.color);if(!c){done.set(el,cs.color);return null;}
     const bg=bgOf(el);
     const mix=[0,1,2].map(k=>c[k]*c[3]+bg[k]*(1-c[3]));
     const NEED=7; // claude-p1-12：使用者要求「清楚易讀」→ 面板文字對比提高到 7:1（WCAG AAA），原 4.5 仍嫌淡
-    if(ratio(mix,bg)>=NEED){done.set(el,cs.color);return;}
+    if(ratio(mix,bg)>=NEED){done.set(el,cs.color);return null;}
     const toDark=lum(bg)>0.35;
     let best=null;
     for(let t=0.1;t<=1.0001;t+=0.1){
@@ -106337,7 +106347,7 @@ html body #bag.open,
     // v0.7.9 LAG1（使用者：「開啟其他介面時會很卡」）：原本每個元素改色後立刻 getComputedStyle → 每個字都強制重算樣式（開人物面板約 1 秒）。
     // 改成先全部量完、最後一次寫入（CF_W），寫入的顏色格式與 computed 相同，不必再讀回。
     const col='rgb('+best.join(', ')+')';
-    CF_W.push([el,col]);done.set(el,col);
+    CF_W.push([el,col]);done.set(el,col);return col;
   }
   const CF_W=[];
   function cfFlush(){BG_M.clear();for(const w of CF_W)try{w[0].style.setProperty('color',w[1],'important');}catch(e){}CF_W.length=0;}

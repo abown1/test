@@ -49308,7 +49308,7 @@ TUNE.y47v={lvN:['小村','村落','大村','村鎮','市鎮'],need:[0,60,180,360
 function y47VG(v){if(!v.g47)v.g47={lv:1,gp:0,h:[],rt:0,pt:0};return v.g47;}
 function y47VLv(v){return v&&v.type!=='bandit'?y47VG(v).lv:0;}
 function y47GuardCap(v){return TUNE.y47v.guards[Math.max(0,y47VLv(v)-1)]||10;}
-function y47HouseOk(v,i,j){const s=(typeof VS!=='undefined'&&VS.vhouse&&VS.vhouse.s)||3;for(let y=j-1;y<j+s+1;y++)for(let x=i-1;x<i+s+1;x++){if(!inMap(x,y))return false;const k=y*N+x;if(block[k]||roadMask[k]||occ[k]||nodeGrid[k])return false;const t=terrain[k];if(t===T.WATER||t===T.SHALLOW||t===T.CLIFF||t===T.RUIN)return false;}
+function y47HouseOk(v,i,j){const s=(typeof VS!=='undefined'&&VS.vhouse&&VS.vhouse.s)||3;try{if(typeof wtHouseHalf==='function'&&typeof wtCenter==='function'){const c=wtCenter(v),H=wtHouseHalf(v);if(i<c.i-(H-1)||j<c.j-(H-1)||i+s-1>c.i+H-1||j+s-1>c.j+H-1)return false;}}catch(e){} /* v0.7.9 HIN1：民居一定在牆內 */try{if(typeof gclr1Corr==='function'){const c=gclr1Corr(v);if(c&&gclr1Hit(c,{i,j,s}))return false;}}catch(e){} /* 也不擋村門 */for(let y=j-1;y<j+s+1;y++)for(let x=i-1;x<i+s+1;x++){if(!inMap(x,y))return false;const k=y*N+x;if(block[k]||roadMask[k]||occ[k]||nodeGrid[k])return false;const t=terrain[k];if(t===T.WATER||t===T.SHALLOW||t===T.CLIFF||t===T.RUIN)return false;}
   const c=comp[j*N+i];if(!c)return false;const vc=nearestFree(v.x,v.y,-1);if(!vc||comp[vc.j*N+vc.i]!==c)return false;
   const ents=S.units.concat(S.npcs,S.wand,S.cands,S.enemies);for(const e of ents){if(e&&e.x>i-0.6&&e.x<i+s+0.6&&e.y>j-0.6&&e.y<j+s+0.6)return false;}
   for(const b of S.buildings){const bs=BUILD[b.type].size;if(i<b.i+bs+2&&i+s+2>b.i&&j<b.j+bs+2&&j+s+2>b.j)return false;}
@@ -49322,7 +49322,7 @@ function y47GrowHouse(v){const G=y47VG(v);
   // GB65：先走「格位」——村界方形內以 5 格為間距排好的民居位（街道兩側留 3 格寬巷道），依序試，排不下才退回舊的隨機環；Lv5 目標數一定排得下
   try{if(typeof wtHouseSlots==='function'){for(const [i,j] of wtHouseSlots(v)){if(G.h.some(h=>h[0]===i&&h[1]===j))continue;
     if(y47HouseOk(v,i,j)){G.h.push([i,j]);y47AddHouseStruct(v,i,j,G.h.length);y47AfterBlock();if(inView(i,j,40))fx('break',i+1,j+1,'#ffe8a0');return true;}}}}catch(e){}
-  for(let t=0;t<80;t++){const a=rnd()*Math.PI*2,r=6+rnd()*Math.max(2,((typeof wtHalfOf==='function'?wtHalfOf(v):9)-3)-6);const i=Math.round(v.x+Math.cos(a)*r-1),j=Math.round(v.y+Math.sin(a)*r-1);
+  for(let t=0;t<80;t++){const a=rnd()*Math.PI*2,r=6+rnd()*Math.max(2,((typeof wtHouseHalf==='function'?wtHouseHalf(v):9)-3)-6);const i=Math.round(v.x+Math.cos(a)*r-1),j=Math.round(v.y+Math.sin(a)*r-1);
     if(y47HouseOk(v,i,j)){G.h.push([i,j]);y47AddHouseStruct(v,i,j,G.h.length);y47AfterBlock();if(inView(i,j,40))fx('break',i+1,j+1,'#ffe8a0');return true;}}return false;}
 function y47VillageTick(dt){if(S.dg||S.interior||(typeof v49Client==='function'&&v49Client()))return;const T=TUNE.y47v;
   for(const v of S.villages){if(v.type==='bandit'||v.destroyed||v._mapPlayerBase)continue;if(!xwVilInWin(v))continue;const G=y47VG(v),st=vStatus(v);
@@ -49353,7 +49353,7 @@ drawGuardMark=function(n){const b=P(n.x,n.y);ctx.strokeStyle='#b8b8c0';ctx.lineW
 // 存檔
 {const _s=snapshot;snapshot=function(){const d=_s.apply(this,arguments);try{d.vg47=S.villages.filter(v=>v.g47).map(v=>[v.id,v.g47]);}catch(e){}return d;};}
 {const _a=applySave;applySave=function(d){const r=_a.apply(this,arguments);try{if(d&&d.vg47){let add=false;for(const [id,g] of d.vg47){const v=vById(id);if(!v)continue;v.g47=Object.assign({lv:1,gp:0,h:[],rt:0,pt:0},g);
-      v.g47.h.forEach(([i,j],k)=>{if(!vsByVid(v.id).some(s=>s.id===y47HouseId(v,k+1))){y47AddHouseStruct(v,i,j,k+1);add=true;}});}if(add)y47AfterBlock();}}catch(e){console.warn('y47 vg',e);}return r;};}
+      v.g47.h.forEach(([i,j],k)=>{if(i>-900&&!vsByVid(v.id).some(s=>s.id===y47HouseId(v,k+1))){y47AddHouseStruct(v,i,j,k+1);add=true;}});}if(add)y47AfterBlock();}}catch(e){console.warn('y47 vg',e);}return r;};}
 SYS_TXT.push(['村莊規模','村莊會從小村慢慢發展成市鎮，村衛 3～10 名',()=>`<span class="tg">五級：${TUNE.y47v.lvN.join('→')}</span><span class="tg">村衛名額 ${TUNE.y47v.guards.join('／')}</span><details class="dt"><summary>詳情</summary>完成委託、交易、幫忙擊退來襲的山賊，關係上升的同時也會累積村莊的發展度；不敵對時每分鐘也會自然成長一點。村莊升級後會蓋新民居、村民變多，並且每 45 秒招募一名鄉勇，直到村衛名額補滿。村衛會迎擊闖進村子的妖獸與山賊。</details>`]);
 
 // ======================= v0.4.7 #78 食堂：煉氣以後辟穀 =======================
@@ -72699,7 +72699,7 @@ function netY47Apply(m){const F=S.flags;let blk=false;
   if(F.y47c&&F.y47c.camps)for(const c of F.y47c.camps)if(!vById(c.id)){y47CampBuild(c);blk=true;}
   for(const o of m.vs||[]){const v=vById(o.id);if(v){if(!!v.destroyed!==!!o.destroyed)blk=true;Object.assign(v,o);}}
   for(const [id,hp,dead] of m.st||[]){const s=sById(id);if(s){if(!!s.dead!==!!dead)blk=true;s.hp=hp;s.dead=!!dead;}}
-  for(const [id,g] of m.vg||[]){const v=vById(id);if(!v||!g)continue;v.g47=g;(g.h||[]).forEach(([i,j],k)=>{if(!vsByVid(v.id).some(s=>s.id===y47HouseId(v,k+1))){y47AddHouseStruct(v,i,j,k+1);blk=true;}});}
+  for(const [id,g] of m.vg||[]){const v=vById(id);if(!v||!g)continue;v.g47=g;(g.h||[]).forEach(([i,j],k)=>{if(i>-900&&!vsByVid(v.id).some(s=>s.id===y47HouseId(v,k+1))){y47AddHouseStruct(v,i,j,k+1);blk=true;}});}
   if(blk)y47AfterBlock();panelKeyCache=null;}
 {const _x=netClientRxExtra;netClientRxExtra=function(m){if(m&&m.t==='y47'){NET18.rx++;const P=NET18.pend||{};NET18.pend=Object.assign(P,m);if(!S.dg){const q=NET18.pend;NET18.pend=null;try{netY47Apply(q);}catch(e){console.error('[net] y47 apply',e);}}return;}return _x.apply(this,arguments);};}
 // 成員在副本裡收到的（宗門的 S.vstructs 被換走了）→ 回到宗門再套用
@@ -99914,6 +99914,9 @@ function wtOpenSig(v){
   if(typeof vsGateSideOpen!=='function')return 'all';
   let b='';for(const k of ['N','S','W','E'])if(wtSideOpen(v,k))b+=k;return b||'none';
 }
+// v0.7.9 HIN1（使用者 12/9：「有一個房子長出去長牆外了」）：村牆蓋好後就不再長大（wtGateHalf 回傳實際牆的半徑），但升級補屋原本用等級半徑 wtHalfOf（Lv3 起 13～24）→ 屋子蓋到牆外。
+// 補屋一律用「實際牆半徑」與等級半徑取小。
+function wtHouseHalf(v){let h=wtHalfOf(v);try{const g=wtGateHalf(v);if(g>0)h=Math.min(h,g);}catch(e){}return h;}
 function wtHalfOfIdx(s){
   try{
     // opt-20261202：簽名改用數字比較（原本每格組字串）；-1＝沒有村莊清單
@@ -99926,7 +99929,7 @@ function wtHalfOfIdx(s){
 function wtCenter(v){const oI=MAP_CHUNK.originI|0,oJ=MAP_CHUNK.originJ|0;return v._wx!=null?{i:(v._wx|0)-oI,j:(v._wy|0)-oJ}:{i:Math.floor(v.x),j:Math.floor(v.y)};}
 // 民居格位：2×2 民居，間距 5（中間 3 格巷道）；正負側錯開，讓十字主街（|d|≤1）兩側各留 1 格人行道；依距中心由近到遠、再用村 id 洗牌同距離的順序
 function wtHouseSlots(v){
-  const H=wtHalfOf(v),c=wtCenter(v),key=H+':'+c.i+':'+c.j;
+  const H=wtHouseHalf(v),c=wtCenter(v),key=H+':'+c.i+':'+c.j;
   if(v._hsKey===key&&v._hs)return v._hs;
   const xs=[];for(let a=3;a<=H-3;a+=5)xs.push(a);for(let a=-4;a>=-(H-2);a-=5)xs.push(a);
   const L=[];for(const x of xs)for(const y of xs){const d=Math.max(Math.abs(x+0.5),Math.abs(y+0.5));if(d<5)continue;L.push([c.i+x,c.j+y,d+hash2(x*31+(v.id|0),y*17+7)*2.5]);}
@@ -119473,23 +119476,27 @@ function gclr1Tick(){
       if(!v||v.type==='bandit'||v._mapCity||v.destroyed||!v._g1)continue;
       const c=gclr1Corr(v);if(!c)continue;
       const mine=S.vstructs.filter(q=>q&&!q.dead&&q.vid===v.id);
-      const bad=mine.filter(q=>!/^(vwall|wtower|stake|gate|vgate|rail)/.test(q.type)&&gclr1Hit(c,q));
+      let H=10;try{H=wtHouseHalf(v);}catch(e){}
+      let C0={i:v.x|0,j:v.y|0};try{C0=wtCenter(v);}catch(e){}
+      const outW=q=>{const z=q.s||1;return q.i<C0.i-(H-1)||q.j<C0.j-(H-1)||q.i+z-1>C0.i+H-1||q.j+z-1>C0.j+H-1;}; // HIN1：牆外的屋子也搬進來
+      const bad=mine.filter(q=>!/^(vwall|wtower|stake|gate|vgate|rail)/.test(q.type)&&(gclr1Hit(c,q)||outW(q)));
       if(!bad.length)continue;
-      let H=10;try{H=wtHalfOf(v);}catch(e){}
       const occ=new Set();const mark=(i,j,z,m)=>{for(let y=j-m;y<z+j+m;y++)for(let x=i-m;x<z+i+m;x++)occ.add(y*65536+(x+32768));};
       for(const q of S.vstructs){if(!q||q.dead||bad.includes(q))continue;if(Math.abs(q.i-v.x)>H+6||Math.abs(q.j-v.y)>H+6)continue;mark(q.i,q.j,q.s||1,q.type==='vwall'?0:1);}
       for(const b of (S.buildings||[])){if(b&&BUILD[b.type])mark(b.i,b.j,BUILD[b.type].size||2,1);}
       for(const q of bad){
         const z=q.s||1;let spot=null;
         const cands=[];
-        for(let y=v.y-H+1;y<=v.y+H-z;y++)for(let x=v.x-H+1;x<=v.x+H-z;x++){
-          if(Math.abs(x+z/2-v.x)<=1.5||Math.abs(y+z/2-v.y)<=1.5)continue; // 十字主街
+        for(let y=C0.j-H+1;y<=C0.j+H-z;y++)for(let x=C0.i-H+1;x<=C0.i+H-z;x++){
+          if(Math.abs(x+z/2-C0.i-0.5)<=1.5||Math.abs(y+z/2-C0.j-0.5)<=1.5)continue; // 十字主街
           const t={i:x,j:y,s:z};if(gclr1Hit(c,t))continue;
           let ok=true;for(let b=0;b<z&&ok;b++)for(let a=0;a<z&&ok;a++){const X=x+a,Y=y+b;if(occ.has(Y*65536+(X+32768)))ok=false;else{try{if(typeof wtWet==='function'&&wtWet(X+oI,Y+oJ))ok=false;}catch(e){}}}
           if(ok)cands.push([Math.hypot(x-q.i,y-q.j),x,y]);
         }
         cands.sort((a,b)=>a[0]-b[0]);if(cands.length)spot=cands[0];
-        if(spot){q.i=spot[1];q.j=spot[2];if(q._wx!=null){q._wx=q.i+oI;q._wy=q.j+oJ;}mark(q.i,q.j,z,1);GCLR1.moved++;}
+        const gk=q.g47?(q.id-1000000000-v.id*20):0,G=v.g47;
+        if(spot){q.i=spot[1];q.j=spot[2];if(q._wx!=null){q._wx=q.i+oI;q._wy=q.j+oJ;}if(gk>0&&G&&G.h&&G.h[gk-1])G.h[gk-1]=[q.i,q.j];mark(q.i,q.j,z,1);GCLR1.moved++;}
+        else if(q.g47&&gk>0&&G&&G.h&&G.h[gk-1]){q.dead=true;const k=S.vstructs.indexOf(q);if(k>=0)S.vstructs.splice(k,1);G.h[gk-1]=[-999,-999];GCLR1.dropped++;}
         else if(q._vf1){q.dead=true;const k=S.vstructs.indexOf(q);if(k>=0)S.vstructs.splice(k,1);GCLR1.dropped++;}
         else continue;
         ch=true;

@@ -119434,6 +119434,72 @@ try{XW.guard1=GUARD1;GUARD1.f=guard1Friendly;}catch(e){}
 // v0.7.9 MEDGUARD1（使用者選「只有被打到才打斷」）：最後一道關卡——打坐／練功中的弟子，3 秒內沒被打到，就不接受自動派來的攻擊任務（玩家右鍵下令 XCO.man 或 t.man 照常）
 {const _stM=setTask;setTask=function(u,t){try{if(u&&u.kind==='disciple'&&t&&t.type==='attack'&&!t.man&&!(typeof XCO!=='undefined'&&XCO.man)&&u.task&&(u.task.type==='meditate'||u.job==='train'&&u.task.type==='train')&&!(u.lastHit!=null&&S.time-u.lastHit<3)){MEDG1.n++;return;}}catch(e){}return _stM.apply(this,arguments);};}
 const MEDG1={n:0};try{window.__MEDG1=MEDG1;}catch(e){}
+// v0.7.9 GCLR1（使用者 12/9：截圖村門正後方蓋了一棟房子，「房子不在門口生成」）：
+// 村門由 VWALL1 依道路挑一面，經典村（青禾、柳溪）開局的房子是固定擺的，可能剛好壓在門內側 → 門口通道（兩座哨塔之間、門內 6 格、門外 4 格）裡的建物搬到牆內其他空地；
+// 補的民居（_vf1）找不到空位就拆掉。每 2 秒檢查一次（村莊升級牆變大、門換位置後也會再清）。?gclr1=0 關閉。
+const GCLR1={on:true,moved:0,dropped:0,err:0,last:''};
+try{if(new URLSearchParams(location.search).get('gclr1')==='0')GCLR1.on=false;}catch(e){}
+try{window.__GCLR1=GCLR1;}catch(e){}
+function gclr1Corr(v){
+  const ts=S.vstructs.filter(q=>q&&!q.dead&&q.vid===v.id&&q.type==='wtower');if(ts.length<2)return null;
+  const g=v._g1;if(!g)return null;const ax=(g==='N'||g==='S');// 牆沿 i 方向（門在北／南面）
+  // 找門口那兩座：與門同一面（深度座標最接近牆線）且沿線距離最近的一對
+  const cI=v.x,cJ=v.y;const dep=q=>ax?q.j:q.i,alo=q=>ax?q.i:q.j;
+  const side=(g==='S'||g==='E')?1:-1;
+  const cand=ts.filter(q=>side>0?dep(q)>(ax?cJ:cI):dep(q)<(ax?cJ:cI));if(cand.length<2)return null;
+  cand.sort((a,b)=>side>0?dep(b)-dep(a):dep(a)-dep(b));
+  const line=dep(cand[0]);const pair=cand.filter(q=>Math.abs(dep(q)-line)<=1).sort((a,b)=>alo(a)-alo(b));if(pair.length<2)return null;
+  // 兩塔之間最寬的空隙＝門
+  let best=null;for(let k=0;k+1<pair.length;k++){const a=pair[k],b=pair[k+1];const lo=alo(a)+(a.s||1),hi=alo(b)-1;if(!best||hi-lo>best.hi-best.lo)best={lo,hi};}
+  const ts0=pair[0].s||1;
+  return {ax,side,lo:best.lo-1,hi:best.hi+1,line0:line,line1:line+ts0-1};
+}
+function gclr1Hit(c,q){
+  const z=q.s||1,a0=c.ax?q.i:q.j,a1=a0+z-1,d0=c.ax?q.j:q.i,d1=d0+z-1;
+  if(a1<c.lo||a0>c.hi)return false;
+  const inLo=c.side>0?c.line0-6:c.line1+1,inHi=c.side>0?c.line0-1:c.line1+6;   // 門內 6 格
+  const outLo=c.side>0?c.line1+1:c.line0-4,outHi=c.side>0?c.line1+4:c.line0-1; // 門外 4 格
+  return (d1>=inLo&&d0<=inHi)||(d1>=outLo&&d0<=outHi);
+}
+function gclr1Tick(){
+  if(!GCLR1.on)return;
+  try{
+    if(typeof S==='undefined'||!S||!Array.isArray(S.villages)||!Array.isArray(S.vstructs))return;
+    if(S.dg||S.interior)return;
+    try{if(typeof v49Client==='function'&&v49Client())return;}catch(e){}
+    const oI=(typeof MAP_CHUNK!=='undefined'?MAP_CHUNK.originI|0:0),oJ=(typeof MAP_CHUNK!=='undefined'?MAP_CHUNK.originJ|0:0);
+    let ch=false;
+    for(const v of S.villages){
+      if(!v||v.type==='bandit'||v._mapCity||v.destroyed||!v._g1)continue;
+      const c=gclr1Corr(v);if(!c)continue;
+      const mine=S.vstructs.filter(q=>q&&!q.dead&&q.vid===v.id);
+      const bad=mine.filter(q=>!/^(vwall|wtower|stake|gate|vgate|rail)/.test(q.type)&&gclr1Hit(c,q));
+      if(!bad.length)continue;
+      let H=10;try{H=wtHalfOf(v);}catch(e){}
+      const occ=new Set();const mark=(i,j,z,m)=>{for(let y=j-m;y<z+j+m;y++)for(let x=i-m;x<z+i+m;x++)occ.add(y*65536+(x+32768));};
+      for(const q of S.vstructs){if(!q||q.dead||bad.includes(q))continue;if(Math.abs(q.i-v.x)>H+6||Math.abs(q.j-v.y)>H+6)continue;mark(q.i,q.j,q.s||1,q.type==='vwall'?0:1);}
+      for(const b of (S.buildings||[])){if(b&&BUILD[b.type])mark(b.i,b.j,BUILD[b.type].size||2,1);}
+      for(const q of bad){
+        const z=q.s||1;let spot=null;
+        const cands=[];
+        for(let y=v.y-H+1;y<=v.y+H-z;y++)for(let x=v.x-H+1;x<=v.x+H-z;x++){
+          if(Math.abs(x+z/2-v.x)<=1.5||Math.abs(y+z/2-v.y)<=1.5)continue; // 十字主街
+          const t={i:x,j:y,s:z};if(gclr1Hit(c,t))continue;
+          let ok=true;for(let b=0;b<z&&ok;b++)for(let a=0;a<z&&ok;a++){const X=x+a,Y=y+b;if(occ.has(Y*65536+(X+32768)))ok=false;else{try{if(typeof wtWet==='function'&&wtWet(X+oI,Y+oJ))ok=false;}catch(e){}}}
+          if(ok)cands.push([Math.hypot(x-q.i,y-q.j),x,y]);
+        }
+        cands.sort((a,b)=>a[0]-b[0]);if(cands.length)spot=cands[0];
+        if(spot){q.i=spot[1];q.j=spot[2];if(q._wx!=null){q._wx=q.i+oI;q._wy=q.j+oJ;}mark(q.i,q.j,z,1);GCLR1.moved++;}
+        else if(q._vf1){q.dead=true;const k=S.vstructs.indexOf(q);if(k>=0)S.vstructs.splice(k,1);GCLR1.dropped++;}
+        else continue;
+        ch=true;
+      }
+    }
+    if(ch){try{if(typeof y47AfterBlock==='function')y47AfterBlock();else rebuildBlock();}catch(e){}try{if(typeof chunkDirtyAll==='function')chunkDirtyAll();}catch(e){}}
+  }catch(e){GCLR1.err++;GCLR1.last=String(e&&e.message||e).slice(0,120);}
+}
+setInterval(gclr1Tick,2000);
+try{window.__gclr1Check=function(){const out=[];for(const v of S.villages){if(!v||v.type==='bandit'||v._mapCity||v.destroyed||!v._g1)continue;const c=gclr1Corr(v);if(!c){out.push(v.name+':nocorr');continue;}for(const q of S.vstructs)if(q&&!q.dead&&q.vid===v.id&&!/^(vwall|wtower|stake|gate|vgate|rail)/.test(q.type)&&gclr1Hit(c,q))out.push(v.name+':'+q.type+'@'+q.i+','+q.j);}return out;};}catch(e){}
 // ================== RPZ1：遺跡解謎與尋寶（2026-12-08，使用者：遺跡互動、解謎機關、取寶物，打破大地圖空曠感）==================
 // 每塊九板塊地圖 2 處「上古陣跡」（依種子＋世代決定位置，不存位置），三種機關輪流出現：
 //   五行陣（wuxing）：五根陣柱各司一行，依殘碑寫的起點與相生／相剋順序點燈，點錯遭雷擊並熄燈；五燈俱明 → 封印光罩破，寶箱現世。
